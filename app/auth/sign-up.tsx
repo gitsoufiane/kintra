@@ -6,7 +6,7 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from "react-native";
-import { Link } from "expo-router";
+import { Link, useRouter } from "expo-router";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -35,6 +35,7 @@ const signUpSchema = z
 type SignUpFormData = z.infer<typeof signUpSchema>;
 
 export default function SignUp() {
+  const router = useRouter();
   const signUp = useAuthStore((state) => state.signUp);
   const [loading, setLoading] = useState(false);
 
@@ -60,7 +61,7 @@ export default function SignUp() {
       Alert.alert("Error", error.message);
     } else {
       Alert.alert("Success", "Please check your email for verification link", [
-        { text: "OK" },
+        { text: "OK", onPress: () => router.replace("/auth/sign-in") },
       ]);
     }
   };

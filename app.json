@@ -2,6 +2,8 @@
   "expo": {
     "name": "KINTRA",
     "slug": "KINTRA",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "scheme": "kintra",
+    "plugins": ["expo-router"]
   }
 }

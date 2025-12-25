@@ -1,6 +1,6 @@
-import { View, ScrollView } from 'react-native';
-import { Text } from '../components/ui/text';
-import { Button, ButtonText } from '../components/ui/button';
+import { View, ScrollView } from "react-native";
+import { Text } from "../../components/ui/text";
+import { Button, ButtonText } from "../../components/ui/button";
 import {
   Card,
   CardHeader,
@@ -8,12 +8,12 @@ import {
   CardDescription,
   CardContent,
   CardFooter,
-} from '../components/ui/card';
+} from "../../components/ui/card";
 
 export default function HomeScreen() {
   return (
     <ScrollView className="flex-1 bg-background">
-      <View className="flex-1 items-center justify-center p-6 gap-6">
+      <View className="flex-1 items-center justify-center gap-6 p-6">
         <Text variant="h1">Welcome to KINTRA</Text>
         <Text variant="muted">NativeWind + React Native Reusables</Text>
 
@@ -40,7 +40,7 @@ export default function HomeScreen() {
           </CardFooter>
         </Card>
 
-        <View className="flex-row flex-wrap gap-3 justify-center">
+        <View className="flex-row flex-wrap justify-center gap-3">
           <Button variant="secondary">
             <ButtonText variant="secondary">Secondary</ButtonText>
           </Button>

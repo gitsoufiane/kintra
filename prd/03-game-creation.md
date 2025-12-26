@@ -23,7 +23,7 @@ Enable users to create new games/activities that other players can discover and 
 
 ## Deliverables
 
-### 1. Games Queries (React Query)
+### 1. Games Queries (React Query) [COMPLETED]
 
 **File: `/hooks/queries/useGames.ts`**
 
@@ -45,7 +45,7 @@ function useCreateGame() {
 const { mutate: createGame, isPending } = useCreateGame();
 
 createGame(formData, {
-  onSuccess: () => router.push("/(tabs)/my-games"),
+  onSuccess: () => router.back(), // Navigate back to My Hangouts
   onError: (error) => Alert.alert("Error", error.message),
 });
 ```
@@ -58,18 +58,18 @@ createGame(formData, {
 
 ---
 
-### 2. Create Game Screen
+### 2. Create Hangout Screen [COMPLETED]
 
-**File: `/app/(tabs)/create.tsx`**
+**File: `/app/hangout/create.tsx`** (accessed via FAB on My Hangouts screen)
 
 **Layout:**
 
 ```
 ┌─────────────────────────────┐
-│  Create Game                 │
+│  Create Hangout       [Back]│
 ├─────────────────────────────┤
 │  Activity *                  │
-│  [🎳] [🎾] [🏓] [🎱] [♟️] [🥾]│
+│  [🎳 Bowling] [🎾 Tennis]... │
 ├─────────────────────────────┤
 │  Title *                     │
 │  ┌─────────────────────────┐│
@@ -82,18 +82,18 @@ createGame(formData, {
 │  └─────────────────────────┘│
 ├─────────────────────────────┤
 │  Date & Time *               │
-│  [Dec 28, 2025  ▼] [14:00 ▼]│
+│  [Wed, Dec 28, 2025 at 2:00 PM]│
 ├─────────────────────────────┤
 │  Venue Name *                │
 │  ┌─────────────────────────┐│
 │  │ Lucky Strike Lanes      ││
 │  └─────────────────────────┘│
-│  [📍 Use Current Location]   │
+│  [📍 Use Current Location ●] │
 ├─────────────────────────────┤
 │  Max Players *               │
-│  [4 ▼]                       │
+│  [4 players ▼]               │
 ├─────────────────────────────┤
-│  [     Create Game      ]    │
+│  [    Create Hangout    ]    │
 └─────────────────────────────┘
 ```
 
@@ -113,178 +113,232 @@ createGame(formData, {
 
 ### 3. Form Components
 
-**File: `/components/ui/input.tsx`**
+**Existing Components (Reused):**
 
-```typescript
-interface InputProps {
-  label?: string;
-  placeholder?: string;
-  value: string;
-  onChangeText: (text: string) => void;
-  error?: string;
-  multiline?: boolean;
-  keyboardType?: "default" | "numeric";
-}
-```
+- `/components/ui/input.tsx` - Text input
+- `/components/ui/textarea.tsx` - Multi-line text input
+- `/components/ui/select.tsx` - Dropdown select (for max players)
+- `/components/ui/label.tsx` - Form field labels
+- `/components/ui/button.tsx` - Submit button
 
-**File: `/components/ui/select.tsx`**
+**New Components Created:**
 
-```typescript
-interface SelectProps<T> {
-  label?: string;
-  value: T;
-  options: { value: T; label: string }[];
-  onChange: (value: T) => void;
-  error?: string;
-}
-```
-
-**File: `/components/ui/date-picker.tsx`**
+**File: `/components/ui/date-picker.tsx`** [CREATED]
 
 ```typescript
 interface DatePickerProps {
-  label?: string;
   value: Date;
   onChange: (date: Date) => void;
   minimumDate?: Date;
-  mode: "date" | "time" | "datetime";
+  maximumDate?: Date;
+  mode?: "date" | "time" | "datetime";
+  placeholder?: string;
+  className?: string;
 }
 ```
 
-**File: `/components/game/ActivitySelector.tsx`**
+- Uses `@react-native-community/datetimepicker`
+- iOS: Inline spinner picker with Done button
+- Android: Native date/time dialogs
+- Shows formatted date/time in pressable trigger
+
+**File: `/components/game/ActivitySelector.tsx`** [CREATED]
 
 ```typescript
 interface ActivitySelectorProps {
   value: ActivityType | null;
   onChange: (activity: ActivityType) => void;
   error?: string;
+  className?: string;
 }
 ```
 
-- Horizontal scrollable list of activity chips with emojis
-- Single select mode
+- Horizontal ScrollView with pressable badges
+- Shows emoji + label for each activity
+- Visual feedback for selected state (primary color)
+- Uses constants from `/lib/constants.ts`
 
 ---
 
-### 4. Location Picker
+### 4. Location Picker [IMPLEMENTED]
 
 **For MVP - Manual Entry + Current Location:**
 
-- User types venue name
-- "Use Current Location" button fills in coordinates
+- User types venue name in text input
+- "Use Current Location" button fetches GPS coordinates
+- Visual indicator shows when location is set
 
-**Implementation:**
+**Implementation (in create.tsx):**
 
 ```typescript
 import * as Location from "expo-location";
 
-const getCurrentLocation = async () => {
+const handleGetCurrentLocation = async () => {
   const { status } = await Location.requestForegroundPermissionsAsync();
   if (status !== "granted") {
-    throw new Error("Location permission denied");
+    Alert.alert("Permission Denied", "Location permission is required.");
+    return;
   }
-  const location = await Location.getCurrentPositionAsync({});
-  return {
-    lat: location.coords.latitude,
-    lng: location.coords.longitude,
-  };
+  const location = await Location.getCurrentPositionAsync({
+    accuracy: Location.Accuracy.Balanced,
+  });
+  setValue("location_lat", location.coords.latitude);
+  setValue("location_lng", location.coords.longitude);
 };
 ```
 
 ---
 
-### 5. Form Validation Schema
+### 5. Form Validation Schema [CREATED]
 
-**Using Zod:**
+**File: `/lib/validation.ts`**
 
 ```typescript
 import { z } from "zod";
 
 export const createGameSchema = z.object({
-  activity_type: z.enum([
-    "bowling",
-    "tennis",
-    "pickleball",
-    "billiards",
-    "chess",
-    "hiking",
-  ]),
-  title: z.string().min(3).max(100),
-  description: z.string().max(500).optional(),
-  scheduled_at: z.date().refine((d) => d > new Date(), "Must be in the future"),
-  location_name: z.string().min(2).max(100),
-  location_lat: z.number().min(-90).max(90),
-  location_lng: z.number().min(-180).max(180),
+  activity_type: z.enum(
+    ["bowling", "tennis", "pickleball", "billiards", "chess", "hiking"],
+    { required_error: "Please select an activity" },
+  ),
+  title: z
+    .string()
+    .min(3, "Title must be at least 3 characters")
+    .max(100, "Title must be less than 100 characters"),
+  description: z
+    .string()
+    .max(500, "Description must be less than 500 characters")
+    .optional()
+    .or(z.literal("")),
+  scheduled_at: z.date({ required_error: "Please select a date and time" }),
+  location_name: z
+    .string()
+    .min(2, "Venue name must be at least 2 characters")
+    .max(100, "Venue name must be less than 100 characters"),
+  location_lat: z.number({ required_error: "Location is required" }),
+  location_lng: z.number({ required_error: "Location is required" }),
   max_players: z.number().min(2).max(20),
 });
+
+export type CreateGameFormData = z.infer<typeof createGameSchema>;
 ```
 
 ---
 
-### 6. Update Navigation
+### 6. Navigation [ALREADY IMPLEMENTED]
 
-**File: `/app/(tabs)/_layout.tsx`**
+**Access via FAB (Floating Action Button):**
 
-- Add Create tab with Plus icon
-- Position as second tab
+- FAB exists on My Hangouts screen (`/app/(tabs)/my-hangouts.tsx`)
+- Navigates to `/hangout/create`
+- Header shows "Create Hangout" with back button
+
+**No tab modification needed** - FAB approach provides cleaner UX.
 
 ---
 
 ## Success Flow
 
-1. User opens Create tab
-2. Fills in form fields
-3. Taps "Create Game"
-4. Form validates
-5. Game created in Supabase
-6. User navigated to My Games tab
-7. Success toast shown
-8. New game appears in My Games list
+1. User taps FAB on My Hangouts screen
+2. Create Hangout screen opens with form
+3. User selects activity type (horizontal scroll)
+4. User fills in title, optional description
+5. User selects date and time (minimum 1 hour from now)
+6. User enters venue name
+7. User taps "Use Current Location" to set coordinates
+8. User selects max players from dropdown
+9. User taps "Create Hangout"
+10. Form validates all fields
+11. Game created in Supabase
+12. Success alert shown
+13. User navigates back to My Hangouts
+14. New hangout appears in list
 
 ## Error Handling
 
-- Field validation errors shown inline
-- Network errors show toast/alert
-- Duplicate prevention (disable button while submitting)
+- Field validation errors shown inline below each field
+- Network errors show alert dialog
+- Duplicate prevention (button disabled while submitting)
+- Loading indicator shown during submission
 
 ---
 
-## Files to Create
+## Files Created
 
-| File                                    | Purpose                   |
-| --------------------------------------- | ------------------------- |
-| `/hooks/queries/useGames.ts`            | Games React Query hooks   |
-| `/lib/queries/api/games.ts`             | Games API functions       |
-| `/app/(tabs)/create.tsx`                | Create game form screen   |
-| `/components/ui/input.tsx`              | Text input component      |
-| `/components/ui/select.tsx`             | Dropdown select component |
-| `/components/ui/date-picker.tsx`        | Date/time picker          |
-| `/components/game/ActivitySelector.tsx` | Activity type selector    |
-| `/lib/validation.ts`                    | Zod schemas               |
+| File                                    | Purpose                       | Status  |
+| --------------------------------------- | ----------------------------- | ------- |
+| `/hooks/queries/useGames.ts`            | Games React Query hooks       | Existed |
+| `/lib/queries/api/games.ts`             | Games API functions           | Existed |
+| `/app/hangout/create.tsx`               | Create hangout form screen    | Updated |
+| `/components/ui/input.tsx`              | Text input component          | Existed |
+| `/components/ui/select.tsx`             | Dropdown select component     | Existed |
+| `/components/ui/date-picker.tsx`        | Date/time picker              | Created |
+| `/components/game/ActivitySelector.tsx` | Activity type selector        | Created |
+| `/components/game/index.ts`             | Game components barrel export | Created |
+| `/lib/validation.ts`                    | Zod validation schemas        | Created |
 
-## Files to Modify
-
-| File                      | Changes        |
-| ------------------------- | -------------- |
-| `/app/(tabs)/_layout.tsx` | Add Create tab |
-
-## Dependencies to Install
+## Dependencies Installed
 
 ```bash
-yarn add @react-native-community/datetimepicker
+npx expo install expo-location @react-native-community/datetimepicker
 ```
 
 ---
 
 ## Acceptance Criteria
 
-- [ ] Create tab appears in navigation
-- [ ] All form fields render correctly
-- [ ] Activity selector allows single selection
-- [ ] Date picker only allows future dates
-- [ ] "Use Current Location" requests permission and fills coords
-- [ ] Form validates all required fields
-- [ ] Validation errors display inline
-- [ ] Submit creates game in Supabase
-- [ ] User redirected to My Games after success
-- [ ] Created game visible in My Games list
+### Navigation & Access
+
+- [x] FAB on My Hangouts screen navigates to create form
+- [x] Back navigation returns to My Hangouts
+- [x] Header shows "Create Hangout" title
+
+### Form Fields
+
+- [x] Activity selector shows 6 activities with emojis in horizontal scroll
+- [x] Activity selector has visual feedback for selected state
+- [x] Title input with placeholder and 100 char limit
+- [x] Description textarea (optional) with 500 char limit
+- [x] Date picker shows formatted date and time
+- [x] Date picker only allows future dates (minimum: now + 1 hour)
+- [x] Time picker allows selection
+- [x] Venue name input with placeholder
+- [x] "Use Current Location" button with loading state
+- [x] Location indicator shows when coordinates are set
+- [x] Max players select dropdown with options 2-20
+
+### Validation
+
+- [x] All required fields show error on submit if empty
+- [x] Title: 3-100 characters with inline error
+- [x] Description: Max 500 characters (optional)
+- [x] Scheduled date: Must be in future
+- [x] Location name: 2-100 characters
+- [x] Location coordinates: Required with inline error
+- [x] Max players: 2-20
+- [x] Activity type: One of 6 options
+- [x] Inline error messages display below fields
+
+### Form UX
+
+- [x] Submit button labeled "Create Hangout"
+- [x] Submit button disabled while submitting
+- [x] Button text changes to "Creating..." during submission
+- [x] Form uses react-hook-form for state management
+- [x] Form uses zod for validation via zodResolver
+- [x] KeyboardAvoidingView for proper keyboard handling
+- [x] ScrollView for scrolling on small screens
+
+### Integration
+
+- [x] useCreateGame() mutation used for submission
+- [x] On success: Alert shown with "Hangout created successfully!"
+- [x] On success: Navigate back to My Hangouts tab
+- [x] On error: Alert shown with error message
+- [x] Created game appears in My Hangouts list (via cache invalidation)
+
+### Accessibility
+
+- [x] All fields have accessible labels via Label component
+- [x] Error messages readable below fields
+- [x] Touch targets meet minimum size requirements

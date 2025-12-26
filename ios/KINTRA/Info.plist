@@ -53,5 +53,7 @@
 	<false/>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>KINTRA needs access to your photo library to select a profile picture.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>KINTRA needs your location to set the venue location for your hangout.</string>
 </dict>
 </plist>

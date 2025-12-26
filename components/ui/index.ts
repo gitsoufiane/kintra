@@ -14,3 +14,4 @@ export * from "./section";
 export * from "./stat-card";
 export * from "./fab";
 export * from "./segmented-control";
+export * from "./date-picker";

@@ -4,6 +4,15 @@
     "slug": "KINTRA",
     "version": "1.0.0",
     "scheme": "kintra",
-    "plugins": ["expo-router"]
+    "plugins": [
+      "expo-router",
+      "@react-native-community/datetimepicker",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "KINTRA needs your location to set the venue location for your hangout."
+        }
+      ]
+    ]
   }
 }

@@ -33,3 +33,17 @@ export function useReceivedRequests() {
     enabled: !!user,
   });
 }
+
+/**
+ * Fetch games the user has requested to join (sent join requests)
+ * Returns pending, accepted, and rejected requests
+ */
+export function useSentRequests() {
+  const { user } = useAuthStore();
+
+  return useQuery({
+    queryKey: queryKeys.myGames.sentRequests(user?.id || ""),
+    queryFn: () => fetchJoinedGames(user!.id),
+    enabled: !!user,
+  });
+}

@@ -1,6 +1,7 @@
 import * as React from "react";
-import { View } from "react-native";
+import { View, Pressable } from "react-native";
 import { Image } from "expo-image";
+import { Pencil } from "lucide-react-native";
 import { Text } from "@/components/ui/text";
 import { cn } from "@/lib/utils";
 import type { Profile } from "@/types";
@@ -8,6 +9,7 @@ import type { Profile } from "@/types";
 interface ProfileHeaderProps {
   profile: Profile;
   className?: string;
+  onEdit?: () => void;
 }
 
 function getInitials(name: string): string {
@@ -19,14 +21,14 @@ function getInitials(name: string): string {
     .slice(0, 2);
 }
 
-function ProfileHeader({ profile, className }: ProfileHeaderProps) {
+function ProfileHeader({ profile, className, onEdit }: ProfileHeaderProps) {
   const initials = getInitials(profile.display_name);
 
   return (
     <View className={cn("items-center gap-4", className)}>
       {/* Avatar with ring effect */}
       <View className="relative">
-        <View className="h-[124px] w-[124px] items-center justify-center rounded-full bg-gradient-to-br from-primary/20 to-primary/5 p-0.5">
+        <View className="h-[124px] w-[124px] items-center justify-center rounded-full bg-primary/10 p-0.5">
           {profile.avatar_url ? (
             <Image
               source={{ uri: profile.avatar_url }}
@@ -42,15 +44,18 @@ function ProfileHeader({ profile, className }: ProfileHeaderProps) {
             </View>
           )}
         </View>
-        {/* Ring shadow effect */}
-        <View className="absolute inset-0 -z-10 rounded-full bg-primary/10 blur-xl" />
       </View>
 
       {/* Name and bio */}
       <View className="items-center gap-2">
-        <Text variant="h3" className="text-center">
-          {profile.display_name}
-        </Text>
+        <View className="flex-row items-center gap-2">
+          <Text variant="h3">{profile.display_name}</Text>
+          {onEdit && (
+            <Pressable onPress={onEdit} hitSlop={8}>
+              <Pencil size={18} className="text-muted-foreground" />
+            </Pressable>
+          )}
+        </View>
         {profile.bio && (
           <Text
             variant="muted"

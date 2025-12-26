@@ -11,6 +11,9 @@ export {
   useUpdateGame,
   useDeleteGame,
   useCancelGame,
+  useCloseGame,
+  useReopenGame,
+  useCompleteGame,
 } from "./useGameDetails";
 
 // My games hooks
@@ -18,6 +21,7 @@ export {
   useMyCreatedGames,
   useJoinedGames,
   useReceivedRequests,
+  useSentRequests,
 } from "./useMyGames";
 
 // Participants hooks
@@ -29,4 +33,5 @@ export {
   useLeaveGame,
   useAcceptRequest,
   useRejectRequest,
+  useCancelJoinRequest,
 } from "./useParticipants";

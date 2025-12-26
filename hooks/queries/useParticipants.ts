@@ -8,6 +8,7 @@ import {
   getParticipantStatus,
   fetchGameParticipants,
   getMyParticipation,
+  cancelJoinRequest,
 } from "@/lib/queries/api/participants";
 import { GameDetails } from "@/lib/queries/api/games";
 import { useAuthStore } from "@/stores/authStore";
@@ -259,6 +260,28 @@ export function useRejectRequest(gameId: string) {
         });
         queryClient.invalidateQueries({
           queryKey: queryKeys.myGames.created(user.id),
+        });
+      }
+    },
+  });
+}
+
+// Cancel a pending join request (requester action)
+export function useCancelJoinRequest() {
+  const queryClient = useQueryClient();
+  const { user } = useAuthStore();
+
+  return useMutation({
+    mutationFn: (participantId: string) => cancelJoinRequest(participantId),
+
+    onSuccess: () => {
+      if (user) {
+        // Invalidate sent requests list
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.myGames.sentRequests(user.id),
+        });
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.myGames.joined(user.id),
         });
       }
     },

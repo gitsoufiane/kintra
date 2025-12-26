@@ -249,13 +249,37 @@ router.push(`/game/${game.id}`);
 
 ## Acceptance Criteria
 
-- [ ] Discover screen shows list of nearby games
-- [ ] Activity filter chips work (single select + All)
-- [ ] Distance filter works (5/10/25/50 km)
-- [ ] Games sorted by date (soonest first)
-- [ ] Distance shown on each card
-- [ ] Pull to refresh reloads games
-- [ ] Empty state shows when no games match
-- [ ] Loading skeleton during fetch
-- [ ] Tapping game navigates to detail
-- [ ] Location permission handled gracefully
+- [x] Discover screen shows list of nearby games
+- [x] Activity filter chips work (single select + All)
+- [x] Distance filter works (5/10/25/50 km)
+- [x] Games sorted by date (soonest first)
+- [x] Distance shown on each card
+- [x] Pull to refresh reloads games
+- [x] Empty state shows when no games match
+- [x] Loading skeleton during fetch
+- [x] Tapping game navigates to detail
+- [x] Location permission handled gracefully
+
+---
+
+## Implementation Status
+
+### ✅ All Components Implemented
+
+| Component        | File                                    | Status   |
+| ---------------- | --------------------------------------- | -------- |
+| `useGames` hook  | `/hooks/queries/useGames.ts`            | Complete |
+| `fetchGames` API | `/lib/queries/api/games.ts`             | Complete |
+| Date utilities   | `/lib/date.ts`                          | Complete |
+| Query keys       | `/lib/queries/queryKeys.ts`             | Complete |
+| Discover Screen  | `/app/(tabs)/index.tsx`                 | Complete |
+| GameCard         | `/components/game/GameCard.tsx`         | Complete |
+| GameCardSkeleton | `/components/game/GameCardSkeleton.tsx` | Complete |
+| ActivityFilter   | `/components/game/ActivityFilter.tsx`   | Complete |
+| DistanceFilter   | `/components/game/DistanceFilter.tsx`   | Complete |
+| EmptyGamesState  | `/components/game/EmptyGamesState.tsx`  | Complete |
+
+### 🔗 Notes
+
+- GameCard navigates to `/hangout/${gameId}` on press (PRD 06 route exists)
+- Location is stored in component state; consider caching in Zustand for optimization

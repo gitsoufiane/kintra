@@ -167,3 +167,17 @@ export async function fetchReceivedRequests(
   if (error) throw error;
   return data || [];
 }
+
+/**
+ * Cancel a pending join request
+ * Only works for requests that are still pending
+ */
+export async function cancelJoinRequest(participantId: string): Promise<void> {
+  const { error } = await supabase
+    .from("game_participants")
+    .delete()
+    .eq("id", participantId)
+    .eq("status", "pending"); // Safety: only delete if still pending
+
+  if (error) throw error;
+}

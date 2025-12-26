@@ -1,7 +1,7 @@
-import { View, Pressable, ActivityIndicator, ScrollView } from "react-native";
+import { View, ActivityIndicator, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { ChevronRight, Edit3, LogOut } from "lucide-react-native";
+import { LogOut } from "lucide-react-native";
 import { Text } from "@/components/ui/text";
 import { Button, ButtonText } from "@/components/ui/button";
 import { Section } from "@/components/ui/section";
@@ -56,7 +56,11 @@ export default function ProfileScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Profile Header */}
-        <ProfileHeader profile={profile} className="px-4 pb-6 pt-8" />
+        <ProfileHeader
+          profile={profile}
+          className="px-4 pb-6 pt-8"
+          onEdit={() => router.push("/profile/edit")}
+        />
 
         {/* Stats Row */}
         <ProfileStats
@@ -98,20 +102,6 @@ export default function ProfileScreen() {
           </Card>
         </Section>
 
-        {/* Menu Items */}
-        <View className="mt-8 px-4">
-          <Card className="overflow-hidden">
-            <Pressable
-              onPress={() => router.push("/profile/edit")}
-              className="flex-row items-center gap-3 p-4 active:bg-accent"
-            >
-              <Edit3 size={20} className="text-foreground" />
-              <Text className="flex-1">Edit Profile</Text>
-              <ChevronRight size={20} className="text-muted-foreground" />
-            </Pressable>
-          </Card>
-        </View>
-
         {/* Sign Out Button */}
         <View className="mt-8 px-4">
           <Button
@@ -119,7 +109,7 @@ export default function ProfileScreen() {
             className="border-destructive"
             onPress={signOut}
           >
-            <LogOut size={18} className="mr-2 text-destructive" />
+            <LogOut size={18} color="#dc2626" className="mr-2" />
             <ButtonText className="text-destructive">Sign Out</ButtonText>
           </Button>
         </View>

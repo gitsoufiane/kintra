@@ -6,7 +6,7 @@ export type ActivityType =
   | "chess"
   | "hiking";
 
-export type GameStatus = "open" | "full" | "cancelled";
+export type GameStatus = "open" | "full" | "cancelled" | "completed" | "closed";
 
 export type ParticipantStatus = "pending" | "accepted" | "rejected";
 

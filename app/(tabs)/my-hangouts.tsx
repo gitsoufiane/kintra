@@ -12,20 +12,29 @@ import { Text } from "@/components/ui/text";
 import { Button, ButtonText } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { FAB } from "@/components/ui/fab";
-import { MyActivityCard, ReceivedRequestCard } from "@/components/hangout";
+import {
+  MyActivityCard,
+  ReceivedRequestCard,
+  SentRequestCard,
+} from "@/components/hangout";
 import {
   useMyCreatedGames,
   useReceivedRequests,
+  useSentRequests,
   useCancelGame,
+  useCloseGame,
+  useReopenGame,
+  useCompleteGame,
   useAcceptRequest,
   useRejectRequest,
+  useCancelJoinRequest,
 } from "@/hooks/queries";
-import { MyCreatedGame } from "@/lib/queries/api/games";
+import { MyCreatedGame, JoinedGame } from "@/lib/queries/api/games";
 import { ReceivedRequest } from "@/lib/queries/api/participants";
 
 const SEGMENTS = [
   { label: "My Activities", value: "activities" },
-  { label: "Sent", value: "sent", disabled: true },
+  { label: "Sent", value: "sent" },
   { label: "Received", value: "received" },
 ];
 
@@ -48,8 +57,18 @@ export default function MyHangoutsScreen() {
     isRefetching: isRefetchingRequests,
   } = useReceivedRequests();
 
+  const {
+    data: sentRequests,
+    isLoading: isLoadingSent,
+    refetch: refetchSent,
+    isRefetching: isRefetchingSent,
+  } = useSentRequests();
+
   // Track which game is being cancelled
   const [cancellingGameId, setCancellingGameId] = useState<string | null>(null);
+  const [closingGameId, setClosingGameId] = useState<string | null>(null);
+  const [reopeningGameId, setReopeningGameId] = useState<string | null>(null);
+  const [completingGameId, setCompletingGameId] = useState<string | null>(null);
 
   // Track which request is being processed
   const [processingRequestId, setProcessingRequestId] = useState<string | null>(
@@ -58,6 +77,9 @@ export default function MyHangoutsScreen() {
   const [processingAction, setProcessingAction] = useState<
     "accept" | "reject" | null
   >(null);
+
+  // Track which sent request is being cancelled
+  const [cancellingSentId, setCancellingSentId] = useState<string | null>(null);
 
   const handleCreateHangout = () => {
     router.push("/hangout/create");
@@ -75,6 +97,59 @@ export default function MyHangoutsScreen() {
           style: "destructive",
           onPress: () => {
             setCancellingGameId(game.id);
+          },
+        },
+      ],
+    );
+  }, []);
+
+  // Close game handler
+  const handleCloseGame = useCallback((game: MyCreatedGame) => {
+    Alert.alert(
+      "Close to New Players",
+      "This will stop accepting new join requests. Existing participants will remain.",
+      [
+        { text: "No", style: "cancel" },
+        {
+          text: "Yes, Close",
+          onPress: () => {
+            setClosingGameId(game.id);
+          },
+        },
+      ],
+    );
+  }, []);
+
+  // Reopen game handler
+  const handleReopenGame = useCallback((game: MyCreatedGame) => {
+    setReopeningGameId(game.id);
+  }, []);
+
+  // Mark complete handler
+  const handleMarkComplete = useCallback((game: MyCreatedGame) => {
+    Alert.alert("Mark as Complete", "Mark this hangout as completed?", [
+      { text: "No", style: "cancel" },
+      {
+        text: "Yes, Complete",
+        onPress: () => {
+          setCompletingGameId(game.id);
+        },
+      },
+    ]);
+  }, []);
+
+  // Cancel sent request handler
+  const handleCancelSentRequest = useCallback((request: JoinedGame) => {
+    Alert.alert(
+      "Cancel Request",
+      "Are you sure you want to cancel this join request?",
+      [
+        { text: "No", style: "cancel" },
+        {
+          text: "Yes, Cancel",
+          style: "destructive",
+          onPress: () => {
+            setCancellingSentId(request.id);
           },
         },
       ],
@@ -115,8 +190,17 @@ export default function MyHangoutsScreen() {
           <MyActivityCardWrapper
             game={item}
             onCancel={() => handleCancelGame(item)}
+            onClose={() => handleCloseGame(item)}
+            onReopen={() => handleReopenGame(item)}
+            onMarkComplete={() => handleMarkComplete(item)}
             cancellingGameId={cancellingGameId}
             setCancellingGameId={setCancellingGameId}
+            closingGameId={closingGameId}
+            setClosingGameId={setClosingGameId}
+            reopeningGameId={reopeningGameId}
+            setReopeningGameId={setReopeningGameId}
+            completingGameId={completingGameId}
+            setCompletingGameId={setCompletingGameId}
             refetchGames={refetchGames}
           />
         )}
@@ -132,17 +216,54 @@ export default function MyHangoutsScreen() {
     );
   };
 
-  // Render Sent Requests tab (placeholder)
+  // Render Sent Requests tab
   const renderSentTab = () => {
+    if (isLoadingSent) {
+      return (
+        <View className="flex-1 items-center justify-center">
+          <ActivityIndicator size="large" />
+        </View>
+      );
+    }
+
+    if (!sentRequests || sentRequests.length === 0) {
+      return (
+        <View className="flex-1 items-center justify-center px-8">
+          <Text variant="h3" className="text-center text-muted-foreground">
+            No sent requests
+          </Text>
+          <Text variant="muted" className="mt-2 text-center">
+            When you request to join games, they&apos;ll appear here.
+          </Text>
+          <Button className="mt-6" onPress={() => router.push("/(tabs)")}>
+            <ButtonText>Discover Games</ButtonText>
+          </Button>
+        </View>
+      );
+    }
+
     return (
-      <View className="flex-1 items-center justify-center px-8">
-        <Text variant="h3" className="text-center text-muted-foreground">
-          No sent requests yet
-        </Text>
-        <Text variant="muted" className="mt-2 text-center">
-          Once Game Discovery is live, you&apos;ll see your join requests here.
-        </Text>
-      </View>
+      <FlatList
+        data={sentRequests}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => (
+          <SentRequestCardWrapper
+            request={item}
+            onCancel={() => handleCancelSentRequest(item)}
+            cancellingSentId={cancellingSentId}
+            setCancellingSentId={setCancellingSentId}
+            refetch={refetchSent}
+          />
+        )}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefetchingSent}
+            onRefresh={refetchSent}
+          />
+        }
+        contentContainerStyle={{ paddingBottom: 100 }}
+        showsVerticalScrollIndicator={false}
+      />
     );
   };
 
@@ -217,50 +338,175 @@ export default function MyHangoutsScreen() {
   );
 }
 
-// Wrapper component for MyActivityCard to handle cancel mutation
+// Wrapper component for MyActivityCard to handle all mutations
 function MyActivityCardWrapper({
   game,
   onCancel,
+  onClose,
+  onReopen,
+  onMarkComplete,
   cancellingGameId,
   setCancellingGameId,
+  closingGameId,
+  setClosingGameId,
+  reopeningGameId,
+  setReopeningGameId,
+  completingGameId,
+  setCompletingGameId,
   refetchGames,
 }: {
   game: MyCreatedGame;
   onCancel: () => void;
+  onClose: () => void;
+  onReopen: () => void;
+  onMarkComplete: () => void;
   cancellingGameId: string | null;
   setCancellingGameId: (id: string | null) => void;
+  closingGameId: string | null;
+  setClosingGameId: (id: string | null) => void;
+  reopeningGameId: string | null;
+  setReopeningGameId: (id: string | null) => void;
+  completingGameId: string | null;
+  setCompletingGameId: (id: string | null) => void;
   refetchGames: () => void;
 }) {
-  const { mutate: cancelGame, isPending } = useCancelGame(game.id);
-  const hasTriggeredCancel = useRef(false);
+  const { mutate: cancelGame, isPending: isCancelPending } = useCancelGame(
+    game.id,
+  );
+  const { mutate: closeGame, isPending: isClosePending } = useCloseGame(
+    game.id,
+  );
+  const { mutate: reopenGame, isPending: isReopenPending } = useReopenGame(
+    game.id,
+  );
+  const { mutate: completeGame, isPending: isCompletePending } =
+    useCompleteGame(game.id);
+
+  const hasCancelTriggered = useRef(false);
+  const hasCloseTriggered = useRef(false);
+  const hasReopenTriggered = useRef(false);
+  const hasCompleteTriggered = useRef(false);
 
   // Execute cancel when this game is selected
   useEffect(() => {
     if (
       cancellingGameId === game.id &&
-      !isPending &&
-      !hasTriggeredCancel.current
+      !isCancelPending &&
+      !hasCancelTriggered.current
     ) {
-      hasTriggeredCancel.current = true;
+      hasCancelTriggered.current = true;
       cancelGame(undefined, {
         onSuccess: () => {
           setCancellingGameId(null);
           refetchGames();
-          hasTriggeredCancel.current = false;
+          hasCancelTriggered.current = false;
         },
         onError: () => {
           setCancellingGameId(null);
           Alert.alert("Error", "Failed to cancel hangout. Please try again.");
-          hasTriggeredCancel.current = false;
+          hasCancelTriggered.current = false;
         },
       });
     }
   }, [
     cancellingGameId,
     game.id,
-    isPending,
+    isCancelPending,
     cancelGame,
     setCancellingGameId,
+    refetchGames,
+  ]);
+
+  // Execute close
+  useEffect(() => {
+    if (
+      closingGameId === game.id &&
+      !isClosePending &&
+      !hasCloseTriggered.current
+    ) {
+      hasCloseTriggered.current = true;
+      closeGame(undefined, {
+        onSuccess: () => {
+          setClosingGameId(null);
+          refetchGames();
+          hasCloseTriggered.current = false;
+        },
+        onError: () => {
+          setClosingGameId(null);
+          Alert.alert("Error", "Failed to close hangout. Please try again.");
+          hasCloseTriggered.current = false;
+        },
+      });
+    }
+  }, [
+    closingGameId,
+    game.id,
+    isClosePending,
+    closeGame,
+    setClosingGameId,
+    refetchGames,
+  ]);
+
+  // Execute reopen
+  useEffect(() => {
+    if (
+      reopeningGameId === game.id &&
+      !isReopenPending &&
+      !hasReopenTriggered.current
+    ) {
+      hasReopenTriggered.current = true;
+      reopenGame(undefined, {
+        onSuccess: () => {
+          setReopeningGameId(null);
+          refetchGames();
+          hasReopenTriggered.current = false;
+        },
+        onError: () => {
+          setReopeningGameId(null);
+          Alert.alert("Error", "Failed to reopen hangout. Please try again.");
+          hasReopenTriggered.current = false;
+        },
+      });
+    }
+  }, [
+    reopeningGameId,
+    game.id,
+    isReopenPending,
+    reopenGame,
+    setReopeningGameId,
+    refetchGames,
+  ]);
+
+  // Execute complete
+  useEffect(() => {
+    if (
+      completingGameId === game.id &&
+      !isCompletePending &&
+      !hasCompleteTriggered.current
+    ) {
+      hasCompleteTriggered.current = true;
+      completeGame(undefined, {
+        onSuccess: () => {
+          setCompletingGameId(null);
+          refetchGames();
+          hasCompleteTriggered.current = false;
+        },
+        onError: () => {
+          setCompletingGameId(null);
+          Alert.alert(
+            "Error",
+            "Failed to mark hangout as complete. Please try again.",
+          );
+          hasCompleteTriggered.current = false;
+        },
+      });
+    }
+  }, [
+    completingGameId,
+    game.id,
+    isCompletePending,
+    completeGame,
+    setCompletingGameId,
     refetchGames,
   ]);
 
@@ -268,7 +514,68 @@ function MyActivityCardWrapper({
     <MyActivityCard
       game={game}
       onCancel={onCancel}
+      onClose={onClose}
+      onReopen={onReopen}
+      onMarkComplete={onMarkComplete}
       isCancelling={cancellingGameId === game.id}
+      isClosing={closingGameId === game.id}
+      isReopening={reopeningGameId === game.id}
+      isCompleting={completingGameId === game.id}
+    />
+  );
+}
+
+// Wrapper component for SentRequestCard to handle cancel mutation
+function SentRequestCardWrapper({
+  request,
+  onCancel,
+  cancellingSentId,
+  setCancellingSentId,
+  refetch,
+}: {
+  request: JoinedGame;
+  onCancel: () => void;
+  cancellingSentId: string | null;
+  setCancellingSentId: (id: string | null) => void;
+  refetch: () => void;
+}) {
+  const { mutate: cancelJoinRequest, isPending } = useCancelJoinRequest();
+  const hasCancelTriggered = useRef(false);
+
+  useEffect(() => {
+    if (
+      cancellingSentId === request.id &&
+      !isPending &&
+      !hasCancelTriggered.current
+    ) {
+      hasCancelTriggered.current = true;
+      cancelJoinRequest(request.id, {
+        onSuccess: () => {
+          setCancellingSentId(null);
+          refetch();
+          hasCancelTriggered.current = false;
+        },
+        onError: () => {
+          setCancellingSentId(null);
+          Alert.alert("Error", "Failed to cancel request. Please try again.");
+          hasCancelTriggered.current = false;
+        },
+      });
+    }
+  }, [
+    cancellingSentId,
+    request.id,
+    isPending,
+    cancelJoinRequest,
+    setCancellingSentId,
+    refetch,
+  ]);
+
+  return (
+    <SentRequestCard
+      request={request}
+      onCancel={onCancel}
+      isCancelling={cancellingSentId === request.id}
     />
   );
 }

@@ -194,3 +194,73 @@ export async function decrementPlayers(gameId: string): Promise<Game> {
   if (error) throw error;
   return data;
 }
+
+// Game status management functions
+
+/**
+ * Close game to new players
+ * Status transition: open/full -> closed
+ */
+export async function closeGame(gameId: string): Promise<Game> {
+  const { data, error } = await supabase
+    .from("games")
+    .update({
+      status: "closed",
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", gameId)
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+/**
+ * Reopen a closed game
+ * Status transition: closed -> open (or full based on player count)
+ */
+export async function reopenGame(gameId: string): Promise<Game> {
+  // First check if game should be 'full' based on current_players
+  const { data: game, error: fetchError } = await supabase
+    .from("games")
+    .select("current_players, max_players")
+    .eq("id", gameId)
+    .single();
+
+  if (fetchError) throw fetchError;
+
+  const newStatus = game.current_players >= game.max_players ? "full" : "open";
+
+  const { data, error } = await supabase
+    .from("games")
+    .update({
+      status: newStatus,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", gameId)
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+/**
+ * Mark game as completed
+ * Status transition: any -> completed (except cancelled)
+ */
+export async function completeGame(gameId: string): Promise<Game> {
+  const { data, error } = await supabase
+    .from("games")
+    .update({
+      status: "completed",
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", gameId)
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+}

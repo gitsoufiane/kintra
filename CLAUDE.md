@@ -34,6 +34,7 @@ cd ios && pod install && cd ..
 - Auth-based routing: redirects to `/auth/sign-in` when unauthenticated
 - Tab navigator: `app/(tabs)/_layout.tsx` (Discover, Create, My Games, Profile)
 - Auth stack: `app/auth/_layout.tsx`
+- Route groups: `app/profile/`, `app/hangout/` for detail screens
 
 ### State Management (Two-Layer Pattern)
 
@@ -78,6 +79,7 @@ For any Supabase-related task (queries, schema changes, data inspection), use th
 - **Debug RLS policies**
 
 Example prompts when MCP is active:
+
 - "Show me all games with status 'open'"
 - "List all columns in the profiles table"
 - "Insert a test user into profiles"
@@ -107,25 +109,25 @@ Located in `supabase/migrations/`. Each migration is a SQL file with timestamp p
 
 ### Domain Types
 
-```typescript
-// types/index.ts
-type ActivityType = 'bowling' | 'tennis' | 'pickleball' | 'billiards' | 'chess' | 'hiking';
-type GameStatus = 'open' | 'full' | 'cancelled';
-type ParticipantStatus = 'pending' | 'accepted' | 'rejected';
-type SkillLevel = 'beginner' | 'intermediate' | 'advanced';
-type ContactPreference = 'in_app' | 'phone' | 'both';
+All domain types in `types/index.ts`:
 
-interface Profile { id, display_name, avatar_url, bio, phone_number, contact_preference, preferred_activities, created_at, updated_at }
-interface ProfileSkillLevel { id, profile_id, activity_type, skill_level, created_at, updated_at }
-interface Game { id, creator_id, activity_type, title, description, location_*, scheduled_at, max_players, current_players, status }
-interface GameParticipant { id, game_id, participant_id, status, created_at }
-```
+- `ActivityType`: bowling, tennis, pickleball, billiards, chess, hiking
+- `GameStatus`: open, full, cancelled
+- `ParticipantStatus`: pending, accepted, rejected
+- `SkillLevel`: beginner, intermediate, advanced
+- `ContactPreference`: in_app, phone, both
+
+Interfaces: `Profile`, `ProfileSkillLevel`, `Game`, `GameParticipant`, `CreateGameInput`, `UpdateProfileInput`, `UpsertSkillLevelInput`
+
+### Form Validation
+
+Uses react-hook-form + zod. Schemas typically colocated with forms or in feature directories.
 
 ### Styling (NativeWind/Tailwind)
 
 - Use `className` prop with Tailwind classes
-- Theme variables in `global.css`
-- UI components in `components/ui/` (Button, Card, Text)
+- Theme variables in `global.css` (HSL-based, supports dark mode)
+- UI components in `components/ui/`: Avatar, Badge, Button, Card, Checkbox, FAB, Input, Label, RadioGroup, Section, SegmentedControl, Select, Separator, StatCard, Text, Textarea
 
 ## Adding Features
 

@@ -177,3 +177,26 @@ export async function deleteSkillLevels(
 
   if (error) throw error;
 }
+
+export async function fetchGamesPlayedCount(): Promise<number> {
+  const user = await getCurrentUser();
+
+  // Count games where user is creator
+  const { count: createdCount, error: createdError } = await supabase
+    .from("games")
+    .select("*", { count: "exact", head: true })
+    .eq("creator_id", user.id);
+
+  if (createdError) throw createdError;
+
+  // Count games where user joined and was accepted
+  const { count: joinedCount, error: joinedError } = await supabase
+    .from("game_participants")
+    .select("*", { count: "exact", head: true })
+    .eq("participant_id", user.id)
+    .eq("status", "accepted");
+
+  if (joinedError) throw joinedError;
+
+  return (createdCount || 0) + (joinedCount || 0);
+}

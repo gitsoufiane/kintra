@@ -39,11 +39,7 @@ const Text = React.forwardRef<React.ElementRef<typeof RNText>, TextProps>(
     return (
       <Comp
         ref={ref}
-        className={cn(
-          textVariants({ variant }),
-          textClass,
-          className
-        )}
+        className={cn(textVariants({ variant }), textClass, className)}
         {...props}
       />
     );

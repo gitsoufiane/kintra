@@ -22,7 +22,7 @@ const badgeVariants = cva(
     defaultVariants: {
       variant: "default",
     },
-  }
+  },
 );
 
 const badgeTextVariants = cva("text-xs font-medium", {
@@ -59,7 +59,7 @@ const Badge = React.forwardRef<View, BadgeProps>(
         />
       </TextClassContext.Provider>
     );
-  }
+  },
 );
 Badge.displayName = "Badge";
 

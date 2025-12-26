@@ -41,7 +41,7 @@ function ActivityBadgeList({
         if (!activityInfo) return null;
 
         const skillLevel = skillLevels?.find(
-          (s) => s.activity_type === activity
+          (s) => s.activity_type === activity,
         );
         const skillInfo = skillLevel
           ? SKILL_LEVELS.find((s) => s.value === skillLevel.skill_level)

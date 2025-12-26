@@ -22,7 +22,7 @@ const SelectTrigger = React.forwardRef<
         web: "focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
       }),
       props.disabled && "opacity-50",
-      className
+      className,
     )}
     {...props}
   >
@@ -41,7 +41,7 @@ const SelectContent = React.forwardRef<
       className={cn(
         Platform.select({
           native: "absolute inset-0 bg-black/50",
-        })
+        }),
       )}
     >
       <SelectPrimitive.Content
@@ -52,7 +52,7 @@ const SelectContent = React.forwardRef<
             web: "animate-in fade-in-0 zoom-in-95",
             native: "mt-1",
           }),
-          className
+          className,
         )}
         position={position}
         {...props}
@@ -61,7 +61,7 @@ const SelectContent = React.forwardRef<
           className={cn(
             "p-1",
             position === "popper" &&
-              "h-[var(--radix-select-trigger-height)] w-full min-w-[var(--radix-select-trigger-width)]"
+              "h-[var(--radix-select-trigger-height)] w-full min-w-[var(--radix-select-trigger-width)]",
           )}
         >
           {children}
@@ -78,7 +78,10 @@ const SelectLabel = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SelectPrimitive.Label
     ref={ref}
-    className={cn("px-2 py-1.5 text-sm font-semibold text-foreground", className)}
+    className={cn(
+      "px-2 py-1.5 text-sm font-semibold text-foreground",
+      className,
+    )}
     {...props}
   />
 ));
@@ -96,7 +99,7 @@ const SelectItem = React.forwardRef<
         web: "cursor-default select-none outline-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         native: "active:bg-accent",
       }),
-      className
+      className,
     )}
     {...props}
   >

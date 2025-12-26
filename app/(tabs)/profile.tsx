@@ -8,10 +8,14 @@ import { Section } from "@/components/ui/section";
 import { Separator } from "@/components/ui/separator";
 import { Card } from "@/components/ui/card";
 import { useAuthStore } from "@/stores/authStore";
-import { useCurrentProfileWithSkills } from "@/hooks/queries/useProfile";
+import {
+  useCurrentProfileWithSkills,
+  useGamesPlayedCount,
+} from "@/hooks/queries/useProfile";
 import {
   ProfileHeader,
   ProfileStats,
+  ProfileCompletion,
   ActivityBadgeList,
 } from "@/components/profile";
 import { CONTACT_PREFERENCES } from "@/lib/constants";
@@ -20,6 +24,7 @@ export default function ProfileScreen() {
   const router = useRouter();
   const { signOut } = useAuthStore();
   const { data: profile, isLoading } = useCurrentProfileWithSkills();
+  const { data: gamesPlayedCount = 0 } = useGamesPlayedCount();
 
   if (isLoading) {
     return (
@@ -55,11 +60,14 @@ export default function ProfileScreen() {
 
         {/* Stats Row */}
         <ProfileStats
-          gamesPlayed={0}
+          gamesPlayed={gamesPlayedCount}
           activitiesCount={preferredActivities.length}
           memberSince={profile.created_at}
           className="px-4"
         />
+
+        {/* Profile Completion */}
+        <ProfileCompletion profile={profile} className="mx-4 mt-6" />
 
         {/* Activities Section */}
         {preferredActivities.length > 0 && (

@@ -11,7 +11,7 @@ const Label = React.forwardRef<
     className={cn(
       "text-sm font-medium leading-none text-foreground",
       props.disabled && "opacity-70",
-      className
+      className,
     )}
     {...props}
   />

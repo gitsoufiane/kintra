@@ -7,6 +7,7 @@ export const queryKeys = {
     all: ["profiles"] as const,
     detail: (userId: string) => ["profiles", userId] as const,
     current: () => ["profiles", "current"] as const,
+    gamesPlayed: () => ["profiles", "gamesPlayed"] as const,
   },
 
   // Games keys

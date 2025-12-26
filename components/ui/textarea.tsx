@@ -16,7 +16,7 @@ const Textarea = React.forwardRef<TextInput, TextareaProps>(
       placeholderTextColor,
       ...props
     },
-    ref
+    ref,
   ) => {
     return (
       <TextInput
@@ -28,7 +28,7 @@ const Textarea = React.forwardRef<TextInput, TextareaProps>(
           Platform.select({
             web: "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
           }),
-          className
+          className,
         )}
         placeholderTextColor={placeholderTextColor ?? "#9CA3AF"}
         multiline={multiline}
@@ -37,7 +37,7 @@ const Textarea = React.forwardRef<TextInput, TextareaProps>(
         {...props}
       />
     );
-  }
+  },
 );
 Textarea.displayName = "Textarea";
 

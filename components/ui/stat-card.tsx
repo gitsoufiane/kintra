@@ -15,7 +15,7 @@ function StatCard({ label, value, icon, className }: StatCardProps) {
     <View
       className={cn(
         "flex-1 items-center justify-center rounded-xl bg-secondary/50 px-4 py-3",
-        className
+        className,
       )}
     >
       {icon && <View className="mb-1">{icon}</View>}

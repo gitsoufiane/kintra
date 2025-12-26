@@ -42,15 +42,10 @@ const SegmentedControl = ({
   }));
 
   return (
-    <View
-      className={cn(
-        "flex-row rounded-lg bg-muted p-1",
-        className
-      )}
-    >
+    <View className={cn("flex-row rounded-lg bg-muted p-1", className)}>
       <Animated.View
         style={indicatorStyle}
-        className="absolute top-1 bottom-1 rounded-md bg-background shadow-sm"
+        className="absolute bottom-1 top-1 rounded-md bg-background shadow-sm"
       />
       {segments.map((segment) => {
         const isActive = segment.value === value;
@@ -66,14 +61,14 @@ const SegmentedControl = ({
             }}
             className={cn(
               "flex-1 items-center justify-center py-2",
-              isDisabled && "opacity-40"
+              isDisabled && "opacity-40",
             )}
             disabled={isDisabled}
           >
             <Text
               className={cn(
                 "text-sm font-medium",
-                isActive ? "text-foreground" : "text-muted-foreground"
+                isActive ? "text-foreground" : "text-muted-foreground",
               )}
             >
               {segment.label}

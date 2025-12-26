@@ -15,7 +15,7 @@ const FAB = React.forwardRef<React.ElementRef<typeof Pressable>, FABProps>(
           ref={ref}
           className={cn(
             "h-14 w-14 items-center justify-center rounded-full bg-primary shadow-lg active:opacity-90",
-            className
+            className,
           )}
           {...props}
         >
@@ -23,7 +23,7 @@ const FAB = React.forwardRef<React.ElementRef<typeof Pressable>, FABProps>(
         </Pressable>
       </View>
     );
-  }
+  },
 );
 FAB.displayName = "FAB";
 

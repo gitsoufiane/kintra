@@ -15,7 +15,7 @@ interface SkillLevelListProps {
 }
 
 function getSkillBadgeVariant(
-  level: string
+  level: string,
 ): "info" | "warning" | "success" | "secondary" {
   switch (level) {
     case "beginner":
@@ -46,10 +46,10 @@ function SkillLevelList({
     <View className={cn("gap-2", className)}>
       {skillLevels.map((skill) => {
         const activityInfo = ACTIVITIES.find(
-          (a) => a.type === skill.activity_type
+          (a) => a.type === skill.activity_type,
         );
         const skillInfo = SKILL_LEVELS.find(
-          (s) => s.value === skill.skill_level
+          (s) => s.value === skill.skill_level,
         );
 
         if (!activityInfo || !skillInfo) return null;
@@ -62,7 +62,7 @@ function SkillLevelList({
             onPress={() => onItemPress?.(skill.activity_type)}
             className={cn(
               "flex-row items-center justify-between rounded-lg bg-card p-3",
-              onItemPress && "active:bg-accent"
+              onItemPress && "active:bg-accent",
             )}
           >
             <View className="flex-row items-center gap-3">

@@ -6,9 +6,7 @@ export default function CreateHangoutScreen() {
   return (
     <SafeAreaView className="flex-1 bg-white" edges={["bottom"]}>
       <ScrollView className="flex-1 p-4">
-        <Text variant="muted">
-          Create a new hangout for others to join
-        </Text>
+        <Text variant="muted">Create a new hangout for others to join</Text>
       </ScrollView>
     </SafeAreaView>
   );

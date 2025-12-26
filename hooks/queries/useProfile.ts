@@ -10,6 +10,7 @@ import {
   deleteAvatar,
   upsertSkillLevels,
   deleteSkillLevels,
+  fetchGamesPlayedCount,
 } from "@/lib/queries/api/profiles";
 import { useAuthStore } from "@/stores/authStore";
 import {
@@ -149,5 +150,16 @@ export function useDeleteSkillLevels() {
         queryKey: [...queryKeys.profiles.current(), "skills"],
       });
     },
+  });
+}
+
+// Hook for games played count
+export function useGamesPlayedCount() {
+  const { user } = useAuthStore();
+
+  return useQuery({
+    queryKey: queryKeys.profiles.gamesPlayed(),
+    queryFn: fetchGamesPlayedCount,
+    enabled: !!user,
   });
 }

@@ -14,13 +14,13 @@ const Input = React.forwardRef<TextInput, TextInputProps>(
           Platform.select({
             web: "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
           }),
-          className
+          className,
         )}
         placeholderTextColor={placeholderTextColor ?? "#9CA3AF"}
         {...props}
       />
     );
-  }
+  },
 );
 Input.displayName = "Input";
 

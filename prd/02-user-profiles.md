@@ -82,10 +82,14 @@ function useUpsertSkillLevels() {
 
 **Features:**
 
-- `useCurrentProfile()` - Fetch current user's profile with skill levels
+- `useCurrentProfile()` - Fetch current user's profile without skill levels
+- `useCurrentProfileWithSkills()` - Fetch current user's profile with skill levels
 - `useUpdateProfile()` - Mutation with cache update on success
 - `useUploadAvatar()` - Upload avatar to Supabase Storage
+- `useDeleteAvatar()` - Delete avatar from Supabase Storage
 - `useUpsertSkillLevels()` - Update skill levels for activities
+- `useDeleteSkillLevels()` - Delete skill levels for removed activities
+- `useGamesPlayedCount()` - Fetch count of games user has participated in
 - Loading/error states provided by React Query
 
 ---
@@ -197,20 +201,27 @@ function useUpsertSkillLevels() {
 
 ### 4. Components
 
-**File: `/components/profile/Avatar.tsx`**
+**File: `/components/profile/ProfileHeader.tsx`**
 
-```typescript
-interface AvatarProps {
-  name: string;
-  imageUrl?: string | null;
-  size?: "sm" | "md" | "lg";
-}
-```
+- Displays avatar with gradient ring effect
+- Shows display name and bio
+- Initials fallback for no avatar
 
-- Displays uploaded image if available
-- Falls back to initials from display_name
-- Background color based on name hash
-- Sizes: sm (40px), md (80px), lg (120px)
+---
+
+**File: `/components/profile/ProfileStats.tsx`**
+
+- Three stat cards: Games, Activities, Member Since
+- Uses `formatMonthYear()` utility for date formatting
+
+---
+
+**File: `/components/profile/ProfileCompletion.tsx`**
+
+- Shows profile completion percentage with progress bar
+- Calculates completion based on: display name, avatar, bio, phone, activities, skill levels
+- Tappable to navigate to edit screen
+- Hides when profile is 100% complete
 
 ---
 
@@ -265,7 +276,7 @@ interface SkillLevelPickerProps {
 
 ---
 
-**File: `/components/ui/CharacterCounter.tsx`**
+**File: `/components/profile/CharacterCounter.tsx`**
 
 ```typescript
 interface CharacterCounterProps {
@@ -275,7 +286,7 @@ interface CharacterCounterProps {
 ```
 
 - Shows "current/max" character count
-- Changes color when approaching/exceeding limit
+- Changes color when approaching/exceeding limit (gray → orange → red)
 
 ---
 
@@ -369,57 +380,45 @@ async function deleteSkillLevels(activityTypes: ActivityType[]): Promise<void> {
 ### Edit Profile Form Schema (Zod)
 
 ```typescript
-const editProfileSchema = z.object({
-  display_name: z
-    .string()
-    .min(2, "Display name must be at least 2 characters")
-    .max(50, "Display name must be at most 50 characters"),
+const editProfileSchema = z
+  .object({
+    display_name: z
+      .string()
+      .min(2, "Display name must be at least 2 characters")
+      .max(50, "Display name must be at most 50 characters"),
 
-  bio: z
-    .string()
-    .max(500, "Bio must be at most 500 characters")
-    .optional()
-    .nullable(),
+    bio: z
+      .string()
+      .max(500, "Bio must be at most 500 characters")
+      .optional()
+      .nullable(),
 
-  phone_number: z
-    .string()
-    .regex(/^\+?[1-9]\d{1,14}$/, "Invalid phone number format")
-    .optional()
-    .nullable()
-    .or(z.literal("")),
+    phone_number: z
+      .string()
+      .regex(/^\+?[1-9]\d{1,14}$/, "Invalid phone number format")
+      .optional()
+      .nullable()
+      .or(z.literal("")),
 
-  contact_preference: z.enum(["in_app", "phone", "both"]).default("in_app"),
-
-  preferred_activities: z
-    .array(
-      z.enum([
-        "bowling",
-        "tennis",
-        "pickleball",
-        "billiards",
-        "chess",
-        "hiking",
-      ]),
-    )
-    .default([]),
-
-  skill_levels: z
-    .array(
-      z.object({
-        activity_type: z.enum([
-          "bowling",
-          "tennis",
-          "pickleball",
-          "billiards",
-          "chess",
-          "hiking",
-        ]),
-        skill_level: z.enum(["beginner", "intermediate", "advanced"]),
-      }),
-    )
-    .optional(),
-});
+    contact_preference: z.enum(["in_app", "phone", "both"]),
+  })
+  .superRefine((data, ctx) => {
+    // Phone number is required when contact preference is "phone" or "both"
+    if (
+      (data.contact_preference === "phone" ||
+        data.contact_preference === "both") &&
+      (!data.phone_number || data.phone_number.length === 0)
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Phone number is required for this contact preference",
+        path: ["phone_number"],
+      });
+    }
+  });
 ```
+
+Note: `preferred_activities` and `skill_levels` are managed outside the form schema in local state.
 
 ### Avatar Upload Validation
 
@@ -451,18 +450,23 @@ const editProfileSchema = z.object({
 
 ## Files to Create
 
-| File                                       | Purpose                                      |
-| ------------------------------------------ | -------------------------------------------- |
-| `/hooks/queries/useProfile.ts`             | Profile React Query hooks                    |
-| `/lib/queries/api/profiles.ts`             | Profile API functions                        |
-| `/app/(tabs)/profile.tsx`                  | Profile tab screen                           |
-| `/app/profile/edit.tsx`                    | Edit profile screen                          |
-| `/app/profile/_layout.tsx`                 | Profile stack layout                         |
-| `/components/profile/Avatar.tsx`           | Avatar component (image + initials fallback) |
-| `/components/profile/AvatarPicker.tsx`     | Image picker for avatar upload               |
-| `/components/profile/ActivityCheckbox.tsx` | Activity selection checkbox                  |
-| `/components/profile/SkillLevelPicker.tsx` | Skill level dropdown                         |
-| `/components/ui/CharacterCounter.tsx`      | Bio character count display                  |
+| File                                        | Purpose                           |
+| ------------------------------------------- | --------------------------------- |
+| `/hooks/queries/useProfile.ts`              | Profile React Query hooks         |
+| `/lib/queries/api/profiles.ts`              | Profile API functions             |
+| `/app/(tabs)/profile.tsx`                   | Profile tab screen                |
+| `/app/profile/edit.tsx`                     | Edit profile screen               |
+| `/app/profile/_layout.tsx`                  | Profile stack layout              |
+| `/components/profile/ProfileHeader.tsx`     | Avatar + name + bio display       |
+| `/components/profile/ProfileStats.tsx`      | Stats display (games, activities) |
+| `/components/profile/ProfileCompletion.tsx` | Profile completion progress bar   |
+| `/components/profile/AvatarPicker.tsx`      | Image picker for avatar upload    |
+| `/components/profile/ActivityCheckbox.tsx`  | Activity selection checkbox       |
+| `/components/profile/SkillLevelPicker.tsx`  | Skill level dropdown              |
+| `/components/profile/ActivityBadgeList.tsx` | Activity badges display           |
+| `/components/profile/SkillLevelList.tsx`    | Skill levels read-only display    |
+| `/components/profile/CharacterCounter.tsx`  | Bio character count display       |
+| `/components/profile/index.ts`              | Component exports                 |
 
 ## Files to Modify
 
@@ -484,14 +488,16 @@ npx expo install expo-image-picker
 
 ## Acceptance Criteria
 
-- [ ] Profile screen shows avatar (image or initials), display name, bio, preferred activities, skill levels
-- [ ] Can upload/remove avatar photo
-- [ ] Can edit display name (2-50 chars, required)
-- [ ] Can edit bio (max 500 chars, optional)
-- [ ] Can set phone number and contact preference
-- [ ] Can select preferred activities (checkboxes)
-- [ ] Can set skill level for each preferred activity
-- [ ] Sign out works and redirects to auth
-- [ ] Profile tab appears in bottom navigation
-- [ ] Form validation works correctly
-- [ ] No TypeScript errors
+- [x] Profile screen shows avatar (image or initials), display name, bio, preferred activities, skill levels
+- [x] Can upload/remove avatar photo
+- [x] Can edit display name (2-50 chars, required)
+- [x] Can edit bio (max 500 chars, optional)
+- [x] Can set phone number and contact preference
+- [x] Can select preferred activities (checkboxes)
+- [x] Can set skill level for each preferred activity
+- [x] Sign out works and redirects to auth
+- [x] Profile tab appears in bottom navigation
+- [x] Form validation works correctly (including conditional phone validation)
+- [x] No TypeScript errors
+- [x] Profile completion indicator shows progress
+- [x] Games played stat shows actual count from database

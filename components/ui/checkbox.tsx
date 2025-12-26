@@ -19,7 +19,7 @@ const Checkbox = React.forwardRef<CheckboxPrimitive.RootRef, CheckboxProps>(
       iconClassName,
       ...props
     },
-    ref
+    ref,
   ) => {
     return (
       <CheckboxPrimitive.Root
@@ -32,14 +32,14 @@ const Checkbox = React.forwardRef<CheckboxPrimitive.RootRef, CheckboxProps>(
           }),
           props.checked && cn("border-primary bg-primary", checkedClassName),
           props.disabled && "opacity-50",
-          className
+          className,
         )}
         {...props}
       >
         <CheckboxPrimitive.Indicator
           className={cn(
             "h-full w-full items-center justify-center",
-            indicatorClassName
+            indicatorClassName,
           )}
         >
           <Check
@@ -50,7 +50,7 @@ const Checkbox = React.forwardRef<CheckboxPrimitive.RootRef, CheckboxProps>(
         </CheckboxPrimitive.Indicator>
       </CheckboxPrimitive.Root>
     );
-  }
+  },
 );
 Checkbox.displayName = "Checkbox";
 

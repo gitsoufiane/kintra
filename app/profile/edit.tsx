@@ -38,24 +38,39 @@ import { ActivityType, SkillLevel, ContactPreference } from "@/types";
 import { cn } from "@/lib/utils";
 import { ChevronLeft } from "lucide-react-native";
 
-const editProfileSchema = z.object({
-  display_name: z
-    .string()
-    .min(2, "Display name must be at least 2 characters")
-    .max(50, "Display name must be at most 50 characters"),
-  bio: z
-    .string()
-    .max(BIO_MAX_LENGTH, `Bio must be at most ${BIO_MAX_LENGTH} characters`)
-    .optional()
-    .nullable(),
-  phone_number: z
-    .string()
-    .regex(/^\+?[1-9]\d{1,14}$/, "Invalid phone number format")
-    .optional()
-    .nullable()
-    .or(z.literal("")),
-  contact_preference: z.enum(["in_app", "phone", "both"]),
-});
+const editProfileSchema = z
+  .object({
+    display_name: z
+      .string()
+      .min(2, "Display name must be at least 2 characters")
+      .max(50, "Display name must be at most 50 characters"),
+    bio: z
+      .string()
+      .max(BIO_MAX_LENGTH, `Bio must be at most ${BIO_MAX_LENGTH} characters`)
+      .optional()
+      .nullable(),
+    phone_number: z
+      .string()
+      .regex(/^\+?[1-9]\d{1,14}$/, "Invalid phone number format")
+      .optional()
+      .nullable()
+      .or(z.literal("")),
+    contact_preference: z.enum(["in_app", "phone", "both"]),
+  })
+  .superRefine((data, ctx) => {
+    // Phone number is required when contact preference is "phone" or "both"
+    if (
+      (data.contact_preference === "phone" ||
+        data.contact_preference === "both") &&
+      (!data.phone_number || data.phone_number.length === 0)
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Phone number is required for this contact preference",
+        path: ["phone_number"],
+      });
+    }
+  });
 
 type EditProfileFormData = z.infer<typeof editProfileSchema>;
 
@@ -99,6 +114,9 @@ export default function EditProfileScreen() {
 
   const bioValue = watch("bio") || "";
   const displayName = watch("display_name") || "";
+  const contactPreference = watch("contact_preference");
+  const phoneRequired =
+    contactPreference === "phone" || contactPreference === "both";
 
   useEffect(() => {
     if (profile) {
@@ -113,7 +131,7 @@ export default function EditProfileScreen() {
         (profile.skill_levels || []).map((s) => ({
           activity_type: s.activity_type,
           skill_level: s.skill_level,
-        }))
+        })),
       );
       setAvatarUrl(profile.avatar_url);
     }
@@ -124,7 +142,7 @@ export default function EditProfileScreen() {
       if (prev.includes(activity)) {
         // Remove activity and its skill level
         setSkillLevels((skills) =>
-          skills.filter((s) => s.activity_type !== activity)
+          skills.filter((s) => s.activity_type !== activity),
         );
         return prev.filter((a) => a !== activity);
       } else {
@@ -144,13 +162,13 @@ export default function EditProfileScreen() {
         const existing = prev.find((s) => s.activity_type === activity);
         if (existing) {
           return prev.map((s) =>
-            s.activity_type === activity ? { ...s, skill_level: level } : s
+            s.activity_type === activity ? { ...s, skill_level: level } : s,
           );
         }
         return [...prev, { activity_type: activity, skill_level: level }];
       });
     },
-    []
+    [],
   );
 
   const handleImageSelected = async (asset: ImagePickerAsset) => {
@@ -196,7 +214,7 @@ export default function EditProfileScreen() {
 
       // Delete removed skill levels
       const removedSkills = originalSkillTypes.filter(
-        (type) => !newSkillTypes.includes(type)
+        (type) => !newSkillTypes.includes(type),
       );
       if (removedSkills.length > 0) {
         await deleteSkillLevels.mutateAsync(removedSkills);
@@ -220,8 +238,8 @@ export default function EditProfileScreen() {
   const hasSkillsChanged =
     JSON.stringify(
       skillLevels.sort((a, b) =>
-        a.activity_type.localeCompare(b.activity_type)
-      )
+        a.activity_type.localeCompare(b.activity_type),
+      ),
     ) !==
     JSON.stringify(
       (profile?.skill_levels || [])
@@ -229,7 +247,7 @@ export default function EditProfileScreen() {
           activity_type: s.activity_type,
           skill_level: s.skill_level,
         }))
-        .sort((a, b) => a.activity_type.localeCompare(b.activity_type))
+        .sort((a, b) => a.activity_type.localeCompare(b.activity_type)),
     );
   const hasChanges = isDirty || hasActivitiesChanged || hasSkillsChanged;
 
@@ -261,7 +279,7 @@ export default function EditProfileScreen() {
               <ButtonText
                 className={cn(
                   "font-semibold",
-                  hasChanges ? "text-primary" : "text-muted-foreground"
+                  hasChanges ? "text-primary" : "text-muted-foreground",
                 )}
               >
                 {isSaving ? "Saving..." : "Save"}
@@ -311,7 +329,7 @@ export default function EditProfileScreen() {
                       onBlur={onBlur}
                       autoCapitalize="words"
                       className={cn(
-                        errors.display_name && "border-destructive"
+                        errors.display_name && "border-destructive",
                       )}
                     />
                   )}
@@ -357,7 +375,14 @@ export default function EditProfileScreen() {
             <Section title="Contact" className="mt-6 px-4">
               {/* Phone Number */}
               <View className="gap-2">
-                <Label nativeID="phone-label">Phone Number (optional)</Label>
+                <Label nativeID="phone-label">
+                  Phone Number{" "}
+                  {phoneRequired ? (
+                    <Text className="text-destructive">*</Text>
+                  ) : (
+                    "(optional)"
+                  )}
+                </Label>
                 <Controller
                   control={control}
                   name="phone_number"
@@ -370,7 +395,7 @@ export default function EditProfileScreen() {
                       onBlur={onBlur}
                       keyboardType="phone-pad"
                       className={cn(
-                        errors.phone_number && "border-destructive"
+                        errors.phone_number && "border-destructive",
                       )}
                     />
                   )}
@@ -398,7 +423,7 @@ export default function EditProfileScreen() {
                             "flex-row items-center gap-3 rounded-lg border p-3",
                             value === pref.value
                               ? "border-primary bg-primary/10"
-                              : "border-border bg-card"
+                              : "border-border bg-card",
                           )}
                         >
                           <RadioGroupItem

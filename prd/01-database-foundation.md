@@ -111,6 +111,8 @@ CREATE POLICY "Creators can delete their games"
 -- Indexes
 CREATE INDEX games_activity_type_idx ON games (activity_type);
 CREATE INDEX games_scheduled_at_idx ON games (scheduled_at);
+CREATE INDEX games_status_idx ON games (status);
+CREATE INDEX games_creator_id_idx ON games (creator_id);
 ```
 
 ### 3. `game_participants` table
@@ -150,6 +152,11 @@ CREATE POLICY "Game creators can update participant status"
 
 CREATE POLICY "Users can cancel their own requests"
   ON game_participants FOR DELETE USING (auth.uid() = participant_id);
+
+-- Indexes
+CREATE INDEX game_participants_game_id_idx ON game_participants (game_id);
+CREATE INDEX game_participants_participant_id_idx ON game_participants (participant_id);
+CREATE INDEX game_participants_status_idx ON game_participants (status);
 ```
 
 ### 4. `profile_skill_levels` table
@@ -187,6 +194,73 @@ CREATE INDEX profile_skill_levels_profile_id_idx ON profile_skill_levels (profil
 ```
 
 **Skill Level Values:** `'beginner' | 'intermediate' | 'advanced'`
+
+### 5. Player Count Helper Functions
+
+```sql
+-- increment_players: Atomically increment player count + auto-set 'full' status
+CREATE OR REPLACE FUNCTION public.increment_players(game_id UUID)
+RETURNS games
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  updated_game games;
+BEGIN
+  UPDATE games
+  SET
+    current_players = current_players + 1,
+    status = CASE
+      WHEN current_players + 1 >= max_players THEN 'full'::text
+      ELSE status
+    END,
+    updated_at = NOW()
+  WHERE id = game_id
+    AND current_players < max_players
+    AND status = 'open'
+  RETURNING * INTO updated_game;
+
+  IF updated_game IS NULL THEN
+    RAISE EXCEPTION 'Game is full or not available for joining';
+  END IF;
+
+  RETURN updated_game;
+END;
+$$;
+
+-- decrement_players: Atomically decrement player count + auto-set 'open' status
+CREATE OR REPLACE FUNCTION public.decrement_players(game_id UUID)
+RETURNS games
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  updated_game games;
+BEGIN
+  UPDATE games
+  SET
+    current_players = GREATEST(current_players - 1, 1),
+    status = CASE
+      WHEN status = 'full' THEN 'open'::text
+      ELSE status
+    END,
+    updated_at = NOW()
+  WHERE id = game_id
+    AND current_players > 1
+  RETURNING * INTO updated_game;
+
+  RETURN updated_game;
+END;
+$$;
+
+-- Grant execute permissions to authenticated users
+GRANT EXECUTE ON FUNCTION public.increment_players(UUID) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.decrement_players(UUID) TO authenticated;
+```
+
+**Usage:** Called via Supabase RPC when accepting/rejecting join requests.
 
 ---
 
@@ -473,11 +547,13 @@ export function formatDistance(km: number): string {
 
 ## Acceptance Criteria
 
-- [ ] All 4 tables created in Supabase with RLS enabled (`profiles`, `games`, `game_participants`, `profile_skill_levels`)
-- [ ] Profile auto-created when user signs up
-- [ ] Users cannot join their own games (RLS enforced)
-- [ ] Avatars storage bucket created with proper RLS policies
-- [ ] Types file exports all interfaces including `Profile`, `ProfileSkillLevel`, `UpdateProfileInput`, `UpsertSkillLevelInput`
-- [ ] Types file exports `SkillLevel` and `ContactPreference` types
-- [ ] Constants file has activities list, skill levels, and contact preferences
-- [ ] No TypeScript errors
+- [x] All 4 tables created in Supabase with RLS enabled (`profiles`, `games`, `game_participants`, `profile_skill_levels`)
+- [x] Profile auto-created when user signs up (`handle_new_user` trigger on `auth.users`)
+- [x] Users cannot join their own games (RLS enforced via INSERT policy)
+- [x] Avatars storage bucket created with proper RLS policies (SELECT, INSERT, UPDATE, DELETE)
+- [x] RPC functions created for atomic player count management (`increment_players`, `decrement_players`)
+- [x] All optimization indexes created on `games` and `game_participants`
+- [x] Types file exports all interfaces including `Profile`, `ProfileSkillLevel`, `UpdateProfileInput`, `UpsertSkillLevelInput`
+- [x] Types file exports `SkillLevel` and `ContactPreference` types
+- [x] Constants file has activities list, skill levels, and contact preferences
+- [x] No TypeScript errors in `/types/index.ts`, `/lib/constants.ts`, `/lib/location.ts`

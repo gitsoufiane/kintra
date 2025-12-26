@@ -1,9 +1,11 @@
 # PRD 04: Game Discovery
 
 ## Overview
-Enable users to browse and discover games in their area, filtered by sport type and distance.
+
+Enable users to browse and discover games in their area, filtered by activity type and distance.
 
 ## Prerequisites
+
 - PRD 01 completed (database, types, location utils)
 - PRD 03 completed (games store)
 
@@ -12,9 +14,9 @@ Enable users to browse and discover games in their area, filtered by sport type 
 ## User Stories
 
 1. **As a user**, I want to see games near me so I can find activities to join
-2. **As a user**, I want to filter by sport type to find specific activities
+2. **As a user**, I want to filter by activity type to find specific activities
 3. **As a user**, I want to filter by distance to find convenient games
-4. **As a user**, I want to see game details at a glance (sport, time, location, spots)
+4. **As a user**, I want to see game details at a glance (activity, time, location, spots)
 5. **As a user**, I want to tap a game to see full details
 6. **As a user**, I want to pull to refresh the list
 
@@ -27,25 +29,26 @@ Enable users to browse and discover games in their area, filtered by sport type 
 **File: `/app/(tabs)/index.tsx`**
 
 **Layout:**
+
 ```
 ┌─────────────────────────────┐
-│  Discover Games              │
+│  Discover                    │
 ├─────────────────────────────┤
-│  [All] [⚽] [🏀] [🏐] [🎾] [🏸]│  ← Sport filters (scroll)
+│  [All] [🎳] [🎾] [🏓] [🎱] [♟️] [🥾]│  ← Activity filters
 ├─────────────────────────────┤
 │  📍 Within [10 km ▼]         │  ← Distance filter
 ├─────────────────────────────┤
 │  ┌─────────────────────────┐│
-│  │ 🏀 Basketball Pickup    ││
+│  │ 🎳 Sunday Bowling       ││
 │  │ 📅 Dec 28 • 14:00       ││
-│  │ 📍 Central Park • 2.3km ││
-│  │ 👥 5/10 spots • All lvl ││
+│  │ 📍 Lucky Strike • 2.3km ││
+│  │ 👥 3/4 spots            ││
 │  └─────────────────────────┘│
 │  ┌─────────────────────────┐│
-│  │ ⚽ Sunday Football      ││
+│  │ 🎾 Tennis Match         ││
 │  │ 📅 Dec 29 • 10:00       ││
-│  │ 📍 City Field • 4.1km   ││
-│  │ 👥 8/12 spots • Inter.  ││
+│  │ 📍 City Courts • 4.1km  ││
+│  │ 👥 2/4 spots            ││
 │  └─────────────────────────┘│
 │  ...                        │
 ├─────────────────────────────┤
@@ -58,7 +61,8 @@ Enable users to browse and discover games in their area, filtered by sport type 
 ```
 
 **Features:**
-- Sport filter chips (horizontal scroll, single select + "All")
+
+- Activity filter chips (horizontal scroll, single select + "All")
 - Distance dropdown selector
 - FlatList of GameCards
 - Pull to refresh
@@ -79,14 +83,15 @@ interface GameCardProps {
 ```
 
 **Display:**
-- Sport icon + Game title
+
+- Activity emoji + Game title
 - Date and time (formatted)
 - Venue name + distance
-- Spots (current/max) + skill level
-- Price badge (if > 0)
+- Spots (current/max)
 - Status badge (Full, Cancelled)
 
 **Styling:**
+
 - Card component with shadow
 - Tappable (onPress navigates to detail)
 - Disabled appearance if Full/Cancelled
@@ -95,20 +100,20 @@ interface GameCardProps {
 
 ### 3. Filter Components
 
-**File: `/components/game/SportFilter.tsx`**
+**File: `/components/game/ActivityFilter.tsx`**
 
 ```typescript
-interface SportFilterProps {
-  selected: SportType | null; // null = All
-  onChange: (sport: SportType | null) => void;
+interface ActivityFilterProps {
+  selected: ActivityType | null; // null = All
+  onChange: (activity: ActivityType | null) => void;
 }
 ```
 
 **Features:**
+
 - Horizontal ScrollView
-- "All" chip + individual sport chips
+- "All" chip + individual activity chips
 - Active state styling
-- Scroll to selected on mount
 
 **File: `/components/game/DistanceFilter.tsx`**
 
@@ -119,61 +124,56 @@ interface DistanceFilterProps {
 }
 ```
 
-**Options:**
-- 5 km, 10 km, 25 km, 50 km
-- Uses Select or Picker component
+**Options:** 5 km, 10 km, 25 km, 50 km
 
 ---
 
-### 4. Data Fetching Logic
+### 4. Data Fetching Logic (React Query)
 
-**In gamesStore - `fetchGames`:**
+**Using `useGames` hook:**
 
 ```typescript
-fetchGames: async (userLat: number, userLng: number) => {
-  set({ loading: true, error: null });
+// In Discover screen
+const [activityType, setActivityType] = useState<ActivityType | null>(null);
+const [maxDistance, setMaxDistance] = useState(10);
+const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null);
 
-  try {
-    const { sportType, maxDistance } = get().filters;
+const {
+  data: games,
+  isLoading,
+  isError,
+  error,
+  refetch,
+  isRefetching
+} = useGames({
+  userLat: location?.lat || 0,
+  userLng: location?.lng || 0,
+  activityType,
+  maxDistance,
+  enabled: !!location,
+});
 
-    // Base query
-    let query = supabase
-      .from('games')
-      .select('*, creator:profiles(*)')
-      .eq('status', 'open')
-      .gte('scheduled_at', new Date().toISOString())
-      .order('scheduled_at', { ascending: true });
-
-    // Sport filter
-    if (sportType) {
-      query = query.eq('sport_type', sportType);
-    }
-
-    const { data, error } = await query;
-
-    if (error) throw error;
-
-    // Calculate distances and filter client-side
-    const gamesWithDistance = data
-      .map(game => ({
-        ...game,
-        distance: getDistanceKm(userLat, userLng, game.location_lat, game.location_lng),
-      }))
-      .filter(game => game.distance <= maxDistance)
-      .sort((a, b) => a.distance - b.distance);
-
-    set({ games: gamesWithDistance, loading: false });
-  } catch (error) {
-    set({ error: error.message, loading: false });
+// Pull to refresh
+<FlatList
+  refreshControl={
+    <RefreshControl refreshing={isRefetching} onRefresh={refetch} />
   }
-};
+/>
 ```
+
+**Features:**
+
+- Automatic caching with 60s stale time
+- Query key includes filters for automatic refetch on filter change
+- `isLoading` for initial load, `isRefetching` for refresh
+- Distance calculation done in API layer
 
 ---
 
 ### 5. Location Permission Flow
 
 **On screen mount:**
+
 1. Check location permission status
 2. If not determined, request permission
 3. If granted, get current position
@@ -181,6 +181,7 @@ fetchGames: async (userLat: number, userLng: number) => {
 5. If denied, show message with settings link
 
 **Location denied state:**
+
 ```
 ┌─────────────────────────────┐
 │  📍 Location Required        │
@@ -213,8 +214,6 @@ export function formatGameDate(dateString: string): string {
   }
   return `${formatDate(date)} • ${formatTime(date)}`;
 }
-
-// e.g., "Today • 14:00", "Tomorrow • 10:30", "Dec 28 • 16:00"
 ```
 
 ---
@@ -222,45 +221,36 @@ export function formatGameDate(dateString: string): string {
 ### 7. Navigation to Detail
 
 On GameCard press:
+
 ```typescript
 router.push(`/game/${game.id}`);
 ```
-
-This navigates to the game detail screen (PRD 06).
-
----
-
-## Performance Considerations
-
-- **Pagination**: Load 20 games initially, load more on scroll
-- **Caching**: Cache games for 5 minutes
-- **Optimistic UI**: Show skeleton while loading
-- **Debounce**: Debounce filter changes (300ms)
 
 ---
 
 ## Files to Create
 
-| File | Purpose |
-|------|---------|
-| `/app/(tabs)/index.tsx` | Rewrite home as discover screen |
-| `/components/game/GameCard.tsx` | Game list card component |
-| `/components/game/SportFilter.tsx` | Sport filter chips |
-| `/components/game/DistanceFilter.tsx` | Distance dropdown |
-| `/lib/date.ts` | Date formatting utilities |
+| File                                  | Purpose                         |
+| ------------------------------------- | ------------------------------- |
+| `/app/(tabs)/index.tsx`               | Rewrite home as discover screen |
+| `/components/game/GameCard.tsx`       | Game list card component        |
+| `/components/game/ActivityFilter.tsx` | Activity filter chips           |
+| `/components/game/DistanceFilter.tsx` | Distance dropdown               |
+| `/lib/date.ts`                        | Date formatting utilities       |
 
-## Files to Modify
+## Files Already Created (React Query)
 
-| File | Changes |
-|------|---------|
-| `/stores/gamesStore.ts` | Add fetchGames with filters |
+| File                         | Purpose                       |
+| ---------------------------- | ----------------------------- |
+| `/hooks/queries/useGames.ts` | useGames hook with filters    |
+| `/lib/queries/api/games.ts`  | fetchGames with distance calc |
 
 ---
 
 ## Acceptance Criteria
 
 - [ ] Discover screen shows list of nearby games
-- [ ] Sport filter chips work (single select + All)
+- [ ] Activity filter chips work (single select + All)
 - [ ] Distance filter works (5/10/25/50 km)
 - [ ] Games sorted by date (soonest first)
 - [ ] Distance shown on each card

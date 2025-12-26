@@ -1,5 +1,5 @@
 import { Tabs } from "expo-router";
-import { Home, PlusCircle, Calendar, User } from "lucide-react-native";
+import { Home, Calendar, User } from "lucide-react-native";
 
 export default function TabsLayout() {
   return (
@@ -22,18 +22,9 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="create"
+        name="my-hangouts"
         options={{
-          title: "Create",
-          tabBarIcon: ({ color, size }) => (
-            <PlusCircle color={color} size={size} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="my-games"
-        options={{
-          title: "My Games",
+          title: "My Hangouts",
           tabBarIcon: ({ color, size }) => (
             <Calendar color={color} size={size} />
           ),

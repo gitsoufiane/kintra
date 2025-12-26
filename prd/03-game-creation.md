@@ -1,9 +1,11 @@
 # PRD 03: Game Creation
 
 ## Overview
+
 Enable users to create new games/activities that other players can discover and join.
 
 ## Prerequisites
+
 - PRD 01 completed (database, types)
 - PRD 02 completed (profile store)
 
@@ -12,41 +14,47 @@ Enable users to create new games/activities that other players can discover and 
 ## User Stories
 
 1. **As a user**, I want to create a game so others can find and join me
-2. **As a user**, I want to specify the sport type so relevant players find my game
+2. **As a user**, I want to specify the activity type so relevant players find my game
 3. **As a user**, I want to set date and time so players know when to show up
 4. **As a user**, I want to set a location so players know where to go
-5. **As a user**, I want to set skill level so appropriately skilled players join
-6. **As a user**, I want to set max players to control group size
-7. **As a user**, I want to optionally set a price if there's a cost to play
+5. **As a user**, I want to set max players to control group size
 
 ---
 
 ## Deliverables
 
-### 1. Games Store
+### 1. Games Queries (React Query)
 
-**File: `/stores/gamesStore.ts`**
+**File: `/hooks/queries/useGames.ts`**
 
 ```typescript
-interface GamesState {
-  games: Game[];
-  myGames: Game[];
-  loading: boolean;
-  error: string | null;
-  filters: {
-    sportType: SportType | null;
-    maxDistance: number;
-  };
-
-  // Actions
-  fetchGames: (userLat: number, userLng: number) => Promise<void>;
-  fetchMyGames: () => Promise<void>;
-  createGame: (input: CreateGameInput) => Promise<Game>;
-  updateGame: (id: string, updates: Partial<Game>) => Promise<void>;
-  deleteGame: (id: string) => Promise<void>;
-  setFilters: (filters: Partial<GamesState['filters']>) => void;
+// Hook for creating a new game
+function useCreateGame() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: CreateGameInput) => createGame(input),
+    onSuccess: () => {
+      // Invalidate game lists to refetch
+      queryClient.invalidateQueries({ queryKey: queryKeys.games.lists() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.myGames.all });
+    },
+  });
 }
+
+// Usage in Create screen:
+const { mutate: createGame, isPending } = useCreateGame();
+
+createGame(formData, {
+  onSuccess: () => router.push("/(tabs)/my-games"),
+  onError: (error) => Alert.alert("Error", error.message),
+});
 ```
+
+**Features:**
+
+- `useCreateGame()` - Mutation with automatic cache invalidation
+- Loading state via `isPending`
+- Error handling via `onError` callback
 
 ---
 
@@ -55,47 +63,35 @@ interface GamesState {
 **File: `/app/(tabs)/create.tsx`**
 
 **Layout:**
+
 ```
 ┌─────────────────────────────┐
 │  Create Game                 │
 ├─────────────────────────────┤
-│  Sport *                     │
-│  [Football] [Basketball] ... │
+│  Activity *                  │
+│  [🎳] [🎾] [🏓] [🎱] [♟️] [🥾]│
 ├─────────────────────────────┤
 │  Title *                     │
 │  ┌─────────────────────────┐│
-│  │ Sunday Football Match   ││
+│  │ Sunday Bowling          ││
 │  └─────────────────────────┘│
 ├─────────────────────────────┤
 │  Description                 │
 │  ┌─────────────────────────┐│
-│  │ Friendly match, all...  ││
+│  │ Casual game, all...     ││
 │  └─────────────────────────┘│
-├─────────────────────────────┤
-│  Skill Level *               │
-│  [All Levels ▼]              │
 ├─────────────────────────────┤
 │  Date & Time *               │
 │  [Dec 28, 2025  ▼] [14:00 ▼]│
 ├─────────────────────────────┤
 │  Venue Name *                │
 │  ┌─────────────────────────┐│
-│  │ Central Park Field      ││
-│  └─────────────────────────┘│
-├─────────────────────────────┤
-│  Address *                   │
-│  ┌─────────────────────────┐│
-│  │ 123 Main St, City       ││
+│  │ Lucky Strike Lanes      ││
 │  └─────────────────────────┘│
 │  [📍 Use Current Location]   │
 ├─────────────────────────────┤
-│  Max Players *     Duration  │
-│  [10 ▼]            [60 min ▼]│
-├─────────────────────────────┤
-│  Price (leave 0 for free)    │
-│  ┌─────────────────────────┐│
-│  │ 0                       ││
-│  └─────────────────────────┘│
+│  Max Players *               │
+│  [4 ▼]                       │
 ├─────────────────────────────┤
 │  [     Create Game      ]    │
 └─────────────────────────────┘
@@ -103,25 +99,22 @@ interface GamesState {
 
 **Form Fields:**
 
-| Field | Type | Required | Validation |
-|-------|------|----------|------------|
-| sport_type | Select | Yes | One of 5 sports |
-| title | Text | Yes | 3-100 chars |
-| description | Textarea | No | Max 500 chars |
-| skill_level | Select | Yes | One of 4 levels |
-| scheduled_at | DateTime | Yes | Must be in future |
-| location_name | Text | Yes | 2-100 chars |
-| location_address | Text | Yes | 5-200 chars |
-| location_lat/lng | Number | Yes | Valid coordinates |
-| max_players | Number | Yes | 2-50 |
-| duration_minutes | Number | No | 30-480 |
-| price | Number | No | 0+ |
+| Field            | Type     | Required | Validation          |
+| ---------------- | -------- | -------- | ------------------- |
+| activity_type    | Select   | Yes      | One of 6 activities |
+| title            | Text     | Yes      | 3-100 chars         |
+| description      | Textarea | No       | Max 500 chars       |
+| scheduled_at     | DateTime | Yes      | Must be in future   |
+| location_name    | Text     | Yes      | 2-100 chars         |
+| location_lat/lng | Number   | Yes      | Valid coordinates   |
+| max_players      | Number   | Yes      | 2-20                |
 
 ---
 
 ### 3. Form Components
 
 **File: `/components/ui/input.tsx`**
+
 ```typescript
 interface InputProps {
   label?: string;
@@ -130,11 +123,12 @@ interface InputProps {
   onChangeText: (text: string) => void;
   error?: string;
   multiline?: boolean;
-  keyboardType?: 'default' | 'numeric' | 'decimal-pad';
+  keyboardType?: "default" | "numeric";
 }
 ```
 
 **File: `/components/ui/select.tsx`**
+
 ```typescript
 interface SelectProps<T> {
   label?: string;
@@ -144,49 +138,50 @@ interface SelectProps<T> {
   error?: string;
 }
 ```
-- Uses React Native Picker or custom modal
 
 **File: `/components/ui/date-picker.tsx`**
+
 ```typescript
 interface DatePickerProps {
   label?: string;
   value: Date;
   onChange: (date: Date) => void;
   minimumDate?: Date;
-  mode: 'date' | 'time' | 'datetime';
+  mode: "date" | "time" | "datetime";
 }
 ```
-- Uses `@react-native-community/datetimepicker`
 
-**File: `/components/game/SportSelector.tsx`**
+**File: `/components/game/ActivitySelector.tsx`**
+
 ```typescript
-interface SportSelectorProps {
-  value: SportType | null;
-  onChange: (sport: SportType) => void;
+interface ActivitySelectorProps {
+  value: ActivityType | null;
+  onChange: (activity: ActivityType) => void;
   error?: string;
 }
 ```
-- Horizontal scrollable list of sport chips
+
+- Horizontal scrollable list of activity chips with emojis
 - Single select mode
 
 ---
 
 ### 4. Location Picker
 
-**For MVP - Manual Entry:**
-- User types venue name and address
+**For MVP - Manual Entry + Current Location:**
+
+- User types venue name
 - "Use Current Location" button fills in coordinates
-- Geocoding deferred to post-MVP
 
 **Implementation:**
+
 ```typescript
-// Get current location
-import * as Location from 'expo-location';
+import * as Location from "expo-location";
 
 const getCurrentLocation = async () => {
   const { status } = await Location.requestForegroundPermissionsAsync();
-  if (status !== 'granted') {
-    throw new Error('Location permission denied');
+  if (status !== "granted") {
+    throw new Error("Location permission denied");
   }
   const location = await Location.getCurrentPositionAsync({});
   return {
@@ -201,22 +196,26 @@ const getCurrentLocation = async () => {
 ### 5. Form Validation Schema
 
 **Using Zod:**
+
 ```typescript
-import { z } from 'zod';
+import { z } from "zod";
 
 export const createGameSchema = z.object({
-  sport_type: z.enum(['football', 'basketball', 'volleyball', 'tennis', 'padel']),
+  activity_type: z.enum([
+    "bowling",
+    "tennis",
+    "pickleball",
+    "billiards",
+    "chess",
+    "hiking",
+  ]),
   title: z.string().min(3).max(100),
   description: z.string().max(500).optional(),
-  skill_level: z.enum(['beginner', 'intermediate', 'advanced', 'all_levels']),
-  scheduled_at: z.date().refine(d => d > new Date(), 'Must be in the future'),
+  scheduled_at: z.date().refine((d) => d > new Date(), "Must be in the future"),
   location_name: z.string().min(2).max(100),
-  location_address: z.string().min(5).max(200),
   location_lat: z.number().min(-90).max(90),
   location_lng: z.number().min(-180).max(180),
-  max_players: z.number().min(2).max(50),
-  duration_minutes: z.number().min(30).max(480).optional(),
-  price: z.number().min(0).optional(),
+  max_players: z.number().min(2).max(20),
 });
 ```
 
@@ -225,6 +224,7 @@ export const createGameSchema = z.object({
 ### 6. Update Navigation
 
 **File: `/app/(tabs)/_layout.tsx`**
+
 - Add Create tab with Plus icon
 - Position as second tab
 
@@ -251,20 +251,21 @@ export const createGameSchema = z.object({
 
 ## Files to Create
 
-| File | Purpose |
-|------|---------|
-| `/stores/gamesStore.ts` | Games state management |
-| `/app/(tabs)/create.tsx` | Create game form screen |
-| `/components/ui/input.tsx` | Text input component |
-| `/components/ui/select.tsx` | Dropdown select component |
-| `/components/ui/date-picker.tsx` | Date/time picker |
-| `/components/game/SportSelector.tsx` | Sport type selector |
-| `/lib/validation.ts` | Zod schemas |
+| File                                    | Purpose                   |
+| --------------------------------------- | ------------------------- |
+| `/hooks/queries/useGames.ts`            | Games React Query hooks   |
+| `/lib/queries/api/games.ts`             | Games API functions       |
+| `/app/(tabs)/create.tsx`                | Create game form screen   |
+| `/components/ui/input.tsx`              | Text input component      |
+| `/components/ui/select.tsx`             | Dropdown select component |
+| `/components/ui/date-picker.tsx`        | Date/time picker          |
+| `/components/game/ActivitySelector.tsx` | Activity type selector    |
+| `/lib/validation.ts`                    | Zod schemas               |
 
 ## Files to Modify
 
-| File | Changes |
-|------|---------|
+| File                      | Changes        |
+| ------------------------- | -------------- |
 | `/app/(tabs)/_layout.tsx` | Add Create tab |
 
 ## Dependencies to Install
@@ -279,7 +280,7 @@ yarn add @react-native-community/datetimepicker
 
 - [ ] Create tab appears in navigation
 - [ ] All form fields render correctly
-- [ ] Sport selector allows single selection
+- [ ] Activity selector allows single selection
 - [ ] Date picker only allows future dates
 - [ ] "Use Current Location" requests permission and fills coords
 - [ ] Form validates all required fields

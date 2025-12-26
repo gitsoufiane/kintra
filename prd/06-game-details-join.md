@@ -1,9 +1,11 @@
 # PRD 06: Game Details & Join
 
 ## Overview
+
 Display full game details and enable the join request flow - users can request to join, and creators can accept/reject requests.
 
 ## Prerequisites
+
 - PRD 01 completed (database, types)
 - PRD 02 completed (profile components)
 - PRD 03 completed (games store)
@@ -28,99 +30,83 @@ Display full game details and enable the join request flow - users can request t
 **File: `/app/game/[id]/index.tsx`**
 
 **Layout:**
+
 ```
 ┌─────────────────────────────┐
 │  ←  Game Details             │
 ├─────────────────────────────┤
-│  🏀 Basketball Pickup        │
+│  🎳 Sunday Bowling           │
 │  ━━━━━━━━━━━━━━━━━━━━━━━━━━ │
 │                              │
 │  📅 Saturday, Dec 28         │
-│     14:00 - 15:00 (60 min)   │
+│     14:00                    │
 │                              │
-│  📍 Central Park Court       │
-│     123 Park Ave, City       │
+│  📍 Lucky Strike Lanes       │
 │     [Open in Maps]           │
 │                              │
-│  💪 Skill Level: All Levels  │
-│  💰 Free                     │
-│                              │
 │  📝 Description              │
-│  Friendly pickup game,       │
+│  Casual bowling session,     │
 │  everyone welcome!           │
 │                              │
 ├─────────────────────────────┤
 │  👤 Organized by             │
 │  ┌─────────────────────────┐│
 │  │ [Avatar] John Doe       ││
-│  │ ⚽🏀🎾 (sports badges)   ││
 │  └─────────────────────────┘│
 ├─────────────────────────────┤
-│  👥 Players (5/10)           │
-│  [Avatar][Avatar][Avatar]... │
-│  +2 more                     │
+│  👥 Players (3/4)            │
+│  [Avatar][Avatar][Avatar]    │
 ├─────────────────────────────┤
 │                              │
-│  [   Request to Join   ]     │  ← Primary CTA
+│  [   Request to Join   ]     │
 │                              │
 └─────────────────────────────┘
 ```
 
 **Sections:**
-1. Header with sport icon and title
-2. Date/time with duration
+
+1. Header with activity emoji and title
+2. Date/time
 3. Location with maps link
-4. Skill level and price
-5. Description
-6. Creator profile card
-7. Accepted players avatars
-8. Action button (context-dependent)
+4. Description
+5. Creator profile card
+6. Accepted players avatars
+7. Action button (context-dependent)
 
 ---
 
 ### 2. Action Button States
 
-The bottom CTA changes based on user's relationship to the game:
-
-| State | Button | Action |
-|-------|--------|--------|
-| Not joined | "Request to Join" | Creates pending request |
-| Pending request | "Request Pending" (disabled) | - |
-| Accepted | "You're In!" (disabled) | - |
-| Rejected | "Request Declined" (disabled) | - |
-| Game full | "Game Full" (disabled) | - |
-| Creator | "Manage Requests" | Shows request management |
-| Game cancelled | "Game Cancelled" (disabled) | - |
-| Past game | "Game Ended" (disabled) | - |
+| State           | Button                        | Action                   |
+| --------------- | ----------------------------- | ------------------------ |
+| Not joined      | "Request to Join"             | Creates pending request  |
+| Pending request | "Request Pending" (disabled)  | -                        |
+| Accepted        | "You're In!" (disabled)       | -                        |
+| Rejected        | "Request Declined" (disabled) | -                        |
+| Game full       | "Game Full" (disabled)        | -                        |
+| Creator         | "Manage Requests"             | Shows request management |
+| Game cancelled  | "Game Cancelled" (disabled)   | -                        |
+| Past game       | "Game Ended" (disabled)       | -                        |
 
 ---
 
-### 3. Request to Join Flow
+### 3. Request to Join Flow (React Query with Optimistic Updates)
 
-**User Action:**
 ```typescript
-const handleJoinRequest = async () => {
-  const userId = authStore.getState().user?.id;
+// Using useJoinGame hook with optimistic update
+const { mutate: joinGame, isPending } = useJoinGame(gameId);
+const { data: status } = useParticipantStatus(gameId);
 
-  const { error } = await supabase
-    .from('game_participants')
-    .insert({
-      game_id: game.id,
-      user_id: userId,
-      status: 'pending'
-    });
-
-  if (!error) {
-    // Refresh game data
-    setParticipantStatus('pending');
-    // Show success toast
-  }
+const handleJoinRequest = () => {
+  joinGame(undefined, {
+    onError: (error) => Alert.alert("Error", error.message),
+  });
+  // Button immediately shows "Request Pending" via optimistic update
 };
-```
 
-**After requesting:**
-- Button changes to "Request Pending"
-- User sees in "Joined" tab of My Games
+// Status automatically updates in cache
+// On error, rolls back to previous state
+```
 
 ---
 
@@ -129,63 +115,56 @@ const handleJoinRequest = async () => {
 **File: `/app/game/[id]/requests.tsx`**
 
 **Layout:**
+
 ```
 ┌─────────────────────────────┐
 │  ←  Join Requests            │
 ├─────────────────────────────┤
-│  Pending (3)                 │
+│  Pending (2)                 │
 │  ┌─────────────────────────┐│
 │  │ [Avatar] Jane Smith     ││
-│  │ ⚽🏀 • Requested 2h ago  ││
-│  │ [Accept]  [Decline]     ││
-│  └─────────────────────────┘│
-│  ┌─────────────────────────┐│
-│  │ [Avatar] Mike Johnson   ││
-│  │ 🏀 • Requested 1d ago   ││
+│  │ Requested 2h ago        ││
 │  │ [Accept]  [Decline]     ││
 │  └─────────────────────────┘│
 ├─────────────────────────────┤
-│  Accepted (5)                │
+│  Accepted (3)                │
 │  [Avatar] [Avatar] [Avatar] │
-│  [Avatar] [Avatar]           │
 ├─────────────────────────────┤
 │  Declined (1)                │
 │  [Avatar] Tom Wilson         │
 └─────────────────────────────┘
 ```
 
-**Actions:**
+**Accept Request (React Query with Optimistic Update):**
 
-**Accept Request:**
 ```typescript
-const handleAccept = async (participantId: string) => {
-  await supabase
-    .from('game_participants')
-    .update({ status: 'accepted' })
-    .eq('id', participantId);
+// Using useAcceptRequest hook
+const { mutate: acceptRequest } = useAcceptRequest(gameId);
 
-  // Increment current_players in games table
-  await supabase.rpc('increment_players', { game_id: gameId });
-
-  // Refresh
+const handleAccept = (participantId: string) => {
+  acceptRequest({ participantId });
+  // Optimistically updates participant status and increments player count
+  // Rolls back on error
 };
 ```
 
-**Decline Request:**
-```typescript
-const handleDecline = async (participantId: string) => {
-  await supabase
-    .from('game_participants')
-    .update({ status: 'rejected' })
-    .eq('id', participantId);
+**Decline Request (React Query with Optimistic Update):**
 
-  // Refresh
+```typescript
+// Using useRejectRequest hook
+const { mutate: rejectRequest } = useRejectRequest(gameId);
+
+const handleDecline = (participantId: string) => {
+  rejectRequest({ participantId });
+  // Optimistically updates participant status
+  // Rolls back on error
 };
 ```
 
-**Database Function for Player Count:**
+**Database Functions:**
+
 ```sql
-CREATE OR REPLACE FUNCTION increment_players(game_id UUID)
+CREATE OR REPLACE FUNCTION increment_players(p_game_id UUID)
 RETURNS void AS $$
 BEGIN
   UPDATE games
@@ -194,11 +173,11 @@ BEGIN
         WHEN current_players + 1 >= max_players THEN 'full'
         ELSE status
       END
-  WHERE id = game_id;
+  WHERE id = p_game_id;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
-CREATE OR REPLACE FUNCTION decrement_players(game_id UUID)
+CREATE OR REPLACE FUNCTION decrement_players(p_game_id UUID)
 RETURNS void AS $$
 BEGIN
   UPDATE games
@@ -207,7 +186,7 @@ BEGIN
         WHEN status = 'full' THEN 'open'
         ELSE status
       END
-  WHERE id = game_id;
+  WHERE id = p_game_id;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 ```
@@ -217,13 +196,9 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 ### 5. Open in Maps
 
 ```typescript
-import { Linking, Platform } from 'react-native';
+import { Linking, Platform } from "react-native";
 
 const openInMaps = (lat: number, lng: number, label: string) => {
-  const scheme = Platform.select({
-    ios: 'maps:',
-    android: 'geo:',
-  });
   const url = Platform.select({
     ios: `maps:?q=${label}&ll=${lat},${lng}`,
     android: `geo:${lat},${lng}?q=${lat},${lng}(${label})`,
@@ -238,27 +213,30 @@ const openInMaps = (lat: number, lng: number, label: string) => {
 ### 6. Components
 
 **File: `/components/game/CreatorCard.tsx`**
+
 ```typescript
 interface CreatorCardProps {
   creator: Profile;
-  onPress?: () => void;
 }
 ```
+
 - Avatar + name
-- Sports badges
 - Tappable (future: view profile)
 
 **File: `/components/game/PlayerAvatars.tsx`**
+
 ```typescript
 interface PlayerAvatarsProps {
   players: Profile[];
-  max?: number; // How many to show before "+X more"
+  max?: number;
 }
 ```
+
 - Row of avatar circles
-- Overflow indicator
+- Overflow indicator (+X more)
 
 **File: `/components/game/RequestCard.tsx`**
+
 ```typescript
 interface RequestCardProps {
   participant: GameParticipant & { user: Profile };
@@ -266,46 +244,22 @@ interface RequestCardProps {
   onDecline: () => void;
 }
 ```
-- User info with avatar
-- Time since request
-- Accept/Decline buttons
 
 ---
 
-### 7. Data Fetching
+### 7. Data Fetching (React Query)
 
-**Get Game with Participants:**
 ```typescript
-const fetchGameDetails = async (gameId: string) => {
-  const { data: game } = await supabase
-    .from('games')
-    .select(`
-      *,
-      creator:profiles!creator_id(*),
-      participants:game_participants(
-        *,
-        user:profiles(*)
-      )
-    `)
-    .eq('id', gameId)
-    .single();
+// Using useGameDetails hook
+const { data: game, isLoading, error } = useGameDetails(gameId);
 
-  return game;
-};
-```
+// game includes:
+// - All game fields
+// - game.creator (Profile)
+// - game.participants (GameParticipant & { participant: Profile })[]
 
-**Check User's Participant Status:**
-```typescript
-const checkParticipantStatus = async (gameId: string, userId: string) => {
-  const { data } = await supabase
-    .from('game_participants')
-    .select('status')
-    .eq('game_id', gameId)
-    .eq('user_id', userId)
-    .single();
-
-  return data?.status || null; // null = not requested
-};
+// Check current user's participation status
+const { data: myStatus } = useParticipantStatus(gameId);
 ```
 
 ---
@@ -313,6 +267,7 @@ const checkParticipantStatus = async (gameId: string, userId: string) => {
 ### 8. Navigation
 
 **File: `/app/game/[id]/_layout.tsx`**
+
 ```typescript
 export default function GameLayout() {
   return (
@@ -329,22 +284,30 @@ export default function GameLayout() {
 
 ## Files to Create
 
-| File | Purpose |
-|------|---------|
-| `/app/game/[id]/index.tsx` | Game detail screen |
-| `/app/game/[id]/requests.tsx` | Manage requests screen |
-| `/app/game/[id]/_layout.tsx` | Game stack layout |
-| `/components/game/CreatorCard.tsx` | Creator profile card |
-| `/components/game/PlayerAvatars.tsx` | Player avatar row |
-| `/components/game/RequestCard.tsx` | Join request card |
-| `/components/game/GameActions.tsx` | Context-aware action button |
+| File                                 | Purpose                     |
+| ------------------------------------ | --------------------------- |
+| `/app/game/[id]/index.tsx`           | Game detail screen          |
+| `/app/game/[id]/requests.tsx`        | Manage requests screen      |
+| `/app/game/[id]/_layout.tsx`         | Game stack layout           |
+| `/components/game/CreatorCard.tsx`   | Creator profile card        |
+| `/components/game/PlayerAvatars.tsx` | Player avatar row           |
+| `/components/game/RequestCard.tsx`   | Join request card           |
+| `/components/game/GameActions.tsx`   | Context-aware action button |
+
+## Files Already Created (React Query)
+
+| File                                | Purpose                            |
+| ----------------------------------- | ---------------------------------- |
+| `/hooks/queries/useGameDetails.ts`  | useGameDetails hook                |
+| `/hooks/queries/useParticipants.ts` | Join/leave/accept/reject mutations |
+| `/lib/queries/api/participants.ts`  | Participant API functions          |
 
 ## Supabase Functions to Create
 
-| Function | Purpose |
-|----------|---------|
+| Function            | Purpose                          |
+| ------------------- | -------------------------------- |
 | `increment_players` | Increment player count on accept |
-| `decrement_players` | Decrement on leave/reject |
+| `decrement_players` | Decrement on leave/reject        |
 
 ---
 
@@ -362,4 +325,3 @@ export default function GameLayout() {
 - [ ] Decline updates status
 - [ ] Game status changes to "full" when max reached
 - [ ] Cannot join full or cancelled games
-- [ ] Navigation between screens works smoothly

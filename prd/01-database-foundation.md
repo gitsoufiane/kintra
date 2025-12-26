@@ -1,27 +1,30 @@
-# PRD 01: Database & Foundation
+# PRD 01: Database Foundation
 
 ## Overview
-Set up Supabase database tables, TypeScript types, constants, and utility functions that all other features depend on.
+
+Set up Supabase database tables and TypeScript types for the MVP.
 
 ## Prerequisites
-- Supabase project already configured (`.env` has credentials)
-- Auth already working
+
+- Supabase project created
+- `.env` file has `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_KEY`
 
 ---
 
-## Deliverables
+## Database Schema
 
-### 1. Supabase Tables
+### 1. `profiles` table
 
-#### `profiles` table
 ```sql
+-- Create profiles table
 CREATE TABLE profiles (
   id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
   display_name TEXT NOT NULL,
   avatar_url TEXT,
-  sports TEXT[] DEFAULT '{}',
-  location_lat DOUBLE PRECISION,
-  location_lng DOUBLE PRECISION,
+  bio TEXT,
+  phone_number TEXT,
+  contact_preference TEXT DEFAULT 'in_app',
+  preferred_activities TEXT[] DEFAULT '{}',
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -30,7 +33,7 @@ CREATE TABLE profiles (
 ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
 
 -- Policies
-CREATE POLICY "Public profiles are viewable by everyone"
+CREATE POLICY "Profiles are viewable by everyone"
   ON profiles FOR SELECT USING (true);
 
 CREATE POLICY "Users can update own profile"
@@ -54,25 +57,37 @@ CREATE TRIGGER on_auth_user_created
   FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
 ```
 
-#### `games` table
+**Profile Columns:**
+
+| Column                 | Type        | Constraints             | Description                                                 |
+| ---------------------- | ----------- | ----------------------- | ----------------------------------------------------------- |
+| `id`                   | UUID        | PK, FK to auth.users    | User ID                                                     |
+| `display_name`         | TEXT        | NOT NULL                | User's display name                                         |
+| `avatar_url`           | TEXT        | nullable                | Supabase Storage URL for profile picture                    |
+| `bio`                  | TEXT        | nullable, max 500 chars | User bio/description                                        |
+| `phone_number`         | TEXT        | nullable                | Contact phone number                                        |
+| `contact_preference`   | TEXT        | default 'in_app'        | How user prefers to be contacted: 'in_app', 'phone', 'both' |
+| `preferred_activities` | TEXT[]      | default '{}'            | Array of ActivityType values                                |
+| `created_at`           | TIMESTAMPTZ | default NOW()           | Profile creation timestamp                                  |
+| `updated_at`           | TIMESTAMPTZ | default NOW()           | Last updated timestamp                                      |
+
+### 2. `games` table
+
 ```sql
+-- Create games table
 CREATE TABLE games (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   creator_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
-  sport_type TEXT NOT NULL CHECK (sport_type IN ('football', 'basketball', 'volleyball', 'tennis', 'padel')),
+  activity_type TEXT NOT NULL,
   title TEXT NOT NULL,
   description TEXT,
-  skill_level TEXT NOT NULL DEFAULT 'all_levels' CHECK (skill_level IN ('beginner', 'intermediate', 'advanced', 'all_levels')),
   location_name TEXT NOT NULL,
-  location_address TEXT NOT NULL,
   location_lat DOUBLE PRECISION NOT NULL,
   location_lng DOUBLE PRECISION NOT NULL,
   scheduled_at TIMESTAMPTZ NOT NULL,
-  duration_minutes INTEGER DEFAULT 60,
-  max_players INTEGER NOT NULL DEFAULT 10,
+  max_players INTEGER NOT NULL DEFAULT 2,
   current_players INTEGER NOT NULL DEFAULT 1,
-  price DECIMAL(10,2) NOT NULL DEFAULT 0,
-  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'full', 'cancelled', 'completed')),
+  status TEXT NOT NULL DEFAULT 'open',
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -93,32 +108,38 @@ CREATE POLICY "Creators can update their games"
 CREATE POLICY "Creators can delete their games"
   ON games FOR DELETE USING (auth.uid() = creator_id);
 
--- Index for location-based queries
-CREATE INDEX games_location_idx ON games (location_lat, location_lng);
-CREATE INDEX games_sport_type_idx ON games (sport_type);
+-- Indexes
+CREATE INDEX games_activity_type_idx ON games (activity_type);
 CREATE INDEX games_scheduled_at_idx ON games (scheduled_at);
 ```
 
-#### `game_participants` table
+### 3. `game_participants` table
+
 ```sql
+-- Create game_participants table
 CREATE TABLE game_participants (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   game_id UUID NOT NULL REFERENCES games(id) ON DELETE CASCADE,
-  user_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
-  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'accepted', 'rejected')),
+  participant_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  status TEXT NOT NULL DEFAULT 'pending',
   created_at TIMESTAMPTZ DEFAULT NOW(),
-  UNIQUE(game_id, user_id)
+  UNIQUE(game_id, participant_id)
 );
 
 -- Enable RLS
 ALTER TABLE game_participants ENABLE ROW LEVEL SECURITY;
 
 -- Policies
-CREATE POLICY "Users can view participants of games"
+CREATE POLICY "Participants are viewable by everyone"
   ON game_participants FOR SELECT USING (true);
 
-CREATE POLICY "Users can request to join games"
-  ON game_participants FOR INSERT WITH CHECK (auth.uid() = user_id);
+CREATE POLICY "Users can request to join games (not their own)"
+  ON game_participants FOR INSERT WITH CHECK (
+    auth.uid() = participant_id
+    AND NOT EXISTS (
+      SELECT 1 FROM games WHERE games.id = game_id AND games.creator_id = auth.uid()
+    )
+  );
 
 CREATE POLICY "Game creators can update participant status"
   ON game_participants FOR UPDATE USING (
@@ -128,50 +149,196 @@ CREATE POLICY "Game creators can update participant status"
   );
 
 CREATE POLICY "Users can cancel their own requests"
-  ON game_participants FOR DELETE USING (auth.uid() = user_id);
+  ON game_participants FOR DELETE USING (auth.uid() = participant_id);
 ```
+
+### 4. `profile_skill_levels` table
+
+```sql
+-- Create profile_skill_levels table
+CREATE TABLE profile_skill_levels (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  profile_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  activity_type TEXT NOT NULL,
+  skill_level TEXT NOT NULL DEFAULT 'beginner',
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE(profile_id, activity_type)
+);
+
+-- Enable RLS
+ALTER TABLE profile_skill_levels ENABLE ROW LEVEL SECURITY;
+
+-- Policies
+CREATE POLICY "Skill levels are viewable by everyone"
+  ON profile_skill_levels FOR SELECT USING (true);
+
+CREATE POLICY "Users can insert own skill levels"
+  ON profile_skill_levels FOR INSERT WITH CHECK (auth.uid() = profile_id);
+
+CREATE POLICY "Users can update own skill levels"
+  ON profile_skill_levels FOR UPDATE USING (auth.uid() = profile_id);
+
+CREATE POLICY "Users can delete own skill levels"
+  ON profile_skill_levels FOR DELETE USING (auth.uid() = profile_id);
+
+-- Index for efficient lookups
+CREATE INDEX profile_skill_levels_profile_id_idx ON profile_skill_levels (profile_id);
+```
+
+**Skill Level Values:** `'beginner' | 'intermediate' | 'advanced'`
 
 ---
 
-### 2. TypeScript Types
+## Supabase Storage
+
+### Avatar Storage Bucket
+
+```sql
+-- Create avatars bucket (via Supabase Dashboard or SQL)
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES (
+  'avatars',
+  'avatars',
+  true,
+  5242880, -- 5MB limit
+  ARRAY['image/jpeg', 'image/png', 'image/webp']
+);
+
+-- Storage RLS Policies
+CREATE POLICY "Avatar images are publicly accessible"
+  ON storage.objects FOR SELECT
+  USING (bucket_id = 'avatars');
+
+CREATE POLICY "Users can upload own avatar"
+  ON storage.objects FOR INSERT
+  WITH CHECK (
+    bucket_id = 'avatars'
+    AND auth.uid()::text = (storage.foldername(name))[1]
+  );
+
+CREATE POLICY "Users can update own avatar"
+  ON storage.objects FOR UPDATE
+  USING (
+    bucket_id = 'avatars'
+    AND auth.uid()::text = (storage.foldername(name))[1]
+  );
+
+CREATE POLICY "Users can delete own avatar"
+  ON storage.objects FOR DELETE
+  USING (
+    bucket_id = 'avatars'
+    AND auth.uid()::text = (storage.foldername(name))[1]
+  );
+```
+
+**File Naming Convention:** `avatars/{user_id}/avatar.{ext}`
+
+Example: `avatars/550e8400-e29b-41d4-a716-446655440000/avatar.jpg`
+
+---
+
+## Supabase Setup Steps
+
+### Step 1: Open SQL Editor
+
+1. Go to [supabase.com](https://supabase.com) and open your project
+2. Click **SQL Editor** in the left sidebar
+3. Click **New Query**
+
+### Step 2: Create Tables
+
+1. Copy the SQL for `profiles` table above
+2. Paste into the query editor
+3. Click **Run**
+4. Repeat for `games` and `game_participants` tables
+
+### Step 3: Verify Tables
+
+1. Go to **Table Editor** in the left sidebar
+2. Confirm you see: `profiles`, `games`, `game_participants`
+3. Click each table to verify columns match the schema
+
+### Step 4: Test Profile Auto-Creation
+
+1. Go to **Authentication** → **Users**
+2. Click **Add User** → **Create New User**
+3. Enter test email/password
+4. Go to **Table Editor** → `profiles`
+5. Verify a new profile row was created automatically
+
+---
+
+## TypeScript Types
 
 **File: `/types/index.ts`**
+
 ```typescript
-export type SportType = 'football' | 'basketball' | 'volleyball' | 'tennis' | 'padel';
+export type ActivityType =
+  | "bowling"
+  | "tennis"
+  | "pickleball"
+  | "billiards"
+  | "chess"
+  | "hiking";
 
-export type SkillLevel = 'beginner' | 'intermediate' | 'advanced' | 'all_levels';
+export type GameStatus = "open" | "full" | "cancelled";
 
-export type GameStatus = 'open' | 'full' | 'cancelled' | 'completed';
+export type ParticipantStatus = "pending" | "accepted" | "rejected";
 
-export type ParticipantStatus = 'pending' | 'accepted' | 'rejected';
+export type SkillLevel = "beginner" | "intermediate" | "advanced";
+
+export type ContactPreference = "in_app" | "phone" | "both";
 
 export interface Profile {
   id: string;
   display_name: string;
   avatar_url: string | null;
-  sports: SportType[];
-  location_lat: number | null;
-  location_lng: number | null;
+  bio: string | null;
+  phone_number: string | null;
+  contact_preference: ContactPreference;
+  preferred_activities: ActivityType[];
   created_at: string;
   updated_at: string;
+  // Joined data
+  skill_levels?: ProfileSkillLevel[];
+}
+
+export interface ProfileSkillLevel {
+  id: string;
+  profile_id: string;
+  activity_type: ActivityType;
+  skill_level: SkillLevel;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface UpdateProfileInput {
+  display_name?: string;
+  avatar_url?: string | null;
+  bio?: string | null;
+  phone_number?: string | null;
+  contact_preference?: ContactPreference;
+  preferred_activities?: ActivityType[];
+}
+
+export interface UpsertSkillLevelInput {
+  activity_type: ActivityType;
+  skill_level: SkillLevel;
 }
 
 export interface Game {
   id: string;
   creator_id: string;
-  sport_type: SportType;
+  activity_type: ActivityType;
   title: string;
   description: string | null;
-  skill_level: SkillLevel;
   location_name: string;
-  location_address: string;
   location_lat: number;
   location_lng: number;
   scheduled_at: string;
-  duration_minutes: number | null;
   max_players: number;
   current_players: number;
-  price: number;
   status: GameStatus;
   created_at: string;
   updated_at: string;
@@ -182,83 +349,100 @@ export interface Game {
 export interface GameParticipant {
   id: string;
   game_id: string;
-  user_id: string;
+  participant_id: string;
   status: ParticipantStatus;
   created_at: string;
   // Joined data
-  user?: Profile;
+  participant?: Profile;
+  game?: Game;
 }
 
 export interface CreateGameInput {
-  sport_type: SportType;
+  activity_type: ActivityType;
   title: string;
   description?: string;
-  skill_level: SkillLevel;
   location_name: string;
-  location_address: string;
   location_lat: number;
   location_lng: number;
   scheduled_at: string;
-  duration_minutes?: number;
   max_players: number;
-  price?: number;
 }
 ```
 
 ---
 
-### 3. Constants
+## Constants
 
 **File: `/lib/constants.ts`**
+
 ```typescript
-import { SportType, SkillLevel } from '@/types';
+import { ActivityType, SkillLevel, ContactPreference } from "@/types";
 
-export const SPORTS: { type: SportType; label: string; icon: string }[] = [
-  { type: 'football', label: 'Football', icon: 'circle-dot' },
-  { type: 'basketball', label: 'Basketball', icon: 'circle' },
-  { type: 'volleyball', label: 'Volleyball', icon: 'circle' },
-  { type: 'tennis', label: 'Tennis', icon: 'circle' },
-  { type: 'padel', label: 'Padel', icon: 'square' },
+export const ACTIVITIES: {
+  type: ActivityType;
+  label: string;
+  emoji: string;
+}[] = [
+  { type: "bowling", label: "Bowling", emoji: "🎳" },
+  { type: "tennis", label: "Tennis", emoji: "🎾" },
+  { type: "pickleball", label: "Pickleball", emoji: "🏓" },
+  { type: "billiards", label: "Billiards", emoji: "🎱" },
+  { type: "chess", label: "Chess", emoji: "♟️" },
+  { type: "hiking", label: "Hiking", emoji: "🥾" },
 ];
 
-export const SKILL_LEVELS: { value: SkillLevel; label: string }[] = [
-  { value: 'all_levels', label: 'All Levels' },
-  { value: 'beginner', label: 'Beginner' },
-  { value: 'intermediate', label: 'Intermediate' },
-  { value: 'advanced', label: 'Advanced' },
+export const SKILL_LEVELS: {
+  value: SkillLevel;
+  label: string;
+  description: string;
+}[] = [
+  { value: "beginner", label: "Beginner", description: "New to the activity" },
+  {
+    value: "intermediate",
+    label: "Intermediate",
+    description: "Some experience",
+  },
+  { value: "advanced", label: "Advanced", description: "Highly skilled" },
 ];
 
-export const DISTANCE_OPTIONS = [
-  { value: 5, label: '5 km' },
-  { value: 10, label: '10 km' },
-  { value: 25, label: '25 km' },
-  { value: 50, label: '50 km' },
+export const CONTACT_PREFERENCES: {
+  value: ContactPreference;
+  label: string;
+}[] = [
+  { value: "in_app", label: "In-app only" },
+  { value: "phone", label: "Phone" },
+  { value: "both", label: "Both" },
 ];
 
-export const DEFAULT_MAX_PLAYERS = 10;
-export const DEFAULT_DURATION_MINUTES = 60;
+export const DEFAULT_MAX_PLAYERS = 2;
+export const BIO_MAX_LENGTH = 500;
+export const AVATAR_MAX_SIZE = 5 * 1024 * 1024; // 5MB
+export const AVATAR_ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 ```
 
 ---
 
-### 4. Location Utilities
+## Location Utilities
 
 **File: `/lib/location.ts`**
+
 ```typescript
-// Haversine formula to calculate distance between two coordinates
+// Calculate distance between two coordinates (Haversine formula)
 export function getDistanceKm(
   lat1: number,
   lng1: number,
   lat2: number,
-  lng2: number
+  lng2: number,
 ): number {
-  const R = 6371; // Earth's radius in km
+  const R = 6371;
   const dLat = toRad(lat2 - lat1);
   const dLng = toRad(lng2 - lng1);
   const a =
     Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
-    Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    Math.cos(toRad(lat1)) *
+      Math.cos(toRad(lat2)) *
+      Math.sin(dLng / 2) *
+      Math.sin(dLng / 2);
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   return R * c;
 }
@@ -279,26 +463,21 @@ export function formatDistance(km: number): string {
 
 ## Files to Create
 
-| File | Purpose |
-|------|---------|
-| `/types/index.ts` | TypeScript type definitions |
-| `/lib/constants.ts` | App constants (sports, skill levels) |
-| `/lib/location.ts` | Location utility functions |
+| File                | Purpose                        |
+| ------------------- | ------------------------------ |
+| `/types/index.ts`   | TypeScript type definitions    |
+| `/lib/constants.ts` | Activity types and defaults    |
+| `/lib/location.ts`  | Distance calculation utilities |
 
-## Supabase Setup Steps
-
-1. Go to Supabase Dashboard → SQL Editor
-2. Run the SQL for `profiles` table
-3. Run the SQL for `games` table
-4. Run the SQL for `game_participants` table
-5. Verify tables in Table Editor
-6. Test RLS policies
+---
 
 ## Acceptance Criteria
 
-- [ ] All 3 tables created in Supabase with RLS enabled
+- [ ] All 4 tables created in Supabase with RLS enabled (`profiles`, `games`, `game_participants`, `profile_skill_levels`)
 - [ ] Profile auto-created when user signs up
-- [ ] Types file exports all interfaces
-- [ ] Constants file has sports and skill levels
-- [ ] Location utils calculate distance correctly
+- [ ] Users cannot join their own games (RLS enforced)
+- [ ] Avatars storage bucket created with proper RLS policies
+- [ ] Types file exports all interfaces including `Profile`, `ProfileSkillLevel`, `UpdateProfileInput`, `UpsertSkillLevelInput`
+- [ ] Types file exports `SkillLevel` and `ContactPreference` types
+- [ ] Constants file has activities list, skill levels, and contact preferences
 - [ ] No TypeScript errors

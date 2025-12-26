@@ -1,0 +1,48 @@
+import { ActivityType } from "@/types";
+
+// Query key factory - all keys are arrays for proper cache management
+export const queryKeys = {
+  // Profile keys
+  profiles: {
+    all: ["profiles"] as const,
+    detail: (userId: string) => ["profiles", userId] as const,
+    current: () => ["profiles", "current"] as const,
+  },
+
+  // Games keys
+  games: {
+    all: ["games"] as const,
+    lists: () => [...queryKeys.games.all, "list"] as const,
+    list: (filters: {
+      activityType?: ActivityType | null;
+      maxDistance?: number;
+      lat?: number;
+      lng?: number;
+    }) => [...queryKeys.games.lists(), filters] as const,
+    details: () => [...queryKeys.games.all, "detail"] as const,
+    detail: (gameId: string) => [...queryKeys.games.details(), gameId] as const,
+  },
+
+  // My Games keys (created/joined)
+  myGames: {
+    all: ["myGames"] as const,
+    created: (userId: string) =>
+      [...queryKeys.myGames.all, "created", userId] as const,
+    joined: (userId: string) =>
+      [...queryKeys.myGames.all, "joined", userId] as const,
+  },
+
+  // Participants keys
+  participants: {
+    all: ["participants"] as const,
+    byGame: (gameId: string) =>
+      [...queryKeys.participants.all, "game", gameId] as const,
+    byUser: (userId: string) =>
+      [...queryKeys.participants.all, "user", userId] as const,
+    status: (gameId: string, userId: string) =>
+      [...queryKeys.participants.all, "status", gameId, userId] as const,
+  },
+} as const;
+
+// Type helpers for query keys
+export type QueryKeys = typeof queryKeys;

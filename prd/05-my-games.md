@@ -1,9 +1,11 @@
 # PRD 05: My Games
 
 ## Overview
+
 Allow users to view and manage games they've created and games they've joined or requested to join.
 
 ## Prerequisites
+
 - PRD 01 completed (database, types)
 - PRD 03 completed (games store with CRUD)
 - PRD 04 completed (GameCard component)
@@ -15,7 +17,7 @@ Allow users to view and manage games they've created and games they've joined or
 1. **As a user**, I want to see games I've created so I can manage them
 2. **As a user**, I want to see games I've joined so I can track my schedule
 3. **As a user**, I want to edit my created games if details change
-4. **As a user**, I want to delete/cancel my created games if needed
+4. **As a user**, I want to cancel my created games if needed
 5. **As a user**, I want to see pending join requests for my games
 6. **As a user**, I want to see the status of my join requests
 
@@ -28,6 +30,7 @@ Allow users to view and manage games they've created and games they've joined or
 **File: `/app/(tabs)/my-games.tsx`**
 
 **Layout:**
+
 ```
 ┌─────────────────────────────┐
 │  My Games                    │
@@ -37,20 +40,20 @@ Allow users to view and manage games they've created and games they've joined or
 │                              │
 │  CREATED TAB:                │
 │  ┌─────────────────────────┐│
-│  │ 🏀 My Basketball Game   ││
+│  │ 🎳 My Bowling Game      ││
 │  │ Dec 28 • 14:00          ││
-│  │ 👥 5/10 • 2 pending     ││  ← Shows pending requests
+│  │ 👥 3/4 • 2 pending      ││
 │  │ [Edit] [Cancel]         ││
 │  └─────────────────────────┘│
 │                              │
 │  JOINED TAB:                 │
 │  ┌─────────────────────────┐│
-│  │ ⚽ Sunday Football      ││
+│  │ 🎾 Tennis Match         ││
 │  │ Dec 29 • 10:00          ││
 │  │ Status: Accepted ✓      ││
 │  └─────────────────────────┘│
 │  ┌─────────────────────────┐│
-│  │ 🎾 Tennis Match         ││
+│  │ ♟️ Chess Club           ││
 │  │ Dec 30 • 16:00          ││
 │  │ Status: Pending ⏳      ││
 │  │ [Cancel Request]        ││
@@ -64,6 +67,7 @@ Allow users to view and manage games they've created and games they've joined or
 ```
 
 **Features:**
+
 - Segment control: Created / Joined
 - Created tab: List of user's games with edit/cancel actions
 - Joined tab: List of games user requested to join with status
@@ -72,62 +76,65 @@ Allow users to view and manage games they've created and games they've joined or
 
 ---
 
-### 2. Created Games List
+### 2. Created Games List (React Query)
 
-**Data Source:**
+**Using `useMyCreatedGames` hook:**
+
 ```typescript
-// In gamesStore
-fetchMyGames: async () => {
-  const userId = authStore.getState().user?.id;
+// In My Games screen - Created tab
+const { data: createdGames, isLoading, refetch } = useMyCreatedGames();
 
-  const { data, error } = await supabase
-    .from('games')
-    .select('*, participants:game_participants(count)')
-    .eq('creator_id', userId)
-    .order('scheduled_at', { ascending: true });
-
-  // ...
-};
+// Each game includes pending_count for badge display
+createdGames?.map(game => (
+  <MyGameCard
+    game={game}
+    pendingCount={game.pending_count}
+  />
+));
 ```
 
 **Card Display:**
-- Game info (sport, title, date)
+
+- Game info (activity, title, date)
 - Player count (current/max)
 - Pending requests count (badge)
 - Status indicator
 - Edit and Cancel buttons
 
 **Actions:**
+
 - **Edit**: Navigate to `/game/[id]/edit`
 - **Cancel**: Confirm dialog, then update status to 'cancelled'
 
 ---
 
-### 3. Joined Games List
+### 3. Joined Games List (React Query)
 
-**Data Source:**
+**Using `useJoinedGames` hook:**
+
 ```typescript
-// In gamesStore
-fetchJoinedGames: async () => {
-  const userId = authStore.getState().user?.id;
+// In My Games screen - Joined tab
+const { data: joinedGames, isLoading, refetch } = useJoinedGames();
 
-  const { data, error } = await supabase
-    .from('game_participants')
-    .select('*, game:games(*, creator:profiles(*))')
-    .eq('user_id', userId)
-    .order('created_at', { ascending: false });
-
-  // ...
-};
+// Each entry includes status and full game info
+joinedGames?.map(entry => (
+  <JoinedGameCard
+    game={entry.game}
+    status={entry.status}
+    participantId={entry.id}
+  />
+));
 ```
 
 **Card Display:**
+
 - Game info from related game
 - Request status: Pending, Accepted, Rejected
 - Creator info
 - Cancel button (for pending requests)
 
 **Status Indicators:**
+
 - ⏳ Pending - Yellow/orange
 - ✓ Accepted - Green
 - ✗ Rejected - Red/gray
@@ -139,85 +146,51 @@ fetchJoinedGames: async () => {
 **File: `/app/game/[id]/edit.tsx`**
 
 Same form as Create Game (PRD 03) but:
+
 - Pre-populated with existing values
 - Title: "Edit Game"
 - Submit button: "Save Changes"
-- Shows delete option at bottom
 
-**Implementation:**
+---
+
+### 5. Cancel Game (React Query Mutation)
+
 ```typescript
-// Load game on mount
-const { id } = useLocalSearchParams();
-const game = await gamesStore.getGame(id);
+// Using useCancelGame hook
+const { mutate: cancelGame, isPending } = useCancelGame(gameId);
 
-// Pre-populate form
-form.reset({
-  sport_type: game.sport_type,
-  title: game.title,
-  // ... etc
-});
-
-// On submit
-const handleSubmit = async (data) => {
-  await gamesStore.updateGame(id, data);
-  router.back();
+const handleCancel = () => {
+  Alert.alert(
+    "Cancel Game",
+    "Are you sure? All participants will be notified.",
+    [
+      { text: "No", style: "cancel" },
+      {
+        text: "Yes, Cancel",
+        style: "destructive",
+        onPress: () => cancelGame(),
+      },
+    ],
+  );
 };
+
+// Optimistically updates cache, invalidates lists on success
 ```
 
 ---
 
-### 5. Cancel/Delete Game
+### 6. Cancel Join Request (React Query Mutation)
 
-**Cancel Game (soft delete):**
 ```typescript
-const handleCancel = async (gameId: string) => {
-  Alert.alert(
-    'Cancel Game',
-    'Are you sure? All participants will be notified.',
-    [
-      { text: 'No', style: 'cancel' },
-      {
-        text: 'Yes, Cancel',
-        style: 'destructive',
-        onPress: () => gamesStore.updateGame(gameId, { status: 'cancelled' })
-      },
-    ]
-  );
-};
-```
+// Using useLeaveGame hook with optimistic update
+const { mutate: leaveGame } = useLeaveGame(gameId, participantId);
 
-**Delete Game (hard delete):**
-```typescript
-const handleDelete = async (gameId: string) => {
-  Alert.alert(
-    'Delete Game',
-    'This cannot be undone. Delete this game?',
-    [
-      { text: 'No', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: () => gamesStore.deleteGame(gameId)
-      },
-    ]
-  );
-};
-```
-
----
-
-### 6. Cancel Join Request
-
-For pending requests, user can cancel:
-```typescript
-const handleCancelRequest = async (participantId: string) => {
-  await supabase
-    .from('game_participants')
-    .delete()
-    .eq('id', participantId);
-
-  // Refresh list
-  fetchJoinedGames();
+const handleCancelRequest = () => {
+  leaveGame(undefined, {
+    onSuccess: () => {
+      // Cache automatically invalidated
+    },
+  });
 };
 ```
 
@@ -235,42 +208,40 @@ interface SegmentControlProps {
 }
 ```
 
-**Styling:**
-- Horizontal row of segments
-- Active segment: filled background
-- Inactive: transparent with border
-- Animated indicator
-
 ---
 
 ### 8. Update Navigation
 
 **File: `/app/(tabs)/_layout.tsx`**
-- Add My Games tab with Calendar/List icon
-- Position as third tab
 
-**File: `/app/game/[id]/_layout.tsx`**
-- Add edit screen to game stack
+- Add My Games tab with Calendar icon
+- Position as third tab
 
 ---
 
 ## Files to Create
 
-| File | Purpose |
-|------|---------|
-| `/app/(tabs)/my-games.tsx` | My games screen |
-| `/app/game/[id]/edit.tsx` | Edit game form |
-| `/components/ui/segment-control.tsx` | Segment tabs |
-| `/components/game/MyGameCard.tsx` | Card for created games |
-| `/components/game/JoinedGameCard.tsx` | Card for joined games |
+| File                                  | Purpose                |
+| ------------------------------------- | ---------------------- |
+| `/app/(tabs)/my-games.tsx`            | My games screen        |
+| `/app/game/[id]/edit.tsx`             | Edit game form         |
+| `/components/ui/segment-control.tsx`  | Segment tabs           |
+| `/components/game/MyGameCard.tsx`     | Card for created games |
+| `/components/game/JoinedGameCard.tsx` | Card for joined games  |
+
+## Files Already Created (React Query)
+
+| File                               | Purpose                                 |
+| ---------------------------------- | --------------------------------------- |
+| `/hooks/queries/useMyGames.ts`     | useMyCreatedGames, useJoinedGames hooks |
+| `/hooks/queries/useGameDetails.ts` | useCancelGame mutation                  |
 
 ## Files to Modify
 
-| File | Changes |
-|------|---------|
-| `/stores/gamesStore.ts` | Add fetchMyGames, fetchJoinedGames |
-| `/app/(tabs)/_layout.tsx` | Add My Games tab |
-| `/app/game/[id]/_layout.tsx` | Add edit route |
+| File                         | Changes          |
+| ---------------------------- | ---------------- |
+| `/app/(tabs)/_layout.tsx`    | Add My Games tab |
+| `/app/game/[id]/_layout.tsx` | Add edit route   |
 
 ---
 
@@ -284,7 +255,6 @@ interface SegmentControlProps {
 - [ ] Edit navigates to pre-filled form
 - [ ] Edit saves changes correctly
 - [ ] Cancel game shows confirmation, updates status
-- [ ] Delete game shows confirmation, removes game
 - [ ] Cancel join request removes participation
 - [ ] Pull to refresh works on both tabs
 - [ ] Empty states display correctly

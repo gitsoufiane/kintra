@@ -6,6 +6,7 @@ import { StatusBar } from "expo-status-bar";
 import { PortalHost } from "@rn-primitives/portal";
 import { View, ActivityIndicator } from "react-native";
 import { useAuthStore } from "../stores/authStore";
+import { QueryProvider } from "@/providers/QueryProvider";
 
 export default function RootLayout() {
   const { session, initialized, initialize } = useAuthStore();
@@ -37,13 +38,15 @@ export default function RootLayout() {
   }
 
   return (
-    <>
+    <QueryProvider>
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="auth" />
+        <Stack.Screen name="profile" />
+        <Stack.Screen name="hangout" />
       </Stack>
       <StatusBar style="auto" />
       <PortalHost />
-    </>
+    </QueryProvider>
   );
 }

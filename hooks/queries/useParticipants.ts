@@ -148,6 +148,7 @@ export function useLeaveGame(gameId: string, participantId: string) {
 // Accept request (creator action)
 export function useAcceptRequest(gameId: string) {
   const queryClient = useQueryClient();
+  const { user } = useAuthStore();
 
   return useMutation({
     mutationFn: ({ participantId }: { participantId: string }) =>
@@ -192,6 +193,15 @@ export function useAcceptRequest(gameId: string) {
       queryClient.invalidateQueries({
         queryKey: queryKeys.participants.byGame(gameId),
       });
+      // Invalidate received requests list
+      if (user) {
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.myGames.receivedRequests(user.id),
+        });
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.myGames.created(user.id),
+        });
+      }
     },
   });
 }
@@ -199,6 +209,7 @@ export function useAcceptRequest(gameId: string) {
 // Reject request (creator action)
 export function useRejectRequest(gameId: string) {
   const queryClient = useQueryClient();
+  const { user } = useAuthStore();
 
   return useMutation({
     mutationFn: ({ participantId }: { participantId: string }) =>
@@ -241,6 +252,15 @@ export function useRejectRequest(gameId: string) {
       queryClient.invalidateQueries({
         queryKey: queryKeys.participants.byGame(gameId),
       });
+      // Invalidate received requests list
+      if (user) {
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.myGames.receivedRequests(user.id),
+        });
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.myGames.created(user.id),
+        });
+      }
     },
   });
 }

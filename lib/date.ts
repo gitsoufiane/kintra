@@ -105,3 +105,10 @@ export function formatGameDate(dateString: string): string {
 
   return format(date, "EEE, MMM d, h:mm a");
 }
+
+/**
+ * Format date as year only (e.g., "2025")
+ */
+export function formatYear(dateString: string): string {
+  return format(parseISO(dateString), "yyyy");
+}

@@ -30,6 +30,12 @@ export default function HangoutLayout() {
           headerShown: true,
         }}
       />
+      <Stack.Screen
+        name="[id]"
+        options={{
+          headerShown: false,
+        }}
+      />
     </Stack>
   );
 }

@@ -14,7 +14,11 @@ export {
 } from "./useGameDetails";
 
 // My games hooks
-export { useMyCreatedGames, useJoinedGames } from "./useMyGames";
+export {
+  useMyCreatedGames,
+  useJoinedGames,
+  useReceivedRequests,
+} from "./useMyGames";
 
 // Participants hooks
 export {

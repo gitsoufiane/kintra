@@ -19,7 +19,9 @@ function StatCard({ label, value, icon, className }: StatCardProps) {
       )}
     >
       {icon && <View className="mb-1">{icon}</View>}
-      <Text className="text-xl font-bold text-foreground">{value}</Text>
+      <Text className="text-lg font-bold text-foreground" numberOfLines={1}>
+        {value}
+      </Text>
       <Text className="text-xs text-muted-foreground">{label}</Text>
     </View>
   );

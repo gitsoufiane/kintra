@@ -1,5 +1,5 @@
 import { supabase } from "@/lib/supabase";
-import { GameParticipant, ParticipantStatus, Profile } from "@/types";
+import { Game, GameParticipant, ParticipantStatus, Profile } from "@/types";
 
 export interface JoinGameInput {
   gameId: string;
@@ -124,4 +124,46 @@ export async function getMyParticipation(
 
   if (error) throw error;
   return data;
+}
+
+export interface ReceivedRequest {
+  id: string;
+  game_id: string;
+  participant_id: string;
+  status: ParticipantStatus;
+  created_at: string;
+  participant: Profile;
+  game: Game;
+}
+
+export async function fetchReceivedRequests(
+  userId: string,
+): Promise<ReceivedRequest[]> {
+  // First get IDs of games the user created
+  const { data: myGames, error: gamesError } = await supabase
+    .from("games")
+    .select("id")
+    .eq("creator_id", userId);
+
+  if (gamesError) throw gamesError;
+  if (!myGames || myGames.length === 0) return [];
+
+  const gameIds = myGames.map((g) => g.id);
+
+  // Fetch pending requests for those games
+  const { data, error } = await supabase
+    .from("game_participants")
+    .select(
+      `
+      *,
+      participant:profiles!participant_id(*),
+      game:games!game_id(*)
+    `,
+    )
+    .eq("status", "pending")
+    .in("game_id", gameIds)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+  return data || [];
 }

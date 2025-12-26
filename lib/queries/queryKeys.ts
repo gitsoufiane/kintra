@@ -31,6 +31,8 @@ export const queryKeys = {
       [...queryKeys.myGames.all, "created", userId] as const,
     joined: (userId: string) =>
       [...queryKeys.myGames.all, "joined", userId] as const,
+    receivedRequests: (userId: string) =>
+      [...queryKeys.myGames.all, "receivedRequests", userId] as const,
   },
 
   // Participants keys

@@ -2,7 +2,7 @@ import * as React from "react";
 import { View } from "react-native";
 import { StatCard } from "@/components/ui/stat-card";
 import { cn } from "@/lib/utils";
-import { formatMonthYear } from "@/lib/date";
+import { formatYear } from "@/lib/date";
 
 interface ProfileStatsProps {
   gamesPlayed: number;
@@ -21,7 +21,7 @@ function ProfileStats({
     <View className={cn("flex-row gap-3", className)}>
       <StatCard label="Games" value={gamesPlayed} />
       <StatCard label="Activities" value={activitiesCount} />
-      <StatCard label="Member" value={formatMonthYear(memberSince)} />
+      <StatCard label="Member" value={formatYear(memberSince)} />
     </View>
   );
 }

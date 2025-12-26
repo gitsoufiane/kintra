@@ -3,7 +3,12 @@ import { z } from "zod";
 export const createGameSchema = z.object({
   activity_type: z.enum(
     ["bowling", "tennis", "pickleball", "billiards", "chess", "hiking"],
-    { required_error: "Please select an activity" },
+    {
+      error: (issue) =>
+        issue.input === undefined
+          ? "Please select an activity"
+          : "Invalid activity type",
+    },
   ),
   title: z
     .string()
@@ -14,21 +19,39 @@ export const createGameSchema = z.object({
     .max(500, "Description must be less than 500 characters")
     .optional()
     .or(z.literal("")),
-  scheduled_at: z.date({ required_error: "Please select a date and time" }),
+  scheduled_at: z.date({
+    error: (issue) =>
+      issue.input === undefined
+        ? "Please select a date and time"
+        : "Invalid date",
+  }),
   location_name: z
     .string()
     .min(2, "Venue name must be at least 2 characters")
     .max(100, "Venue name must be less than 100 characters"),
   location_lat: z
-    .number({ required_error: "Location is required" })
+    .number({
+      error: (issue) =>
+        issue.input === undefined ? "Location is required" : "Invalid latitude",
+    })
     .min(-90, "Invalid latitude")
     .max(90, "Invalid latitude"),
   location_lng: z
-    .number({ required_error: "Location is required" })
+    .number({
+      error: (issue) =>
+        issue.input === undefined
+          ? "Location is required"
+          : "Invalid longitude",
+    })
     .min(-180, "Invalid longitude")
     .max(180, "Invalid longitude"),
   max_players: z
-    .number({ required_error: "Max players is required" })
+    .number({
+      error: (issue) =>
+        issue.input === undefined
+          ? "Max players is required"
+          : "Invalid number",
+    })
     .min(2, "Minimum 2 players")
     .max(20, "Maximum 20 players"),
 });

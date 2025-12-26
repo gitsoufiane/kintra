@@ -47,7 +47,7 @@ export default function CreateHangoutScreen() {
       title: "",
       description: "",
       location_name: "",
-      max_players: 4,
+      max_players: 2,
       scheduled_at: addHours(new Date(), 2),
     },
   });
@@ -274,11 +274,15 @@ export default function CreateHangoutScreen() {
               name="max_players"
               render={({ field: { onChange, onBlur, value } }) => (
                 <Input
-                  placeholder="e.g., 4"
-                  value={value ? String(value) : ""}
+                  placeholder="e.g., 2"
+                  value={value !== undefined ? String(value) : ""}
                   onChangeText={(text) => {
-                    const num = parseInt(text, 10);
-                    onChange(isNaN(num) ? undefined : num);
+                    const digitsOnly = text.replace(/[^0-9]/g, "");
+                    if (digitsOnly === "") {
+                      onChange(undefined);
+                    } else {
+                      onChange(parseInt(digitsOnly, 10));
+                    }
                   }}
                   onBlur={onBlur}
                   keyboardType="number-pad"

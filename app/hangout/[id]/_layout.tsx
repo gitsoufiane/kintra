@@ -17,6 +17,12 @@ export default function HangoutIdLayout() {
       }}
     >
       <Stack.Screen
+        name="index"
+        options={{
+          title: "Hangout Details",
+        }}
+      />
+      <Stack.Screen
         name="edit"
         options={{
           title: "Edit Hangout",

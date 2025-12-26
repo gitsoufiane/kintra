@@ -28,7 +28,7 @@ export const createGameSchema = z.object({
     .min(-180, "Invalid longitude")
     .max(180, "Invalid longitude"),
   max_players: z
-    .number()
+    .number({ required_error: "Max players is required" })
     .min(2, "Minimum 2 players")
     .max(20, "Maximum 20 players"),
 });

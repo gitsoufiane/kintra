@@ -68,7 +68,7 @@ export async function fetchGameDetails(gameId: string): Promise<GameDetails> {
     .select(
       `
       *,
-      creator:profiles!creator_id(*),
+      creator:profiles!creator_id(*, skill_levels:profile_skill_levels(*)),
       participants:game_participants(
         *,
         participant:profiles!participant_id(*)

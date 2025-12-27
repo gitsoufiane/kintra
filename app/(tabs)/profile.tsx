@@ -1,11 +1,10 @@
-import { View, ActivityIndicator, ScrollView } from "react-native";
+import { View, ScrollView, RefreshControl } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { LogOut } from "lucide-react-native";
+import { LogOut, MapPin } from "lucide-react-native";
 import { Text } from "@/components/ui/text";
 import { Button, ButtonText } from "@/components/ui/button";
 import { Section } from "@/components/ui/section";
-import { Separator } from "@/components/ui/separator";
 import { Card } from "@/components/ui/card";
 import { useAuthStore } from "@/stores/authStore";
 import {
@@ -17,21 +16,22 @@ import {
   ProfileStats,
   ProfileCompletion,
   ActivityBadgeList,
+  ProfileSkeleton,
 } from "@/components/profile";
-import { CONTACT_PREFERENCES } from "@/lib/constants";
 
 export default function ProfileScreen() {
   const router = useRouter();
   const { signOut } = useAuthStore();
-  const { data: profile, isLoading } = useCurrentProfileWithSkills();
+  const {
+    data: profile,
+    isLoading,
+    isRefetching,
+    refetch,
+  } = useCurrentProfileWithSkills();
   const { data: gamesPlayedCount = 0 } = useGamesPlayedCount();
 
   if (isLoading) {
-    return (
-      <SafeAreaView className="flex-1 items-center justify-center bg-background">
-        <ActivityIndicator size="large" />
-      </SafeAreaView>
-    );
+    return <ProfileSkeleton />;
   }
 
   if (!profile) {
@@ -44,9 +44,6 @@ export default function ProfileScreen() {
 
   const preferredActivities = profile.preferred_activities || [];
   const skillLevels = profile.skill_levels || [];
-  const contactPreference =
-    CONTACT_PREFERENCES.find((p) => p.value === profile.contact_preference)
-      ?.label || "In-app only";
 
   return (
     <SafeAreaView className="flex-1 bg-background">
@@ -54,6 +51,9 @@ export default function ProfileScreen() {
         className="flex-1"
         contentContainerClassName="pb-8"
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl refreshing={isRefetching} onRefresh={refetch} />
+        }
       >
         {/* Profile Header */}
         <ProfileHeader
@@ -83,26 +83,33 @@ export default function ProfileScreen() {
           </Section>
         )}
 
-        {/* Contact Section */}
-        <Section title="Contact" className="mt-6 px-4">
-          <Card className="overflow-hidden">
-            {profile.phone_number && (
-              <>
-                <View className="flex-row items-center justify-between p-4">
-                  <Text className="text-muted-foreground">Phone</Text>
-                  <Text className="font-medium">{profile.phone_number}</Text>
-                </View>
-                <Separator />
-              </>
-            )}
-            <View className="flex-row items-center justify-between p-4">
-              <Text className="text-muted-foreground">Preference</Text>
-              <Text className="font-medium">{contactPreference}</Text>
-            </View>
-          </Card>
-        </Section>
+        {/* Location Section */}
+        {(profile.city || profile.state) && (
+          <Section title="Location" className="mt-6 px-4">
+            <Card className="overflow-hidden">
+              <View className="flex-row items-center gap-3 p-4">
+                <MapPin size={20} className="text-muted-foreground" />
+                <Text className="flex-1 font-medium">
+                  {[profile.city, profile.state].filter(Boolean).join(", ")}
+                </Text>
+              </View>
+            </Card>
+          </Section>
+        )}
 
-        {/* Sign Out Button */}
+        {/* Contact Section */}
+        {profile.phone_number && (
+          <Section title="Contact" className="mt-6 px-4">
+            <Card className="overflow-hidden">
+              <View className="flex-row items-center justify-between p-4">
+                <Text className="text-muted-foreground">Phone</Text>
+                <Text className="font-medium">{profile.phone_number}</Text>
+              </View>
+            </Card>
+          </Section>
+        )}
+
+        {/* Sign Out */}
         <View className="mt-8 px-4">
           <Button
             variant="outline"

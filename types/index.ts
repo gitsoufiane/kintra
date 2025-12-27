@@ -12,8 +12,6 @@ export type ParticipantStatus = "pending" | "accepted" | "rejected";
 
 export type SkillLevel = "beginner" | "intermediate" | "advanced";
 
-export type ContactPreference = "in_app" | "phone" | "both";
-
 export interface ProfileSkillLevel {
   id: string;
   profile_id: string;
@@ -29,8 +27,9 @@ export interface Profile {
   avatar_url: string | null;
   bio: string | null;
   phone_number: string | null;
-  contact_preference: ContactPreference;
   preferred_activities: ActivityType[];
+  city: string | null;
+  state: string | null;
   created_at: string;
   updated_at: string;
   // Joined data
@@ -42,8 +41,9 @@ export interface UpdateProfileInput {
   avatar_url?: string | null;
   bio?: string | null;
   phone_number?: string | null;
-  contact_preference?: ContactPreference;
   preferred_activities?: ActivityType[];
+  city?: string | null;
+  state?: string | null;
 }
 
 export interface UpsertSkillLevelInput {

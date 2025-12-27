@@ -486,6 +486,105 @@ npx expo install expo-image-picker
 
 ---
 
+## Additional Features (Phase 2)
+
+### 7. Location Section
+
+**User Stories:**
+
+- As a user, I want to display my city/neighborhood so local players can find me
+- As a user, I want to use GPS to auto-fill my location
+
+**Database Fields:**
+
+```sql
+ALTER TABLE profiles
+ADD COLUMN city TEXT,
+ADD COLUMN neighborhood TEXT;
+```
+
+**Edit Profile - Location Section:**
+
+```
+┌─────────────────────────────┐
+│  Location                    │
+│                              │
+│  City                        │
+│  [____________________]      │
+│                              │
+│  Neighborhood                │
+│  [____________________]      │
+│                              │
+│  [📍 Use Current Location]   │
+└─────────────────────────────┘
+```
+
+**Features:**
+
+- City text input (max 100 chars, optional)
+- Neighborhood text input (max 100 chars, optional)
+- "Use Current Location" button uses GPS + reverse geocoding
+- Location displayed on profile view below bio with MapPin icon
+- Location included in profile completion calculation (10% weight)
+
+**Component: `/components/profile/LocationInput.tsx`**
+
+```typescript
+interface LocationInputProps {
+  city: string;
+  neighborhood: string;
+  onCityChange: (city: string) => void;
+  onNeighborhoodChange: (neighborhood: string) => void;
+  onUseCurrentLocation: () => void;
+  isLoadingLocation?: boolean;
+}
+```
+
+---
+
+### 8. UX Improvements
+
+**Save Feedback:**
+
+Replace Alert.alert with visual feedback:
+
+```typescript
+// Show success state briefly, then navigate
+setIsSaved(true); // Checkmark on button
+await delay(500);
+router.back();
+```
+
+**Loading State:**
+
+Add semi-transparent overlay during save with spinner.
+
+---
+
+## Files to Create (Phase 2)
+
+| File                                         | Purpose                         |
+| -------------------------------------------- | ------------------------------- |
+| `/components/profile/LocationInput.tsx`      | Location input with GPS         |
+| `/components/profile/ProfileSkeleton.tsx`    | Skeleton loading for profile    |
+| `/components/profile/CompletionItem.tsx`     | Completion checklist item       |
+| `/components/profile/ActivityCard.tsx`       | Grid activity display           |
+| `/components/ui/loading-overlay.tsx`         | Save loading overlay            |
+| `/components/ui/success-checkmark.tsx`       | Animated success feedback       |
+
+## Files to Modify (Phase 2)
+
+| File                                         | Changes                               |
+| -------------------------------------------- | ------------------------------------- |
+| `/types/index.ts`                            | Add city, neighborhood fields         |
+| `/lib/constants.ts`                          | Add CITY/NEIGHBORHOOD_MAX_LENGTH      |
+| `/app/profile/edit.tsx`                      | Add location section, loading overlay |
+| `/app/(tabs)/profile.tsx`                    | Skeleton, pull-to-refresh, layout     |
+| `/components/profile/ProfileCompletion.tsx`  | Enhanced UI, 100% celebration state   |
+| `/components/profile/ActivityBadgeList.tsx`  | Add grid layout option                |
+
+---
+
 ## Acceptance Criteria
 
 - [x] Profile screen shows avatar (image or initials), display name, bio, preferred activities, skill levels
@@ -501,3 +600,15 @@ npx expo install expo-image-picker
 - [x] No TypeScript errors
 - [x] Profile completion indicator shows progress
 - [x] Games played stat shows actual count from database
+
+### Phase 2 Acceptance Criteria
+
+- [x] Can set city and neighborhood in edit profile
+- [x] "Use Current Location" button auto-fills city via GPS
+- [x] Location displays on profile view with MapPin icon
+- [x] Location included in profile completion percentage
+- [ ] Profile screen shows skeleton loading state
+- [ ] Pull-to-refresh works on profile screen
+- [ ] Save shows visual feedback (checkmark + overlay) instead of alert
+- [ ] Profile completion shows celebration when 100% complete
+- [ ] Activities display in grid layout with skill badges

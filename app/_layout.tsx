@@ -44,6 +44,7 @@ export default function RootLayout() {
         <Stack.Screen name="auth" />
         <Stack.Screen name="profile" />
         <Stack.Screen name="hangout" />
+        <Stack.Screen name="settings" />
       </Stack>
       <StatusBar style="auto" />
       <PortalHost />

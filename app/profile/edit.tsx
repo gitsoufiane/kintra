@@ -8,6 +8,8 @@ import {
   ScrollView,
   Pressable,
 } from "react-native";
+import { LoadingOverlay } from "@/components/ui/loading-overlay";
+import { SuccessCheckmark } from "@/components/ui/success-checkmark";
 import { useRouter, Stack } from "expo-router";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -28,49 +30,33 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Section } from "@/components/ui/section";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { AvatarPicker } from "@/components/profile/AvatarPicker";
 import { ActivityCheckboxGroup } from "@/components/profile/ActivityCheckbox";
 import { SkillLevelGroup } from "@/components/profile/SkillLevelPicker";
 import { CharacterCounter } from "@/components/profile/CharacterCounter";
-import { CONTACT_PREFERENCES, BIO_MAX_LENGTH } from "@/lib/constants";
-import { ActivityType, SkillLevel, ContactPreference } from "@/types";
+import { LocationInput } from "@/components/profile/LocationInput";
+import { BIO_MAX_LENGTH } from "@/lib/constants";
+import { ActivityType, SkillLevel } from "@/types";
 import { cn } from "@/lib/utils";
-import { ChevronLeft } from "lucide-react-native";
+import { ChevronLeft, Check } from "lucide-react-native";
 
-const editProfileSchema = z
-  .object({
-    display_name: z
-      .string()
-      .min(2, "Display name must be at least 2 characters")
-      .max(50, "Display name must be at most 50 characters"),
-    bio: z
-      .string()
-      .max(BIO_MAX_LENGTH, `Bio must be at most ${BIO_MAX_LENGTH} characters`)
-      .optional()
-      .nullable(),
-    phone_number: z
-      .string()
-      .regex(/^\+?[1-9]\d{1,14}$/, "Invalid phone number format")
-      .optional()
-      .nullable()
-      .or(z.literal("")),
-    contact_preference: z.enum(["in_app", "phone", "both"]),
-  })
-  .superRefine((data, ctx) => {
-    // Phone number is required when contact preference is "phone" or "both"
-    if (
-      (data.contact_preference === "phone" ||
-        data.contact_preference === "both") &&
-      (!data.phone_number || data.phone_number.length === 0)
-    ) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "Phone number is required for this contact preference",
-        path: ["phone_number"],
-      });
-    }
-  });
+const editProfileSchema = z.object({
+  display_name: z
+    .string()
+    .min(2, "Display name must be at least 2 characters")
+    .max(50, "Display name must be at most 50 characters"),
+  bio: z
+    .string()
+    .max(BIO_MAX_LENGTH, `Bio must be at most ${BIO_MAX_LENGTH} characters`)
+    .optional()
+    .nullable(),
+  phone_number: z
+    .string()
+    .regex(/^\+?[1-9]\d{1,14}$/, "Invalid phone number format")
+    .optional()
+    .nullable()
+    .or(z.literal("")),
+});
 
 type EditProfileFormData = z.infer<typeof editProfileSchema>;
 
@@ -95,6 +81,10 @@ export default function EditProfileScreen() {
   >([]);
   const [skillLevels, setSkillLevels] = useState<SkillLevelFormData[]>([]);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [city, setCity] = useState("");
+  const [state, setState] = useState("");
+  const [isSaved, setIsSaved] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
 
   const {
     control,
@@ -108,15 +98,11 @@ export default function EditProfileScreen() {
       display_name: "",
       bio: "",
       phone_number: "",
-      contact_preference: "in_app",
     },
   });
 
   const bioValue = watch("bio") || "";
   const displayName = watch("display_name") || "";
-  const contactPreference = watch("contact_preference");
-  const phoneRequired =
-    contactPreference === "phone" || contactPreference === "both";
 
   useEffect(() => {
     if (profile) {
@@ -124,7 +110,6 @@ export default function EditProfileScreen() {
         display_name: profile.display_name || "",
         bio: profile.bio || "",
         phone_number: profile.phone_number || "",
-        contact_preference: profile.contact_preference || "in_app",
       });
       setPreferredActivities(profile.preferred_activities || []);
       setSkillLevels(
@@ -134,6 +119,8 @@ export default function EditProfileScreen() {
         })),
       );
       setAvatarUrl(profile.avatar_url);
+      setCity(profile.city || "");
+      setState(profile.state || "");
     }
   }, [profile, reset]);
 
@@ -189,6 +176,14 @@ export default function EditProfileScreen() {
     }
   };
 
+  const handleLocationChange = useCallback(
+    (newCity: string, newState: string) => {
+      setCity(newCity);
+      setState(newState);
+    },
+    [],
+  );
+
   const isSaving =
     updateProfile.isPending ||
     uploadAvatar.isPending ||
@@ -203,8 +198,9 @@ export default function EditProfileScreen() {
         display_name: data.display_name,
         bio: data.bio || null,
         phone_number: data.phone_number || null,
-        contact_preference: data.contact_preference as ContactPreference,
         preferred_activities: preferredActivities,
+        city: city || null,
+        state: state || null,
       });
 
       // Handle skill levels
@@ -225,11 +221,17 @@ export default function EditProfileScreen() {
         await upsertSkillLevels.mutateAsync(skillLevels);
       }
 
-      router.back();
+      // Show success state
+      setIsSaved(true);
+      setShowSuccess(true);
     } catch {
       Alert.alert("Error", "Failed to update profile. Please try again.");
     }
   };
+
+  const handleSuccessComplete = useCallback(() => {
+    router.back();
+  }, [router]);
 
   // Check if there are any changes
   const hasActivitiesChanged =
@@ -249,7 +251,10 @@ export default function EditProfileScreen() {
         }))
         .sort((a, b) => a.activity_type.localeCompare(b.activity_type)),
     );
-  const hasChanges = isDirty || hasActivitiesChanged || hasSkillsChanged;
+  const hasLocationChanged =
+    city !== (profile?.city || "") || state !== (profile?.state || "");
+  const hasChanges =
+    isDirty || hasActivitiesChanged || hasSkillsChanged || hasLocationChanged;
 
   if (isLoadingProfile) {
     return (
@@ -274,16 +279,20 @@ export default function EditProfileScreen() {
               variant="ghost"
               size="sm"
               onPress={handleSubmit(onSubmit)}
-              disabled={isSaving || !hasChanges}
+              disabled={isSaving || !hasChanges || isSaved}
             >
-              <ButtonText
-                className={cn(
-                  "font-semibold",
-                  hasChanges ? "text-primary" : "text-muted-foreground",
-                )}
-              >
-                {isSaving ? "Saving..." : "Save"}
-              </ButtonText>
+              {isSaved ? (
+                <Check size={18} className="text-green-600" />
+              ) : (
+                <ButtonText
+                  className={cn(
+                    "font-semibold",
+                    hasChanges ? "text-primary" : "text-muted-foreground",
+                  )}
+                >
+                  {isSaving ? "Saving..." : "Save"}
+                </ButtonText>
+              )}
             </Button>
           ),
         }}
@@ -373,16 +382,8 @@ export default function EditProfileScreen() {
 
             {/* Contact Info Section */}
             <Section title="Contact" className="mt-6 px-4">
-              {/* Phone Number */}
               <View className="gap-2">
-                <Label nativeID="phone-label">
-                  Phone Number{" "}
-                  {phoneRequired ? (
-                    <Text className="text-destructive">*</Text>
-                  ) : (
-                    "(optional)"
-                  )}
-                </Label>
+                <Label nativeID="phone-label">Phone Number (optional)</Label>
                 <Controller
                   control={control}
                   name="phone_number"
@@ -406,42 +407,15 @@ export default function EditProfileScreen() {
                   </Text>
                 )}
               </View>
+            </Section>
 
-              {/* Contact Preference */}
-              <View className="mt-4 gap-3">
-                <Label>Contact Preference</Label>
-                <Controller
-                  control={control}
-                  name="contact_preference"
-                  render={({ field: { onChange, value } }) => (
-                    <RadioGroup value={value} onValueChange={onChange}>
-                      {CONTACT_PREFERENCES.map((pref) => (
-                        <Pressable
-                          key={pref.value}
-                          onPress={() => onChange(pref.value)}
-                          className={cn(
-                            "flex-row items-center gap-3 rounded-lg border p-3",
-                            value === pref.value
-                              ? "border-primary bg-primary/10"
-                              : "border-border bg-card",
-                          )}
-                        >
-                          <RadioGroupItem
-                            value={pref.value}
-                            aria-labelledby={`pref-${pref.value}`}
-                          />
-                          <Label
-                            nativeID={`pref-${pref.value}`}
-                            className="flex-1"
-                          >
-                            {pref.label}
-                          </Label>
-                        </Pressable>
-                      ))}
-                    </RadioGroup>
-                  )}
-                />
-              </View>
+            {/* Location Section */}
+            <Section title="Location" className="mt-6 px-4">
+              <LocationInput
+                city={city}
+                state={state}
+                onLocationChange={handleLocationChange}
+              />
             </Section>
 
             {/* Preferred Activities Section */}
@@ -467,16 +441,27 @@ export default function EditProfileScreen() {
             <View className="mt-8 px-4">
               <Button
                 onPress={handleSubmit(onSubmit)}
-                disabled={isSaving || !hasChanges}
+                disabled={isSaving || !hasChanges || isSaved}
+                className={cn(isSaved && "bg-green-600")}
               >
+                {isSaved && <Check size={18} color="#fff" className="mr-2" />}
                 <ButtonText>
-                  {isSaving ? "Saving..." : "Save Changes"}
+                  {isSaved ? "Saved!" : isSaving ? "Saving..." : "Save Changes"}
                 </ButtonText>
               </Button>
             </View>
           </ScrollView>
         </SafeAreaView>
       </KeyboardAvoidingView>
+
+      {/* Loading and Success Overlays */}
+      <LoadingOverlay visible={isSaving && !isSaved} message="Saving..." />
+      <SuccessCheckmark
+        visible={showSuccess}
+        message="Saved!"
+        onAnimationComplete={handleSuccessComplete}
+        delay={1000}
+      />
     </>
   );
 }

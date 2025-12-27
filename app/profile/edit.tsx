@@ -32,7 +32,6 @@ import { Label } from "@/components/ui/label";
 import { Section } from "@/components/ui/section";
 import { AvatarPicker } from "@/components/profile/AvatarPicker";
 import { ActivityCheckboxGroup } from "@/components/profile/ActivityCheckbox";
-import { SkillLevelGroup } from "@/components/profile/SkillLevelPicker";
 import { CharacterCounter } from "@/components/profile/CharacterCounter";
 import { LocationInput } from "@/components/profile/LocationInput";
 import { BIO_MAX_LENGTH } from "@/lib/constants";
@@ -380,24 +379,15 @@ export default function EditProfileScreen() {
               />
             </Section>
 
-            {/* Preferred Activities Section */}
+            {/* Activities & Skill Levels Section */}
             <Section title="Activities" className="mt-6 px-4">
               <ActivityCheckboxGroup
                 selectedActivities={preferredActivities}
                 onToggle={handleActivityToggle}
+                skillLevels={skillLevels}
+                onSkillChange={handleSkillChange}
               />
             </Section>
-
-            {/* Skill Levels Section */}
-            {preferredActivities.length > 0 && (
-              <Section title="Skill Levels" className="mt-6 px-4">
-                <SkillLevelGroup
-                  activities={preferredActivities}
-                  skillLevels={skillLevels}
-                  onSkillChange={handleSkillChange}
-                />
-              </Section>
-            )}
 
             {/* Bottom Save Button (backup for users who don't see header) */}
             <View className="mt-8 px-4">

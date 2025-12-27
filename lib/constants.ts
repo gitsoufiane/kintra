@@ -1,4 +1,4 @@
-import { ActivityType, SkillLevel, ContactPreference } from "@/types";
+import { ActivityType, SkillLevel } from "@/types";
 
 export const ACTIVITIES: {
   type: ActivityType;
@@ -25,15 +25,6 @@ export const SKILL_LEVELS: {
     description: "Some experience",
   },
   { value: "advanced", label: "Advanced", description: "Highly skilled" },
-];
-
-export const CONTACT_PREFERENCES: {
-  value: ContactPreference;
-  label: string;
-}[] = [
-  { value: "in_app", label: "In-app only" },
-  { value: "phone", label: "Phone" },
-  { value: "both", label: "Both" },
 ];
 
 export const DEFAULT_MAX_PLAYERS = 2;

@@ -41,9 +41,9 @@ function ActivityBadgeList({
     }
 
     return (
-      <View className={cn("gap-3", className)}>
+      <View className={cn("gap-2", className)}>
         {rows.map((row, rowIndex) => (
-          <View key={rowIndex} className="flex-row gap-3">
+          <View key={rowIndex} className="flex-row gap-2">
             {row.map((activity) => {
               const skillLevel = skillLevels?.find(
                 (s) => s.activity_type === activity,

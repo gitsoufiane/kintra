@@ -6,7 +6,6 @@ import {
   User,
   Camera,
   FileText,
-  Phone,
   Activity,
   Award,
   MapPin,
@@ -44,35 +43,28 @@ function calculateCompletion(profile: Profile): {
   const items: CompletionItem[] = [
     {
       key: "display_name",
-      weight: 18,
+      weight: 20,
       filled: !!profile.display_name && profile.display_name.length >= 2,
       label: "Display name",
       icon: <User size={iconSize} color={iconColor} />,
     },
     {
       key: "avatar",
-      weight: 18,
+      weight: 20,
       filled: !!profile.avatar_url,
       label: "Profile photo",
       icon: <Camera size={iconSize} color={iconColor} />,
     },
     {
       key: "bio",
-      weight: 17,
+      weight: 20,
       filled: !!profile.bio && profile.bio.length > 0,
       label: "Bio",
       icon: <FileText size={iconSize} color={iconColor} />,
     },
     {
-      key: "phone",
-      weight: 12,
-      filled: !!profile.phone_number && profile.phone_number.length > 0,
-      label: "Phone number",
-      icon: <Phone size={iconSize} color={iconColor} />,
-    },
-    {
       key: "activities",
-      weight: 15,
+      weight: 17,
       filled:
         !!profile.preferred_activities &&
         profile.preferred_activities.length > 0,
@@ -81,7 +73,7 @@ function calculateCompletion(profile: Profile): {
     },
     {
       key: "skills",
-      weight: 10,
+      weight: 13,
       filled:
         !!profile.skill_levels &&
         profile.skill_levels.length > 0 &&
@@ -197,25 +189,9 @@ function ProfileCompletion({
     return "bg-primary";
   };
 
-  // Show celebration when profile is 100% complete
+  // Hide banner when profile is complete
   if (percentage === 100) {
-    return (
-      <Card className={cn("border-success/30 bg-success/10 p-4", className)}>
-        <View className="flex-row items-center gap-3">
-          <View className="h-10 w-10 items-center justify-center rounded-full bg-success">
-            <CheckCircle size={24} color="#ffffff" />
-          </View>
-          <View className="flex-1">
-            <Text className="font-semibold text-success">
-              Profile Complete!
-            </Text>
-            <Text className="text-sm text-success/80">
-              You&apos;re all set to find players
-            </Text>
-          </View>
-        </View>
-      </Card>
-    );
+    return null;
   }
 
   // Detailed variant shows all items

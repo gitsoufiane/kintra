@@ -26,7 +26,6 @@ export interface Profile {
   display_name: string;
   avatar_url: string | null;
   bio: string | null;
-  phone_number: string | null;
   preferred_activities: ActivityType[];
   city: string | null;
   state: string | null;
@@ -40,7 +39,6 @@ export interface UpdateProfileInput {
   display_name?: string;
   avatar_url?: string | null;
   bio?: string | null;
-  phone_number?: string | null;
   preferred_activities?: ActivityType[];
   city?: string | null;
   state?: string | null;

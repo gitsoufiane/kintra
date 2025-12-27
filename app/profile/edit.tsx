@@ -50,12 +50,6 @@ const editProfileSchema = z.object({
     .max(BIO_MAX_LENGTH, `Bio must be at most ${BIO_MAX_LENGTH} characters`)
     .optional()
     .nullable(),
-  phone_number: z
-    .string()
-    .regex(/^\+?[1-9]\d{1,14}$/, "Invalid phone number format")
-    .optional()
-    .nullable()
-    .or(z.literal("")),
 });
 
 type EditProfileFormData = z.infer<typeof editProfileSchema>;
@@ -97,7 +91,6 @@ export default function EditProfileScreen() {
     defaultValues: {
       display_name: "",
       bio: "",
-      phone_number: "",
     },
   });
 
@@ -109,7 +102,6 @@ export default function EditProfileScreen() {
       reset({
         display_name: profile.display_name || "",
         bio: profile.bio || "",
-        phone_number: profile.phone_number || "",
       });
       setPreferredActivities(profile.preferred_activities || []);
       setSkillLevels(
@@ -197,7 +189,6 @@ export default function EditProfileScreen() {
       await updateProfile.mutateAsync({
         display_name: data.display_name,
         bio: data.bio || null,
-        phone_number: data.phone_number || null,
         preferred_activities: preferredActivities,
         city: city || null,
         state: state || null,
@@ -375,35 +366,6 @@ export default function EditProfileScreen() {
                 {errors.bio && (
                   <Text className="text-sm text-destructive">
                     {errors.bio.message}
-                  </Text>
-                )}
-              </View>
-            </Section>
-
-            {/* Contact Info Section */}
-            <Section title="Contact" className="mt-6 px-4">
-              <View className="gap-2">
-                <Label nativeID="phone-label">Phone Number (optional)</Label>
-                <Controller
-                  control={control}
-                  name="phone_number"
-                  render={({ field: { onChange, onBlur, value } }) => (
-                    <Input
-                      aria-labelledby="phone-label"
-                      placeholder="+1234567890"
-                      value={value || ""}
-                      onChangeText={onChange}
-                      onBlur={onBlur}
-                      keyboardType="phone-pad"
-                      className={cn(
-                        errors.phone_number && "border-destructive",
-                      )}
-                    />
-                  )}
-                />
-                {errors.phone_number && (
-                  <Text className="text-sm text-destructive">
-                    {errors.phone_number.message}
                   </Text>
                 )}
               </View>

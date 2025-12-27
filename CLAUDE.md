@@ -62,8 +62,16 @@ Key hooks:
 - Client: `lib/supabase.ts` with AsyncStorage persistence
 - Tables: `profiles`, `games`, `game_participants`, `profile_skill_levels`
 - Storage: `avatars` bucket for profile pictures
-- RPC functions: `increment_players`, `decrement_players`
+- RPC functions: `increment_players`, `decrement_players` (atomic player count updates)
 - Environment variables: `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_KEY`
+
+### React Query Configuration
+
+Default settings in `lib/queryClient.ts`:
+- Stale time: 30 seconds
+- Cache time (gcTime): 5 minutes
+- Retry: 2 attempts with exponential backoff
+- App state focus manager refetches stale queries when app foregrounds
 
 ## Supabase Database Management
 
@@ -112,10 +120,9 @@ Located in `supabase/migrations/`. Each migration is a SQL file with timestamp p
 All domain types in `types/index.ts`:
 
 - `ActivityType`: bowling, tennis, pickleball, billiards, chess, hiking
-- `GameStatus`: open, full, cancelled
+- `GameStatus`: open, full, cancelled, completed, closed
 - `ParticipantStatus`: pending, accepted, rejected
 - `SkillLevel`: beginner, intermediate, advanced
-- `ContactPreference`: in_app, phone, both
 
 Interfaces: `Profile`, `ProfileSkillLevel`, `Game`, `GameParticipant`, `CreateGameInput`, `UpdateProfileInput`, `UpsertSkillLevelInput`
 
@@ -136,11 +143,22 @@ Uses react-hook-form + zod. Schemas typically colocated with forms or in feature
 **New server data:**
 
 1. Add API function in `lib/queries/api/`
-2. Add query key in `lib/queries/queryKeys.ts`
+2. Add query key in `lib/queries/queryKeys.ts` (use hierarchical array pattern)
 3. Create hook in `hooks/queries/`
 4. Export from `hooks/queries/index.ts`
 
+**Query key pattern:** Keys use arrays for granular cache invalidation:
+```typescript
+games: {
+  all: ["games"] as const,
+  lists: () => [...queryKeys.games.all, "list"] as const,
+  detail: (id: string) => [...queryKeys.games.all, "detail", id] as const,
+}
+```
+
 **Mutations with optimistic updates:** See `hooks/queries/useParticipants.ts` for pattern
+
+**Form validation:** Add Zod schema in `lib/validation.ts`, use with react-hook-form's `zodResolver`
 
 ## Path Aliases
 

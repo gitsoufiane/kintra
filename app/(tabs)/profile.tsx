@@ -97,18 +97,6 @@ export default function ProfileScreen() {
           </Section>
         )}
 
-        {/* Contact Section */}
-        {profile.phone_number && (
-          <Section title="Contact" className="mt-6 px-4">
-            <Card className="overflow-hidden">
-              <View className="flex-row items-center justify-between p-4">
-                <Text className="text-muted-foreground">Phone</Text>
-                <Text className="font-medium">{profile.phone_number}</Text>
-              </View>
-            </Card>
-          </Section>
-        )}
-
         {/* Sign Out */}
         <View className="mt-8 px-4">
           <Button

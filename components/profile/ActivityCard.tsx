@@ -44,23 +44,23 @@ function ActivityCard({
   const content = (
     <Card
       className={cn(
-        "items-center p-4",
+        "items-center p-3",
         selected && "border-primary bg-primary/10",
         className,
       )}
     >
-      {/* Large Emoji */}
-      <Text className="text-4xl">{activityInfo.emoji}</Text>
+      {/* Emoji */}
+      <Text className="text-2xl">{activityInfo.emoji}</Text>
 
       {/* Activity Name */}
-      <Text className="mt-2 font-medium text-foreground">
+      <Text className="mt-1 text-sm font-medium text-foreground">
         {activityInfo.label}
       </Text>
 
       {/* Skill Level Badge */}
       {skillInfo && (
         <View
-          className="mt-2 rounded-full px-2.5 py-0.5"
+          className="mt-1 rounded-full px-2 py-0.5"
           style={{ backgroundColor: `${getSkillColor(skillLevel!)}20` }}
         >
           <Text

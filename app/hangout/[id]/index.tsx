@@ -256,6 +256,19 @@ export default function GameDetailsScreen() {
                 {game.current_players} / {game.max_players} players
               </Text>
             </View>
+
+            <Separator className="my-3" />
+
+            {/* Skill Level */}
+            <View className="flex-row items-center justify-between">
+              <Text className="text-muted-foreground">Skill Level</Text>
+              <Badge variant="secondary">
+                <Text className="text-xs">
+                  {SKILL_LEVELS.find((s) => s.value === game.skill_level)
+                    ?.label || game.skill_level}
+                </Text>
+              </Badge>
+            </View>
           </CardContent>
         </Card>
 

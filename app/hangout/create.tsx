@@ -8,7 +8,7 @@ import {
   Pressable,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter, useLocalSearchParams } from "expo-router";
+import { useRouter } from "expo-router";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { MapPin, Check } from "lucide-react-native";
@@ -21,17 +21,15 @@ import { Label } from "@/components/ui/label";
 import { Button, ButtonText } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { ActivitySelector } from "@/components/game/ActivitySelector";
+import { SkillLevelSelector } from "@/components/game/SkillLevelSelector";
 import { createGameSchema, CreateGameFormData } from "@/lib/validation";
 import { useCreateGame } from "@/hooks/queries/useGames";
-import { ActivityType } from "@/types";
+import { useLocationPickerStore } from "@/stores/locationPickerStore";
+import { ActivityType, SkillLevel } from "@/types";
 
 export default function CreateHangoutScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{
-    selectedLat?: string;
-    selectedLng?: string;
-    selectedAddress?: string;
-  }>();
+  const { selectedLocation, clearSelectedLocation } = useLocationPickerStore();
 
   const { mutate: createGame, isPending } = useCreateGame();
 
@@ -54,24 +52,17 @@ export default function CreateHangoutScreen() {
 
   const locationLat = watch("location_lat");
   const locationLng = watch("location_lng");
-  const locationName = watch("location_name");
   const hasLocation = locationLat !== undefined && locationLng !== undefined;
 
   // Handle returned location from map picker
   React.useEffect(() => {
-    if (params.selectedLat && params.selectedLng) {
-      setValue("location_lat", parseFloat(params.selectedLat));
-      setValue("location_lng", parseFloat(params.selectedLng));
-      if (params.selectedAddress) {
-        setValue("location_name", params.selectedAddress);
-      }
+    if (selectedLocation) {
+      setValue("location_lat", selectedLocation.lat);
+      setValue("location_lng", selectedLocation.lng);
+      setValue("location_name", selectedLocation.address);
+      clearSelectedLocation();
     }
-  }, [
-    params.selectedLat,
-    params.selectedLng,
-    params.selectedAddress,
-    setValue,
-  ]);
+  }, [selectedLocation, setValue, clearSelectedLocation]);
 
   const handleOpenMapPicker = () => {
     router.push({
@@ -94,6 +85,7 @@ export default function CreateHangoutScreen() {
         location_lat: data.location_lat,
         location_lng: data.location_lng,
         max_players: data.max_players,
+        skill_level: data.skill_level,
       },
       {
         onSuccess: () => {
@@ -136,6 +128,54 @@ export default function CreateHangoutScreen() {
                 />
               )}
             />
+          </View>
+
+          {/* Skill Level */}
+          <View className="mb-4">
+            <Label className="mb-2">Skill Level *</Label>
+            <Controller
+              control={control}
+              name="skill_level"
+              render={({ field: { onChange, value } }) => (
+                <SkillLevelSelector
+                  value={value as SkillLevel | undefined}
+                  onChange={onChange}
+                  error={errors.skill_level?.message}
+                />
+              )}
+            />
+          </View>
+
+          {/* Max Players */}
+          <View className="mb-6">
+            <Label className="mb-2">Max Players *</Label>
+            <Controller
+              control={control}
+              name="max_players"
+              render={({ field: { onChange, onBlur, value } }) => (
+                <Input
+                  placeholder="e.g., 2"
+                  value={value !== undefined ? String(value) : ""}
+                  onChangeText={(text) => {
+                    const digitsOnly = text.replace(/[^0-9]/g, "");
+                    if (digitsOnly === "") {
+                      onChange(undefined);
+                    } else {
+                      onChange(parseInt(digitsOnly, 10));
+                    }
+                  }}
+                  onBlur={onBlur}
+                  keyboardType="number-pad"
+                  returnKeyType="done"
+                  maxLength={2}
+                />
+              )}
+            />
+            {errors.max_players && (
+              <Text className="mt-1.5 text-sm text-destructive">
+                {errors.max_players.message}
+              </Text>
+            )}
           </View>
 
           {/* Title */}
@@ -234,20 +274,7 @@ export default function CreateHangoutScreen() {
             {/* Show selected location */}
             {hasLocation && (
               <View className="mt-2 rounded-md bg-muted/50 p-3">
-                <Controller
-                  control={control}
-                  name="location_name"
-                  render={({ field: { onChange, onBlur, value } }) => (
-                    <Input
-                      placeholder="Venue name"
-                      value={value}
-                      onChangeText={onChange}
-                      onBlur={onBlur}
-                      className="bg-background"
-                      maxLength={100}
-                    />
-                  )}
-                />
+                <Text className="text-base">{watch("location_name")}</Text>
                 <Text className="mt-2 text-xs text-muted-foreground">
                   {locationLat?.toFixed(6)}, {locationLng?.toFixed(6)}
                 </Text>
@@ -262,38 +289,6 @@ export default function CreateHangoutScreen() {
             {errors.location_name && hasLocation && (
               <Text className="mt-1.5 text-sm text-destructive">
                 {errors.location_name.message}
-              </Text>
-            )}
-          </View>
-
-          {/* Max Players */}
-          <View className="mb-6">
-            <Label className="mb-2">Max Players *</Label>
-            <Controller
-              control={control}
-              name="max_players"
-              render={({ field: { onChange, onBlur, value } }) => (
-                <Input
-                  placeholder="e.g., 2"
-                  value={value !== undefined ? String(value) : ""}
-                  onChangeText={(text) => {
-                    const digitsOnly = text.replace(/[^0-9]/g, "");
-                    if (digitsOnly === "") {
-                      onChange(undefined);
-                    } else {
-                      onChange(parseInt(digitsOnly, 10));
-                    }
-                  }}
-                  onBlur={onBlur}
-                  keyboardType="number-pad"
-                  returnKeyType="done"
-                  maxLength={2}
-                />
-              )}
-            />
-            {errors.max_players && (
-              <Text className="mt-1.5 text-sm text-destructive">
-                {errors.max_players.message}
               </Text>
             )}
           </View>

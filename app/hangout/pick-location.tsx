@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Text } from "@/components/ui/text";
 import { Button, ButtonText } from "@/components/ui/button";
+import { useLocationPickerStore } from "@/stores/locationPickerStore";
 
 const DEFAULT_REGION = {
   latitude: 37.78825,
@@ -103,7 +104,7 @@ export default function PickLocationScreen() {
   }, []);
 
   // Debounce the geocoding
-  const timeoutRef = React.useRef<NodeJS.Timeout>();
+  const timeoutRef = React.useRef<NodeJS.Timeout | null>(null);
   const handleRegionChangeComplete = React.useCallback(
     (newRegion: Region) => {
       setRegion(newRegion);
@@ -127,14 +128,12 @@ export default function PickLocationScreen() {
   }, [isLoadingLocation, region.latitude, region.longitude, reverseGeocode]);
 
   const handleConfirm = () => {
-    router.replace({
-      pathname: "/hangout/create",
-      params: {
-        selectedLat: region.latitude.toString(),
-        selectedLng: region.longitude.toString(),
-        selectedAddress: address,
-      },
+    useLocationPickerStore.getState().setSelectedLocation({
+      lat: region.latitude,
+      lng: region.longitude,
+      address: address,
     });
+    router.back();
   };
 
   if (isLoadingLocation) {

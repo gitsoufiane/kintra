@@ -32,7 +32,7 @@ cd ios && pod install && cd ..
 
 - Entry: `expo-router/entry` → `app/_layout.tsx`
 - Auth-based routing: redirects to `/auth/sign-in` when unauthenticated
-- Tab navigator: `app/(tabs)/_layout.tsx` (Discover, Create, My Games, Profile)
+- Tab navigator: `app/(tabs)/_layout.tsx` (Discover, My Hangouts, Profile)
 - Auth stack: `app/auth/_layout.tsx`
 - Route groups: `app/profile/`, `app/hangout/` for detail screens
 
@@ -134,7 +134,7 @@ Uses react-hook-form + zod. Schemas typically colocated with forms or in feature
 
 - Use `className` prop with Tailwind classes
 - Theme variables in `global.css` (HSL-based, supports dark mode)
-- UI components in `components/ui/`: Avatar, Badge, Button, Card, Checkbox, FAB, Input, Label, RadioGroup, Section, SegmentedControl, Select, Separator, StatCard, Text, Textarea
+- UI components in `components/ui/`: Avatar, Badge, Button, Card, Checkbox, DatePicker, FAB, Input, Label, LoadingOverlay, RadioGroup, Section, SegmentedControl, Select, Separator, StatCard, SuccessCheckmark, Text, Textarea
 
 ## Adding Features
 
@@ -159,6 +159,14 @@ games: {
 **Mutations with optimistic updates:** See `hooks/queries/useParticipants.ts` for pattern
 
 **Form validation:** Add Zod schema in `lib/validation.ts`, use with react-hook-form's `zodResolver`
+
+## Key Utilities
+
+- `lib/constants.ts` → Activity types with emojis/labels, skill levels, limits (max players, bio length, avatar size)
+- `lib/location.ts` → Haversine distance calculation for proximity-based game filtering
+- `lib/date.ts` → Date formatting utilities
+- `lib/utils.ts` → `cn()` function for merging Tailwind classes
+- `lib/gameStatus.ts` → Game status helper functions
 
 ## Path Aliases
 

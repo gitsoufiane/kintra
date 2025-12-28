@@ -17,6 +17,10 @@ const Input = React.forwardRef<TextInput, TextInputProps>(
           className,
         )}
         placeholderTextColor={placeholderTextColor ?? "#9CA3AF"}
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="off"
+        spellCheck={false}
         {...props}
       />
     );

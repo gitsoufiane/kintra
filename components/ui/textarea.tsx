@@ -31,6 +31,10 @@ const Textarea = React.forwardRef<TextInput, TextareaProps>(
           className,
         )}
         placeholderTextColor={placeholderTextColor ?? "#9CA3AF"}
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="off"
+        spellCheck={false}
         multiline={multiline}
         numberOfLines={numberOfLines}
         textAlignVertical="top"

@@ -3,11 +3,11 @@ import { Calendar, MapPin, Users } from "lucide-react-native";
 import { Card, CardContent } from "@/components/ui/card";
 import { Text } from "@/components/ui/text";
 import { Badge } from "@/components/ui/badge";
-import { ACTIVITIES } from "@/lib/constants";
+import { ACTIVITIES, SKILL_LEVELS } from "@/lib/constants";
 import { formatGameDate } from "@/lib/date";
 import { formatDistance } from "@/lib/location";
 import { GameWithDistance } from "@/lib/queries/api/games";
-import { ActivityType, GameStatus } from "@/types";
+import { ActivityType, GameStatus, SkillLevel } from "@/types";
 import { cn } from "@/lib/utils";
 
 interface GameCardProps {
@@ -17,6 +17,10 @@ interface GameCardProps {
 
 const getActivityEmoji = (type: ActivityType): string => {
   return ACTIVITIES.find((a) => a.type === type)?.emoji || "";
+};
+
+const getSkillLevelLabel = (level: SkillLevel): string => {
+  return SKILL_LEVELS.find((s) => s.value === level)?.label || level;
 };
 
 const getStatusBadgeVariant = (
@@ -92,12 +96,19 @@ export function GameCard({ game, onPress }: GameCardProps) {
             </Text>
           </View>
 
-          {/* Players count */}
-          <View className="mt-2 flex-row items-center gap-2">
-            <Users size={14} className="text-muted-foreground" />
-            <Text variant="small" className="text-muted-foreground">
-              {game.current_players}/{game.max_players} spots
-            </Text>
+          {/* Players count and skill level */}
+          <View className="mt-2 flex-row items-center justify-between">
+            <View className="flex-row items-center gap-2">
+              <Users size={14} className="text-muted-foreground" />
+              <Text variant="small" className="text-muted-foreground">
+                {game.current_players}/{game.max_players} spots
+              </Text>
+            </View>
+            <Badge variant="secondary">
+              <Text className="text-xs">
+                {getSkillLevelLabel(game.skill_level)}
+              </Text>
+            </Badge>
           </View>
         </CardContent>
       </Card>

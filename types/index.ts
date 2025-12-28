@@ -61,6 +61,7 @@ export interface Game {
   scheduled_at: string;
   max_players: number;
   current_players: number;
+  skill_level: SkillLevel;
   status: GameStatus;
   created_at: string;
   updated_at: string;
@@ -88,4 +89,5 @@ export interface CreateGameInput {
   location_lng: number;
   scheduled_at: string;
   max_players: number;
+  skill_level: SkillLevel;
 }

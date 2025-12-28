@@ -54,6 +54,12 @@ export const createGameSchema = z.object({
     })
     .min(2, "Minimum 2 players")
     .max(20, "Maximum 20 players"),
+  skill_level: z.enum(["beginner", "intermediate", "advanced"], {
+    error: (issue) =>
+      issue.input === undefined
+        ? "Please select a skill level"
+        : "Invalid skill level",
+  }),
 });
 
 export type CreateGameFormData = z.infer<typeof createGameSchema>;

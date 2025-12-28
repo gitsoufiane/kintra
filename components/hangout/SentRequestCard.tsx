@@ -6,6 +6,7 @@ import { Text } from "@/components/ui/text";
 import { Button, ButtonText } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { TimeRemainingBadge } from "./TimeRemainingBadge";
 import { ACTIVITIES } from "@/lib/constants";
 import { formatGameDate, formatRelativeTime } from "@/lib/date";
 import { JoinedGame } from "@/lib/queries/api/games";
@@ -94,9 +95,15 @@ export function SentRequestCard({
           </View>
 
           {/* Date and time */}
-          <Text variant="muted" className="mt-2">
-            {formatGameDate(request.game.scheduled_at)}
-          </Text>
+          <View className="mt-2 flex-row items-center gap-2">
+            <Text variant="muted">
+              {formatGameDate(request.game.scheduled_at)}
+            </Text>
+            {request.status === "accepted" && <Text variant="muted">•</Text>}
+            {request.status === "accepted" && (
+              <TimeRemainingBadge scheduledAt={request.game.scheduled_at} />
+            )}
+          </View>
 
           {/* Location */}
           <View className="mt-1 flex-row items-center gap-1">
@@ -153,6 +160,16 @@ export function SentRequestCard({
                 {isCancelling ? "Cancelling..." : "Cancel Request"}
               </ButtonText>
             </Button>
+          )}
+
+          {/* View Game CTA for accepted requests */}
+          {request.status === "accepted" && (
+            <View className="mt-4 flex-row items-center justify-end">
+              <Text variant="small" className="font-medium text-primary">
+                View Game
+              </Text>
+              <ChevronRight size={16} className="ml-1 text-primary" />
+            </View>
           )}
         </CardContent>
       </Card>

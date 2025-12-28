@@ -120,20 +120,15 @@ export function isGamePast(game: Game): boolean {
 export function getAvailableCreatorActions(game: Game): {
   canEdit: boolean;
   canCancel: boolean;
-  canClose: boolean;
-  canReopen: boolean;
   canMarkComplete: boolean;
 } {
   const isPastGame = isGamePast(game);
-  const displayStatus = getDisplayStatus(game);
 
   // Terminal states - no actions allowed
   if (game.status === "cancelled" || game.status === "completed") {
     return {
       canEdit: false,
       canCancel: false,
-      canClose: false,
-      canReopen: false,
       canMarkComplete: false,
     };
   }
@@ -143,18 +138,14 @@ export function getAvailableCreatorActions(game: Game): {
     return {
       canEdit: false,
       canCancel: false,
-      canClose: false,
-      canReopen: false,
       canMarkComplete: true, // Can explicitly mark as completed
     };
   }
 
   // Future games
   return {
-    canEdit: game.status !== "closed",
+    canEdit: true,
     canCancel: true,
-    canClose: game.status === "open" || game.status === "full",
-    canReopen: game.status === "closed",
     canMarkComplete: true,
   };
 }
@@ -164,7 +155,7 @@ export function getAvailableCreatorActions(game: Game): {
  */
 export function getStatusBadgeVariant(
   status: DisplayGameStatus,
-): "success" | "warning" | "destructive" | "secondary" | "default" {
+): "success" | "warning" | "destructive" | "secondary" {
   switch (status) {
     case "open":
       return "success";
@@ -174,8 +165,6 @@ export function getStatusBadgeVariant(
       return "destructive";
     case "completed":
       return "secondary";
-    case "closed":
-      return "default";
     default:
       return "secondary";
   }
@@ -194,8 +183,6 @@ export function getStatusLabel(status: DisplayGameStatus): string {
       return "Cancelled";
     case "completed":
       return "Completed";
-    case "closed":
-      return "Closed";
     default:
       return status;
   }

@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useRef } from "react";
+import { useState, useCallback, useEffect, useRef, useMemo } from "react";
 import {
   View,
   FlatList,
@@ -22,8 +22,6 @@ import {
   useReceivedRequests,
   useSentRequests,
   useCancelGame,
-  useCloseGame,
-  useReopenGame,
   useCompleteGame,
   useAcceptRequest,
   useRejectRequest,
@@ -32,7 +30,7 @@ import {
 import { MyCreatedGame, JoinedGame } from "@/lib/queries/api/games";
 import { ReceivedRequest } from "@/lib/queries/api/participants";
 
-const SEGMENTS = [
+const BASE_SEGMENTS = [
   { label: "My Activities", value: "activities" },
   { label: "Sent", value: "sent" },
   { label: "Received", value: "received" },
@@ -64,10 +62,38 @@ export default function MyHangoutsScreen() {
     isRefetching: isRefetchingSent,
   } = useSentRequests();
 
+  // Dynamic segments with badge count for Received
+  const segments = useMemo(() => {
+    const receivedCount = receivedRequests?.length ?? 0;
+    return BASE_SEGMENTS.map((segment) => {
+      if (segment.value === "received" && receivedCount > 0) {
+        return { ...segment, label: `Received (${receivedCount})` };
+      }
+      return segment;
+    });
+  }, [receivedRequests?.length]);
+
+  // Sort sent requests: pending first, then accepted, then rejected
+  const sortedSentRequests = useMemo(() => {
+    if (!sentRequests) return [];
+    const statusPriority: Record<string, number> = {
+      pending: 0,
+      accepted: 1,
+      rejected: 2,
+    };
+    return [...sentRequests].sort((a, b) => {
+      const priorityDiff =
+        (statusPriority[a.status] ?? 3) - (statusPriority[b.status] ?? 3);
+      if (priorityDiff !== 0) return priorityDiff;
+      // Secondary sort by created_at descending (newest first within each status)
+      return (
+        new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      );
+    });
+  }, [sentRequests]);
+
   // Track which game is being cancelled
   const [cancellingGameId, setCancellingGameId] = useState<string | null>(null);
-  const [closingGameId, setClosingGameId] = useState<string | null>(null);
-  const [reopeningGameId, setReopeningGameId] = useState<string | null>(null);
   const [completingGameId, setCompletingGameId] = useState<string | null>(null);
 
   // Track which request is being processed
@@ -101,28 +127,6 @@ export default function MyHangoutsScreen() {
         },
       ],
     );
-  }, []);
-
-  // Close game handler
-  const handleCloseGame = useCallback((game: MyCreatedGame) => {
-    Alert.alert(
-      "Close to New Players",
-      "This will stop accepting new join requests. Existing participants will remain.",
-      [
-        { text: "No", style: "cancel" },
-        {
-          text: "Yes, Close",
-          onPress: () => {
-            setClosingGameId(game.id);
-          },
-        },
-      ],
-    );
-  }, []);
-
-  // Reopen game handler
-  const handleReopenGame = useCallback((game: MyCreatedGame) => {
-    setReopeningGameId(game.id);
   }, []);
 
   // Mark complete handler
@@ -190,15 +194,9 @@ export default function MyHangoutsScreen() {
           <MyActivityCardWrapper
             game={item}
             onCancel={() => handleCancelGame(item)}
-            onClose={() => handleCloseGame(item)}
-            onReopen={() => handleReopenGame(item)}
             onMarkComplete={() => handleMarkComplete(item)}
             cancellingGameId={cancellingGameId}
             setCancellingGameId={setCancellingGameId}
-            closingGameId={closingGameId}
-            setClosingGameId={setClosingGameId}
-            reopeningGameId={reopeningGameId}
-            setReopeningGameId={setReopeningGameId}
             completingGameId={completingGameId}
             setCompletingGameId={setCompletingGameId}
             refetchGames={refetchGames}
@@ -244,7 +242,7 @@ export default function MyHangoutsScreen() {
 
     return (
       <FlatList
-        data={sentRequests}
+        data={sortedSentRequests}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <SentRequestCardWrapper
@@ -321,7 +319,7 @@ export default function MyHangoutsScreen() {
         <Text variant="h2">My Hangouts</Text>
 
         <SegmentedControl
-          segments={SEGMENTS}
+          segments={segments}
           value={activeSegment}
           onChange={setActiveSegment}
           className="mt-4"
@@ -342,30 +340,18 @@ export default function MyHangoutsScreen() {
 function MyActivityCardWrapper({
   game,
   onCancel,
-  onClose,
-  onReopen,
   onMarkComplete,
   cancellingGameId,
   setCancellingGameId,
-  closingGameId,
-  setClosingGameId,
-  reopeningGameId,
-  setReopeningGameId,
   completingGameId,
   setCompletingGameId,
   refetchGames,
 }: {
   game: MyCreatedGame;
   onCancel: () => void;
-  onClose: () => void;
-  onReopen: () => void;
   onMarkComplete: () => void;
   cancellingGameId: string | null;
   setCancellingGameId: (id: string | null) => void;
-  closingGameId: string | null;
-  setClosingGameId: (id: string | null) => void;
-  reopeningGameId: string | null;
-  setReopeningGameId: (id: string | null) => void;
   completingGameId: string | null;
   setCompletingGameId: (id: string | null) => void;
   refetchGames: () => void;
@@ -373,18 +359,10 @@ function MyActivityCardWrapper({
   const { mutate: cancelGame, isPending: isCancelPending } = useCancelGame(
     game.id,
   );
-  const { mutate: closeGame, isPending: isClosePending } = useCloseGame(
-    game.id,
-  );
-  const { mutate: reopenGame, isPending: isReopenPending } = useReopenGame(
-    game.id,
-  );
   const { mutate: completeGame, isPending: isCompletePending } =
     useCompleteGame(game.id);
 
   const hasCancelTriggered = useRef(false);
-  const hasCloseTriggered = useRef(false);
-  const hasReopenTriggered = useRef(false);
   const hasCompleteTriggered = useRef(false);
 
   // Execute cancel when this game is selected
@@ -414,66 +392,6 @@ function MyActivityCardWrapper({
     isCancelPending,
     cancelGame,
     setCancellingGameId,
-    refetchGames,
-  ]);
-
-  // Execute close
-  useEffect(() => {
-    if (
-      closingGameId === game.id &&
-      !isClosePending &&
-      !hasCloseTriggered.current
-    ) {
-      hasCloseTriggered.current = true;
-      closeGame(undefined, {
-        onSuccess: () => {
-          setClosingGameId(null);
-          refetchGames();
-          hasCloseTriggered.current = false;
-        },
-        onError: () => {
-          setClosingGameId(null);
-          Alert.alert("Error", "Failed to close hangout. Please try again.");
-          hasCloseTriggered.current = false;
-        },
-      });
-    }
-  }, [
-    closingGameId,
-    game.id,
-    isClosePending,
-    closeGame,
-    setClosingGameId,
-    refetchGames,
-  ]);
-
-  // Execute reopen
-  useEffect(() => {
-    if (
-      reopeningGameId === game.id &&
-      !isReopenPending &&
-      !hasReopenTriggered.current
-    ) {
-      hasReopenTriggered.current = true;
-      reopenGame(undefined, {
-        onSuccess: () => {
-          setReopeningGameId(null);
-          refetchGames();
-          hasReopenTriggered.current = false;
-        },
-        onError: () => {
-          setReopeningGameId(null);
-          Alert.alert("Error", "Failed to reopen hangout. Please try again.");
-          hasReopenTriggered.current = false;
-        },
-      });
-    }
-  }, [
-    reopeningGameId,
-    game.id,
-    isReopenPending,
-    reopenGame,
-    setReopeningGameId,
     refetchGames,
   ]);
 
@@ -514,12 +432,8 @@ function MyActivityCardWrapper({
     <MyActivityCard
       game={game}
       onCancel={onCancel}
-      onClose={onClose}
-      onReopen={onReopen}
       onMarkComplete={onMarkComplete}
       isCancelling={cancellingGameId === game.id}
-      isClosing={closingGameId === game.id}
-      isReopening={reopeningGameId === game.id}
       isCompleting={completingGameId === game.id}
     />
   );

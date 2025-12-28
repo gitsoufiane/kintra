@@ -4,8 +4,6 @@ import {
   fetchGameDetails,
   updateGame,
   deleteGame,
-  closeGame,
-  reopenGame,
   completeGame,
   GameDetails,
 } from "@/lib/queries/api/games";
@@ -70,44 +68,6 @@ export function useCancelGame(gameId: string) {
         },
       );
       // Invalidate lists
-      queryClient.invalidateQueries({ queryKey: queryKeys.games.lists() });
-      queryClient.invalidateQueries({ queryKey: queryKeys.myGames.all });
-    },
-  });
-}
-
-export function useCloseGame(gameId: string) {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: () => closeGame(gameId),
-    onSuccess: (updatedGame) => {
-      queryClient.setQueryData(
-        queryKeys.games.detail(gameId),
-        (old: GameDetails | undefined) => {
-          if (!old) return old;
-          return { ...old, ...updatedGame };
-        },
-      );
-      queryClient.invalidateQueries({ queryKey: queryKeys.games.lists() });
-      queryClient.invalidateQueries({ queryKey: queryKeys.myGames.all });
-    },
-  });
-}
-
-export function useReopenGame(gameId: string) {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: () => reopenGame(gameId),
-    onSuccess: (updatedGame) => {
-      queryClient.setQueryData(
-        queryKeys.games.detail(gameId),
-        (old: GameDetails | undefined) => {
-          if (!old) return old;
-          return { ...old, ...updatedGame };
-        },
-      );
       queryClient.invalidateQueries({ queryKey: queryKeys.games.lists() });
       queryClient.invalidateQueries({ queryKey: queryKeys.myGames.all });
     },

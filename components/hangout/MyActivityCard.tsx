@@ -20,13 +20,9 @@ import { ActivityType } from "@/types";
 interface MyActivityCardProps {
   game: MyCreatedGame;
   onCancel: () => void;
-  onClose?: () => void;
-  onReopen?: () => void;
   onMarkComplete?: () => void;
   onViewParticipants?: () => void;
   isCancelling?: boolean;
-  isClosing?: boolean;
-  isReopening?: boolean;
   isCompleting?: boolean;
 }
 
@@ -37,19 +33,15 @@ const getActivityEmoji = (type: ActivityType): string => {
 export function MyActivityCard({
   game,
   onCancel,
-  onClose,
-  onReopen,
   onMarkComplete,
   onViewParticipants,
   isCancelling,
-  isClosing,
-  isReopening,
   isCompleting,
 }: MyActivityCardProps) {
   const router = useRouter();
   const displayStatus = getDisplayStatus(game);
   const actions = getAvailableCreatorActions(game);
-  const isProcessing = isCancelling || isClosing || isReopening || isCompleting;
+  const isProcessing = isCancelling || isCompleting;
 
   const handleEdit = () => {
     router.push(`/hangout/${game.id}/edit`);
@@ -161,52 +153,23 @@ export function MyActivityCard({
           </View>
         )}
 
-        {/* Secondary Actions Row */}
-        {(actions.canClose || actions.canReopen || actions.canMarkComplete) && (
-          <View className="mt-2 flex-row gap-3">
-            {actions.canClose && onClose && (
+        {/* Mark Complete Action */}
+        {actions.canMarkComplete &&
+          onMarkComplete &&
+          displayStatus !== "completed" && (
+            <View className="mt-2">
               <Button
                 variant="outline"
                 size="sm"
-                className="flex-1"
-                onPress={onClose}
+                onPress={onMarkComplete}
                 disabled={isProcessing}
               >
                 <ButtonText variant="outline">
-                  {isClosing ? "Closing..." : "Close to New"}
+                  {isCompleting ? "Completing..." : "Mark Complete"}
                 </ButtonText>
               </Button>
-            )}
-            {actions.canReopen && onReopen && (
-              <Button
-                variant="outline"
-                size="sm"
-                className="flex-1"
-                onPress={onReopen}
-                disabled={isProcessing}
-              >
-                <ButtonText variant="outline">
-                  {isReopening ? "Reopening..." : "Reopen"}
-                </ButtonText>
-              </Button>
-            )}
-            {actions.canMarkComplete &&
-              onMarkComplete &&
-              displayStatus !== "completed" && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="flex-1"
-                  onPress={onMarkComplete}
-                  disabled={isProcessing}
-                >
-                  <ButtonText variant="outline">
-                    {isCompleting ? "Completing..." : "Mark Complete"}
-                  </ButtonText>
-                </Button>
-              )}
-          </View>
-        )}
+            </View>
+          )}
       </CardContent>
     </Card>
   );

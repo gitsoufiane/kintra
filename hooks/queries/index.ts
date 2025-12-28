@@ -11,8 +11,6 @@ export {
   useUpdateGame,
   useDeleteGame,
   useCancelGame,
-  useCloseGame,
-  useReopenGame,
   useCompleteGame,
 } from "./useGameDetails";
 

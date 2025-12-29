@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { View, Pressable } from "react-native";
 import { useRouter } from "expo-router";
 import { ChevronRight, MapPin } from "lucide-react-native";
@@ -9,6 +10,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { TimeRemainingBadge } from "./TimeRemainingBadge";
 import { ACTIVITIES } from "@/lib/constants";
 import { formatGameDate, formatRelativeTime } from "@/lib/date";
+import { scheduleGameReminder } from "@/lib/notifications";
 import { JoinedGame } from "@/lib/queries/api/games";
 import { ActivityType, ParticipantStatus } from "@/types";
 
@@ -66,6 +68,18 @@ export function SentRequestCard({
 }: SentRequestCardProps) {
   const router = useRouter();
   const canCancel = request.status === "pending";
+  const hasScheduledReminder = useRef(false);
+
+  // Schedule reminder when request is accepted
+  useEffect(() => {
+    const isAccepted = request.status === "accepted";
+    const isInFuture = new Date(request.game.scheduled_at) > new Date();
+
+    if (isAccepted && isInFuture && !hasScheduledReminder.current) {
+      hasScheduledReminder.current = true;
+      scheduleGameReminder(request.game);
+    }
+  }, [request.status, request.game]);
 
   const handlePress = () => {
     router.push(`/hangout/${request.game.id}`);

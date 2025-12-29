@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-KINTRA is a cross-platform mobile application for finding players for local activities (bowling, tennis, pickleball, etc.). Built with Expo 54, React Native 0.81, and TypeScript. Uses Supabase for backend and targets iOS/Android with Hermes engine.
+KINTRA is a mobile application for finding players for local activities (bowling, tennis, pickleball, etc.). Built with Expo 54, React Native 0.81, and TypeScript. Uses Supabase for backend and targets iOS with Hermes engine.
 
 ## Development Commands
 
@@ -13,7 +13,6 @@ KINTRA is a cross-platform mobile application for finding players for local acti
 yarn start
 
 # Run on platforms
-yarn android
 yarn ios
 yarn web
 

@@ -7,6 +7,7 @@ import { PortalHost } from "@rn-primitives/portal";
 import { View, ActivityIndicator } from "react-native";
 import { useAuthStore } from "../stores/authStore";
 import { QueryProvider } from "@/providers/QueryProvider";
+import { NotificationProvider } from "@/providers/NotificationProvider";
 
 export default function RootLayout() {
   const { session, initialized, initialize } = useAuthStore();
@@ -39,15 +40,17 @@ export default function RootLayout() {
 
   return (
     <QueryProvider>
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="auth" />
-        <Stack.Screen name="profile" />
-        <Stack.Screen name="hangout" />
-        <Stack.Screen name="settings" />
-      </Stack>
-      <StatusBar style="auto" />
-      <PortalHost />
+      <NotificationProvider>
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="auth" />
+          <Stack.Screen name="profile" />
+          <Stack.Screen name="hangout" />
+          <Stack.Screen name="settings" />
+        </Stack>
+        <StatusBar style="auto" />
+        <PortalHost />
+      </NotificationProvider>
     </QueryProvider>
   );
 }

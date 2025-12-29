@@ -91,3 +91,11 @@ export interface CreateGameInput {
   max_players: number;
   skill_level: SkillLevel;
 }
+
+export interface PushToken {
+  id: string;
+  user_id: string;
+  token: string;
+  platform: "ios" | "android";
+  created_at: string;
+}

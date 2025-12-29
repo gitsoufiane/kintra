@@ -8,6 +8,8 @@ import {
   GameDetails,
 } from "@/lib/queries/api/games";
 import { Game } from "@/types";
+import { getPushTokensForGameParticipants } from "@/lib/queries/api/pushTokens";
+import { sendGameCancelledNotification } from "@/lib/notifications";
 
 export function useGameDetails(gameId: string | undefined) {
   return useQuery({
@@ -58,7 +60,12 @@ export function useCancelGame(gameId: string) {
 
   return useMutation({
     mutationFn: () => updateGame(gameId, { status: "cancelled" }),
-    onSuccess: () => {
+    onSuccess: async () => {
+      // Get game details from cache before updating
+      const gameDetails = queryClient.getQueryData<GameDetails>(
+        queryKeys.games.detail(gameId),
+      );
+
       // Update detail cache status
       queryClient.setQueryData(
         queryKeys.games.detail(gameId),
@@ -70,6 +77,22 @@ export function useCancelGame(gameId: string) {
       // Invalidate lists
       queryClient.invalidateQueries({ queryKey: queryKeys.games.lists() });
       queryClient.invalidateQueries({ queryKey: queryKeys.myGames.all });
+
+      // Send push notification to all accepted participants
+      if (gameDetails) {
+        try {
+          const tokens = await getPushTokensForGameParticipants(gameId);
+          if (tokens.length > 0) {
+            await sendGameCancelledNotification(
+              tokens,
+              gameDetails.title,
+              gameId,
+            );
+          }
+        } catch (error) {
+          console.error("Failed to send cancellation notifications:", error);
+        }
+      }
     },
   });
 }

@@ -13,6 +13,13 @@
           "locationWhenInUsePermission": "KINTRA needs your location to set the venue location for your hangout."
         }
       ]
-    ]
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "7a21b247-a20c-4466-9311-6c2951293444"
+      }
+    },
+    "owner": "schaoufi"
   }
 }

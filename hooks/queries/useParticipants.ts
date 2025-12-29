@@ -11,6 +11,8 @@ import {
   cancelJoinRequest,
 } from "@/lib/queries/api/participants";
 import { GameDetails } from "@/lib/queries/api/games";
+import { getUserPushTokens } from "@/lib/queries/api/pushTokens";
+import { sendAcceptedNotification } from "@/lib/notifications";
 import { useAuthStore } from "@/stores/authStore";
 import { ParticipantStatus } from "@/types";
 
@@ -152,8 +154,13 @@ export function useAcceptRequest(gameId: string) {
   const { user } = useAuthStore();
 
   return useMutation({
-    mutationFn: ({ participantId }: { participantId: string }) =>
-      acceptRequest(participantId, gameId),
+    mutationFn: ({
+      participantId,
+      participantUserId,
+    }: {
+      participantId: string;
+      participantUserId: string;
+    }) => acceptRequest(participantId, gameId),
 
     // Optimistic update on game details
     onMutate: async ({ participantId }) => {
@@ -184,6 +191,28 @@ export function useAcceptRequest(gameId: string) {
           queryKeys.games.detail(gameId),
           context.previousGame,
         );
+      }
+    },
+
+    onSuccess: async (_data, { participantUserId }) => {
+      // Send push notification to the accepted player
+      const gameDetails = queryClient.getQueryData<GameDetails>(
+        queryKeys.games.detail(gameId),
+      );
+
+      if (gameDetails && participantUserId) {
+        try {
+          const tokens = await getUserPushTokens(participantUserId);
+          if (tokens.length > 0) {
+            await sendAcceptedNotification(
+              tokens[0].token,
+              gameDetails.title,
+              gameId,
+            );
+          }
+        } catch (error) {
+          console.error("Failed to send acceptance notification:", error);
+        }
       }
     },
 

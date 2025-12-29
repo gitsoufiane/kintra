@@ -515,7 +515,7 @@ function ReceivedRequestCardWrapper({
     setProcessingRequestId(request.id);
     setProcessingAction("accept");
     acceptRequest(
-      { participantId: request.id },
+      { participantId: request.id, participantUserId: request.participant_id },
       {
         onSettled: () => {
           setProcessingRequestId(null);

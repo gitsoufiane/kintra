@@ -33,6 +33,10 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>KINTRA needs your location to set the venue location for your hangout.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>KINTRA needs access to your photo library to select a profile picture.</string>
 	<key>RCTNewArchEnabled</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>
@@ -42,7 +46,7 @@
 		<string>arm64</string>
 	</array>
 	<key>UIStatusBarStyle</key>
-	<string>UIStatusBarStyleDefault</string>
+	<string></string>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
@@ -51,9 +55,5 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>KINTRA needs access to your photo library to select a profile picture.</string>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>KINTRA needs your location to set the venue location for your hangout.</string>
 </dict>
 </plist>

@@ -4,10 +4,13 @@ import { useEffect } from "react";
 import { Stack, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { PortalHost } from "@rn-primitives/portal";
-import { View, ActivityIndicator } from "react-native";
+import { View, ActivityIndicator, Appearance } from "react-native";
 import { useAuthStore } from "../stores/authStore";
 import { QueryProvider } from "@/providers/QueryProvider";
 import { NotificationProvider } from "@/providers/NotificationProvider";
+
+// Force light mode regardless of system settings
+Appearance.setColorScheme("light");
 
 export default function RootLayout() {
   const { session, initialized, initialize } = useAuthStore();
@@ -48,7 +51,7 @@ export default function RootLayout() {
           <Stack.Screen name="hangout" />
           <Stack.Screen name="settings" />
         </Stack>
-        <StatusBar style="auto" />
+        <StatusBar style="dark" />
         <PortalHost />
       </NotificationProvider>
     </QueryProvider>

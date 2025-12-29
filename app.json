@@ -4,6 +4,7 @@
     "slug": "KINTRA",
     "version": "1.0.0",
     "scheme": "kintra",
+    "userInterfaceStyle": "light",
     "plugins": [
       "expo-router",
       "@react-native-community/datetimepicker",

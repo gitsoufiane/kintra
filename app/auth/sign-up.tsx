@@ -5,6 +5,7 @@ import {
   Alert,
   KeyboardAvoidingView,
   Platform,
+  Image,
 } from "react-native";
 import { Link, useRouter } from "expo-router";
 import { useForm, Controller } from "react-hook-form";
@@ -72,6 +73,11 @@ export default function SignUp() {
       className="flex-1 bg-background"
     >
       <View className="flex-1 justify-center px-6">
+        <Image
+          source={require("@/assets/icon.jpg")}
+          className="h-24 w-24 self-center mb-8"
+          resizeMode="contain"
+        />
         <Card>
           <CardHeader>
             <CardTitle>Create account</CardTitle>
@@ -161,7 +167,7 @@ export default function SignUp() {
                 {loading ? "Creating account..." : "Sign Up"}
               </ButtonText>
             </Button>
-            <View className="flex-row justify-center gap-1">
+            <View className="flex-row items-center justify-center gap-1">
               <Text variant="muted">Already have an account?</Text>
               <Link href="/auth/sign-in" asChild>
                 <Text className="text-primary">Sign in</Text>

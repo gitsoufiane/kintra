@@ -59,7 +59,7 @@ Key hooks:
 ### Backend (Supabase)
 
 - Client: `lib/supabase.ts` with AsyncStorage persistence
-- Tables: `profiles`, `games`, `game_participants`, `profile_skill_levels`
+- Tables: `profiles`, `games`, `game_participants`, `profile_skill_levels`, `push_tokens`
 - Storage: `avatars` bucket for profile pictures
 - RPC functions: `increment_players`, `decrement_players` (atomic player count updates)
 - Environment variables: `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_KEY`
@@ -119,7 +119,7 @@ Located in `supabase/migrations/`. Each migration is a SQL file with timestamp p
 All domain types in `types/index.ts`:
 
 - `ActivityType`: bowling, tennis, pickleball, billiards, chess, hiking
-- `GameStatus`: open, full, cancelled, completed, closed
+- `GameStatus`: open, full, cancelled, completed
 - `ParticipantStatus`: pending, accepted, rejected
 - `SkillLevel`: beginner, intermediate, advanced
 
@@ -132,7 +132,7 @@ Uses react-hook-form + zod. Schemas typically colocated with forms or in feature
 ### Styling (NativeWind/Tailwind)
 
 - Use `className` prop with Tailwind classes
-- Theme variables in `global.css` (HSL-based, supports dark mode)
+- Theme variables in `global.css` (HSL-based, light mode forced)
 - UI components in `components/ui/`: Avatar, Badge, Button, Card, Checkbox, DatePicker, FAB, Input, Label, LoadingOverlay, RadioGroup, Section, SegmentedControl, Select, Separator, StatCard, SuccessCheckmark, Text, Textarea
 
 ## Adding Features
@@ -173,4 +173,4 @@ games: {
 
 ## PRD Documents
 
-Product requirements in `prd/` directory (00-overview through 06-game-details-join).
+Product requirements in `prd/` directory (00-overview through 07-push-notifications).

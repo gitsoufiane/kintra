@@ -5,6 +5,15 @@
     "version": "1.0.0",
     "scheme": "kintra",
     "userInterfaceStyle": "light",
+    "icon": "./assets/icon.jpg",
+    "splash": {
+      "image": "./assets/icon.jpg",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "ios": {
+      "supportsTablet": true
+    },
     "plugins": [
       "expo-router",
       "@react-native-community/datetimepicker",

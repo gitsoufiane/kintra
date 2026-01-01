@@ -59,9 +59,7 @@ export function ActivityCheckbox({
               disabled={disabled}
               className={cn(
                 "flex-1 items-center rounded-md py-1.5",
-                skillLevel === level.value
-                  ? "bg-primary"
-                  : "bg-muted",
+                skillLevel === level.value ? "bg-primary" : "bg-muted",
               )}
             >
               <Text

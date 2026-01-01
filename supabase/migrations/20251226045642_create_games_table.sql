@@ -11,7 +11,8 @@ CREATE TABLE games (
   scheduled_at TIMESTAMPTZ NOT NULL,
   max_players INTEGER NOT NULL DEFAULT 2,
   current_players INTEGER NOT NULL DEFAULT 1,
-  status TEXT NOT NULL DEFAULT 'open',
+  skill_level TEXT NOT NULL DEFAULT 'beginner' CHECK (skill_level IN ('beginner', 'intermediate', 'advanced')),
+  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'full', 'cancelled', 'completed', 'closed')),
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -36,4 +37,5 @@ CREATE POLICY "Creators can delete their games"
 CREATE INDEX games_activity_type_idx ON games (activity_type);
 CREATE INDEX games_scheduled_at_idx ON games (scheduled_at);
 CREATE INDEX games_status_idx ON games (status);
+CREATE INDEX games_skill_level_idx ON games (skill_level);
 CREATE INDEX games_creator_id_idx ON games (creator_id);

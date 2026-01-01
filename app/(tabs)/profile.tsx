@@ -1,7 +1,7 @@
 import { View, ScrollView, RefreshControl } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { LogOut, MapPin } from "lucide-react-native";
+import { Settings, LogOut, MapPin } from "lucide-react-native";
 import { Text } from "@/components/ui/text";
 import { Button, ButtonText } from "@/components/ui/button";
 import { Section } from "@/components/ui/section";
@@ -97,8 +97,17 @@ export default function ProfileScreen() {
           </Section>
         )}
 
-        {/* Sign Out */}
+        {/* Settings & Sign Out */}
         <View className="mt-8 px-4">
+          <Button
+            variant="outline"
+            className="mb-3"
+            onPress={() => router.push("/settings")}
+          >
+            <Settings size={18} color="#3b82f6" />
+            <ButtonText className="ml-2 text-primary">Settings</ButtonText>
+          </Button>
+
           <Button
             variant="outline"
             className="border-destructive"

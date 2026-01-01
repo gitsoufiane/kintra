@@ -84,9 +84,7 @@ export async function getExpoPushToken(): Promise<string | null> {
 /**
  * Schedule a local notification reminder 1 hour before game starts
  */
-export async function scheduleGameReminder(
-  game: Game,
-): Promise<string | null> {
+export async function scheduleGameReminder(game: Game): Promise<string | null> {
   const scheduledDate = new Date(game.scheduled_at);
   const reminderDate = new Date(scheduledDate.getTime() - 60 * 60 * 1000); // 1 hour before
 

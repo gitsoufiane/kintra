@@ -4,9 +4,9 @@ CREATE TABLE profiles (
   display_name TEXT NOT NULL,
   avatar_url TEXT,
   bio TEXT,
-  phone_number TEXT,
-  contact_preference TEXT DEFAULT 'in_app',
   preferred_activities TEXT[] DEFAULT '{}',
+  city TEXT,
+  state TEXT,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );

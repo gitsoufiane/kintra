@@ -48,7 +48,13 @@ function SettingsToggle({
           false: Platform.OS === "ios" ? "#e5e7eb" : "#9ca3af",
           true: "#22c55e",
         }}
-        thumbColor={Platform.OS === "android" ? (value ? "#16a34a" : "#f4f4f5") : undefined}
+        thumbColor={
+          Platform.OS === "android"
+            ? value
+              ? "#16a34a"
+              : "#f4f4f5"
+            : undefined
+        }
         ios_backgroundColor="#e5e7eb"
       />
     </View>

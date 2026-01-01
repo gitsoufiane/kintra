@@ -75,7 +75,7 @@ export default function SignUp() {
       <View className="flex-1 justify-center px-6">
         <Image
           source={require("@/assets/icon.jpg")}
-          className="h-24 w-24 self-center mb-8"
+          className="mb-8 h-24 w-24 self-center"
           resizeMode="contain"
         />
         <Card>

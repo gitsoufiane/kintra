@@ -12,7 +12,10 @@ import {
 } from "@/lib/queries/api/participants";
 import { GameDetails } from "@/lib/queries/api/games";
 import { getUserPushTokens } from "@/lib/queries/api/pushTokens";
-import { sendAcceptedNotification } from "@/lib/notifications";
+import {
+  sendAcceptedNotification,
+  scheduleGameReminder,
+} from "@/lib/notifications";
 import { useAuthStore } from "@/stores/authStore";
 import { ParticipantStatus } from "@/types";
 
@@ -210,6 +213,9 @@ export function useAcceptRequest(gameId: string) {
               gameId,
             );
           }
+
+          // Schedule local reminder 1 hour before game
+          await scheduleGameReminder(gameDetails);
         } catch (error) {
           console.error("Failed to send acceptance notification:", error);
         }

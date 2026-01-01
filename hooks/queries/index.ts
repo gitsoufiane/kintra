@@ -33,3 +33,6 @@ export {
   useRejectRequest,
   useCancelJoinRequest,
 } from "./useParticipants";
+
+// Account hooks
+export { useDeleteAccount } from "./useAccount";

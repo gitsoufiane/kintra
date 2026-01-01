@@ -67,6 +67,7 @@ Key hooks:
 ### React Query Configuration
 
 Default settings in `lib/queryClient.ts`:
+
 - Stale time: 30 seconds
 - Cache time (gcTime): 5 minutes
 - Retry: 2 attempts with exponential backoff
@@ -147,6 +148,7 @@ Uses react-hook-form + zod. Schemas typically colocated with forms or in feature
 4. Export from `hooks/queries/index.ts`
 
 **Query key pattern:** Keys use arrays for granular cache invalidation:
+
 ```typescript
 games: {
   all: ["games"] as const,

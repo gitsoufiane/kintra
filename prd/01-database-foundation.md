@@ -2,79 +2,88 @@
 
 ## Overview
 
-Set up Supabase database tables and TypeScript types for the MVP.
+Foundation layer for the KINTRA app including Supabase tables, Row Level Security policies, RPC functions, storage configuration, and TypeScript types.
+
+---
 
 ## Prerequisites
 
 - Supabase project created
-- `.env` file has `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_KEY`
+- Environment variables configured (`EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_KEY`)
 
 ---
 
 ## Database Schema
 
-### 1. `profiles` table
+### Table: `profiles`
+
+Stores user profile information. Auto-created on auth signup via database trigger.
 
 ```sql
--- Create profiles table
 CREATE TABLE profiles (
   id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
   display_name TEXT NOT NULL,
   avatar_url TEXT,
   bio TEXT,
-  phone_number TEXT,
-  contact_preference TEXT DEFAULT 'in_app',
   preferred_activities TEXT[] DEFAULT '{}',
+  city TEXT,
+  state TEXT,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- Enable RLS
+-- Indexes
+CREATE INDEX profiles_display_name_idx ON profiles(display_name);
+
+-- RLS Policies
 ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
 
--- Policies
-CREATE POLICY "Profiles are viewable by everyone"
+CREATE POLICY "Public profiles are viewable by everyone"
   ON profiles FOR SELECT USING (true);
-
-CREATE POLICY "Users can update own profile"
-  ON profiles FOR UPDATE USING (auth.uid() = id);
 
 CREATE POLICY "Users can insert own profile"
   ON profiles FOR INSERT WITH CHECK (auth.uid() = id);
 
--- Auto-create profile on signup
-CREATE OR REPLACE FUNCTION public.handle_new_user()
+CREATE POLICY "Users can update own profile"
+  ON profiles FOR UPDATE USING (auth.uid() = id);
+```
+
+| Column                 | Type        | Constraints          | Description           |
+| ---------------------- | ----------- | -------------------- | --------------------- |
+| `id`                   | UUID        | PK, FK to auth.users | User ID               |
+| `display_name`         | TEXT        | NOT NULL             | User's display name   |
+| `avatar_url`           | TEXT        | nullable             | Supabase Storage URL  |
+| `bio`                  | TEXT        | nullable, max 500    | User bio              |
+| `preferred_activities` | TEXT[]      | default '{}'         | Array of ActivityType |
+| `city`                 | TEXT        | nullable             | User's city           |
+| `state`                | TEXT        | nullable             | User's state          |
+| `created_at`           | TIMESTAMPTZ | default NOW()        | Creation timestamp    |
+| `updated_at`           | TIMESTAMPTZ | default NOW()        | Last update timestamp |
+
+**Auto-creation Trigger:**
+
+```sql
+CREATE OR REPLACE FUNCTION handle_new_user()
 RETURNS TRIGGER AS $$
 BEGIN
   INSERT INTO public.profiles (id, display_name)
-  VALUES (NEW.id, COALESCE(NEW.raw_user_meta_data->>'display_name', 'Player'));
+  VALUES (NEW.id, COALESCE(NEW.raw_user_meta_data->>'display_name', 'User'));
   RETURN NEW;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
-  FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
+  FOR EACH ROW EXECUTE FUNCTION handle_new_user();
 ```
 
-**Profile Columns:**
+---
 
-| Column                 | Type        | Constraints             | Description                                                 |
-| ---------------------- | ----------- | ----------------------- | ----------------------------------------------------------- |
-| `id`                   | UUID        | PK, FK to auth.users    | User ID                                                     |
-| `display_name`         | TEXT        | NOT NULL                | User's display name                                         |
-| `avatar_url`           | TEXT        | nullable                | Supabase Storage URL for profile picture                    |
-| `bio`                  | TEXT        | nullable, max 500 chars | User bio/description                                        |
-| `phone_number`         | TEXT        | nullable                | Contact phone number                                        |
-| `contact_preference`   | TEXT        | default 'in_app'        | How user prefers to be contacted: 'in_app', 'phone', 'both' |
-| `preferred_activities` | TEXT[]      | default '{}'            | Array of ActivityType values                                |
-| `created_at`           | TIMESTAMPTZ | default NOW()           | Profile creation timestamp                                  |
-| `updated_at`           | TIMESTAMPTZ | default NOW()           | Last updated timestamp                                      |
+### Table: `games`
 
-### 2. `games` table
+Stores game/hangout information.
 
 ```sql
--- Create games table
 CREATE TABLE games (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   creator_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
@@ -87,38 +96,59 @@ CREATE TABLE games (
   scheduled_at TIMESTAMPTZ NOT NULL,
   max_players INTEGER NOT NULL DEFAULT 2,
   current_players INTEGER NOT NULL DEFAULT 1,
+  skill_level TEXT NOT NULL DEFAULT 'beginner',
   status TEXT NOT NULL DEFAULT 'open',
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- Enable RLS
+-- Indexes
+CREATE INDEX games_creator_id_idx ON games(creator_id);
+CREATE INDEX games_activity_type_idx ON games(activity_type);
+CREATE INDEX games_status_idx ON games(status);
+CREATE INDEX games_scheduled_at_idx ON games(scheduled_at);
+
+-- RLS Policies
 ALTER TABLE games ENABLE ROW LEVEL SECURITY;
 
--- Policies
 CREATE POLICY "Games are viewable by everyone"
   ON games FOR SELECT USING (true);
 
 CREATE POLICY "Users can create games"
   ON games FOR INSERT WITH CHECK (auth.uid() = creator_id);
 
-CREATE POLICY "Creators can update their games"
+CREATE POLICY "Creators can update own games"
   ON games FOR UPDATE USING (auth.uid() = creator_id);
 
-CREATE POLICY "Creators can delete their games"
+CREATE POLICY "Creators can delete own games"
   ON games FOR DELETE USING (auth.uid() = creator_id);
-
--- Indexes
-CREATE INDEX games_activity_type_idx ON games (activity_type);
-CREATE INDEX games_scheduled_at_idx ON games (scheduled_at);
-CREATE INDEX games_status_idx ON games (status);
-CREATE INDEX games_creator_id_idx ON games (creator_id);
 ```
 
-### 3. `game_participants` table
+| Column            | Type             | Constraints                  | Description           |
+| ----------------- | ---------------- | ---------------------------- | --------------------- |
+| `id`              | UUID             | PK, auto-generated           | Game ID               |
+| `creator_id`      | UUID             | FK to profiles, NOT NULL     | Creator's user ID     |
+| `activity_type`   | TEXT             | NOT NULL                     | Activity enum value   |
+| `title`           | TEXT             | NOT NULL, max 100            | Game title            |
+| `description`     | TEXT             | nullable, max 500            | Game description      |
+| `location_name`   | TEXT             | NOT NULL                     | Location display name |
+| `location_lat`    | DOUBLE PRECISION | NOT NULL                     | Latitude              |
+| `location_lng`    | DOUBLE PRECISION | NOT NULL                     | Longitude             |
+| `scheduled_at`    | TIMESTAMPTZ      | NOT NULL                     | Game date/time        |
+| `max_players`     | INTEGER          | NOT NULL, default 2          | Maximum players       |
+| `current_players` | INTEGER          | NOT NULL, default 1          | Current player count  |
+| `skill_level`     | TEXT             | NOT NULL, default 'beginner' | Required skill level  |
+| `status`          | TEXT             | NOT NULL, default 'open'     | Game status           |
+| `created_at`      | TIMESTAMPTZ      | default NOW()                | Creation timestamp    |
+| `updated_at`      | TIMESTAMPTZ      | default NOW()                | Last update timestamp |
+
+---
+
+### Table: `game_participants`
+
+Tracks join requests and participation status.
 
 ```sql
--- Create game_participants table
 CREATE TABLE game_participants (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   game_id UUID NOT NULL REFERENCES games(id) ON DELETE CASCADE,
@@ -128,41 +158,56 @@ CREATE TABLE game_participants (
   UNIQUE(game_id, participant_id)
 );
 
--- Enable RLS
+-- Indexes
+CREATE INDEX game_participants_game_id_idx ON game_participants(game_id);
+CREATE INDEX game_participants_participant_id_idx ON game_participants(participant_id);
+CREATE INDEX game_participants_status_idx ON game_participants(status);
+
+-- RLS Policies
 ALTER TABLE game_participants ENABLE ROW LEVEL SECURITY;
 
--- Policies
 CREATE POLICY "Participants are viewable by everyone"
   ON game_participants FOR SELECT USING (true);
 
-CREATE POLICY "Users can request to join games (not their own)"
-  ON game_participants FOR INSERT WITH CHECK (
-    auth.uid() = participant_id
-    AND NOT EXISTS (
-      SELECT 1 FROM games WHERE games.id = game_id AND games.creator_id = auth.uid()
+CREATE POLICY "Users can request to join games"
+  ON game_participants FOR INSERT
+  WITH CHECK (
+    auth.uid() = participant_id AND
+    NOT EXISTS (
+      SELECT 1 FROM games WHERE id = game_id AND creator_id = auth.uid()
     )
   );
 
 CREATE POLICY "Game creators can update participant status"
-  ON game_participants FOR UPDATE USING (
+  ON game_participants FOR UPDATE
+  USING (
     EXISTS (
-      SELECT 1 FROM games WHERE games.id = game_participants.game_id AND games.creator_id = auth.uid()
+      SELECT 1 FROM games WHERE id = game_id AND creator_id = auth.uid()
     )
   );
 
-CREATE POLICY "Users can cancel their own requests"
-  ON game_participants FOR DELETE USING (auth.uid() = participant_id);
-
--- Indexes
-CREATE INDEX game_participants_game_id_idx ON game_participants (game_id);
-CREATE INDEX game_participants_participant_id_idx ON game_participants (participant_id);
-CREATE INDEX game_participants_status_idx ON game_participants (status);
+CREATE POLICY "Users can delete own participation"
+  ON game_participants FOR DELETE
+  USING (auth.uid() = participant_id);
 ```
 
-### 4. `profile_skill_levels` table
+| Column           | Type        | Constraints                 | Description           |
+| ---------------- | ----------- | --------------------------- | --------------------- |
+| `id`             | UUID        | PK, auto-generated          | Participant record ID |
+| `game_id`        | UUID        | FK to games, NOT NULL       | Game ID               |
+| `participant_id` | UUID        | FK to profiles, NOT NULL    | Participant's user ID |
+| `status`         | TEXT        | NOT NULL, default 'pending' | Request status        |
+| `created_at`     | TIMESTAMPTZ | default NOW()               | Request timestamp     |
+
+**Constraint:** UNIQUE(game_id, participant_id) - prevents duplicate requests
+
+---
+
+### Table: `profile_skill_levels`
+
+Stores user skill levels per activity.
 
 ```sql
--- Create profile_skill_levels table
 CREATE TABLE profile_skill_levels (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   profile_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
@@ -173,10 +218,12 @@ CREATE TABLE profile_skill_levels (
   UNIQUE(profile_id, activity_type)
 );
 
--- Enable RLS
+-- Indexes
+CREATE INDEX profile_skill_levels_profile_id_idx ON profile_skill_levels(profile_id);
+
+-- RLS Policies
 ALTER TABLE profile_skill_levels ENABLE ROW LEVEL SECURITY;
 
--- Policies
 CREATE POLICY "Skill levels are viewable by everyone"
   ON profile_skill_levels FOR SELECT USING (true);
 
@@ -188,98 +235,120 @@ CREATE POLICY "Users can update own skill levels"
 
 CREATE POLICY "Users can delete own skill levels"
   ON profile_skill_levels FOR DELETE USING (auth.uid() = profile_id);
-
--- Index for efficient lookups
-CREATE INDEX profile_skill_levels_profile_id_idx ON profile_skill_levels (profile_id);
 ```
 
-**Skill Level Values:** `'beginner' | 'intermediate' | 'advanced'`
+---
 
-### 5. Player Count Helper Functions
+### Table: `push_tokens`
+
+Stores push notification tokens for users.
 
 ```sql
--- increment_players: Atomically increment player count + auto-set 'full' status
-CREATE OR REPLACE FUNCTION public.increment_players(game_id UUID)
-RETURNS games
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = public
-AS $$
+CREATE TABLE push_tokens (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  token TEXT NOT NULL,
+  platform TEXT NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE(user_id, token)
+);
+
+-- Indexes
+CREATE INDEX push_tokens_user_id_idx ON push_tokens(user_id);
+
+-- RLS Policies
+ALTER TABLE push_tokens ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Users can manage own tokens"
+  ON push_tokens FOR ALL USING (auth.uid() = user_id);
+```
+
+---
+
+## RPC Functions
+
+### `increment_players`
+
+Atomically increments player count and manages game status.
+
+```sql
+CREATE OR REPLACE FUNCTION increment_players(game_id UUID)
+RETURNS games AS $$
 DECLARE
-  updated_game games;
+  result games;
 BEGIN
   UPDATE games
   SET
     current_players = current_players + 1,
     status = CASE
-      WHEN current_players + 1 >= max_players THEN 'full'::text
+      WHEN current_players + 1 >= max_players THEN 'full'
       ELSE status
     END,
     updated_at = NOW()
   WHERE id = game_id
-    AND current_players < max_players
     AND status = 'open'
-  RETURNING * INTO updated_game;
+    AND current_players < max_players
+  RETURNING * INTO result;
 
-  IF updated_game IS NULL THEN
-    RAISE EXCEPTION 'Game is full or not available for joining';
+  IF result IS NULL THEN
+    RAISE EXCEPTION 'Game is not available for joining';
   END IF;
 
-  RETURN updated_game;
+  RETURN result;
 END;
-$$;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
 
--- decrement_players: Atomically decrement player count + auto-set 'open' status
-CREATE OR REPLACE FUNCTION public.decrement_players(game_id UUID)
-RETURNS games
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = public
-AS $$
+GRANT EXECUTE ON FUNCTION increment_players(UUID) TO authenticated;
+```
+
+### `decrement_players`
+
+Atomically decrements player count and reopens game if needed.
+
+```sql
+CREATE OR REPLACE FUNCTION decrement_players(game_id UUID)
+RETURNS games AS $$
 DECLARE
-  updated_game games;
+  result games;
 BEGIN
   UPDATE games
   SET
     current_players = GREATEST(current_players - 1, 1),
     status = CASE
-      WHEN status = 'full' THEN 'open'::text
+      WHEN status = 'full' THEN 'open'
       ELSE status
     END,
     updated_at = NOW()
   WHERE id = game_id
     AND current_players > 1
-  RETURNING * INTO updated_game;
+  RETURNING * INTO result;
 
-  RETURN updated_game;
+  RETURN result;
 END;
-$$;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
 
--- Grant execute permissions to authenticated users
-GRANT EXECUTE ON FUNCTION public.increment_players(UUID) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.decrement_players(UUID) TO authenticated;
+GRANT EXECUTE ON FUNCTION decrement_players(UUID) TO authenticated;
 ```
-
-**Usage:** Called via Supabase RPC when accepting/rejecting join requests.
 
 ---
 
-## Supabase Storage
+## Storage Bucket
 
-### Avatar Storage Bucket
+### `avatars`
+
+Stores user profile photos.
 
 ```sql
--- Create avatars bucket (via Supabase Dashboard or SQL)
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 VALUES (
   'avatars',
   'avatars',
   true,
-  5242880, -- 5MB limit
+  5242880, -- 5MB
   ARRAY['image/jpeg', 'image/png', 'image/webp']
 );
 
--- Storage RLS Policies
+-- Storage Policies
 CREATE POLICY "Avatar images are publicly accessible"
   ON storage.objects FOR SELECT
   USING (bucket_id = 'avatars');
@@ -287,67 +356,39 @@ CREATE POLICY "Avatar images are publicly accessible"
 CREATE POLICY "Users can upload own avatar"
   ON storage.objects FOR INSERT
   WITH CHECK (
-    bucket_id = 'avatars'
-    AND auth.uid()::text = (storage.foldername(name))[1]
+    bucket_id = 'avatars' AND
+    auth.uid()::text = (storage.foldername(name))[1]
   );
 
 CREATE POLICY "Users can update own avatar"
   ON storage.objects FOR UPDATE
   USING (
-    bucket_id = 'avatars'
-    AND auth.uid()::text = (storage.foldername(name))[1]
+    bucket_id = 'avatars' AND
+    auth.uid()::text = (storage.foldername(name))[1]
   );
 
 CREATE POLICY "Users can delete own avatar"
   ON storage.objects FOR DELETE
   USING (
-    bucket_id = 'avatars'
-    AND auth.uid()::text = (storage.foldername(name))[1]
+    bucket_id = 'avatars' AND
+    auth.uid()::text = (storage.foldername(name))[1]
   );
 ```
 
-**File Naming Convention:** `avatars/{user_id}/avatar.{ext}`
+**Configuration:**
 
-Example: `avatars/550e8400-e29b-41d4-a716-446655440000/avatar.jpg`
-
----
-
-## Supabase Setup Steps
-
-### Step 1: Open SQL Editor
-
-1. Go to [supabase.com](https://supabase.com) and open your project
-2. Click **SQL Editor** in the left sidebar
-3. Click **New Query**
-
-### Step 2: Create Tables
-
-1. Copy the SQL for `profiles` table above
-2. Paste into the query editor
-3. Click **Run**
-4. Repeat for `games` and `game_participants` tables
-
-### Step 3: Verify Tables
-
-1. Go to **Table Editor** in the left sidebar
-2. Confirm you see: `profiles`, `games`, `game_participants`
-3. Click each table to verify columns match the schema
-
-### Step 4: Test Profile Auto-Creation
-
-1. Go to **Authentication** → **Users**
-2. Click **Add User** → **Create New User**
-3. Enter test email/password
-4. Go to **Table Editor** → `profiles`
-5. Verify a new profile row was created automatically
+- Max file size: 5MB
+- Allowed MIME types: `image/jpeg`, `image/png`, `image/webp`
+- Path pattern: `{user_id}/avatar.{extension}`
 
 ---
 
 ## TypeScript Types
 
-**File: `/types/index.ts`**
+**File:** `/types/index.ts`
 
 ```typescript
+// Enums
 export type ActivityType =
   | "bowling"
   | "tennis"
@@ -356,25 +397,23 @@ export type ActivityType =
   | "chess"
   | "hiking";
 
-export type GameStatus = "open" | "full" | "cancelled";
+export type GameStatus = "open" | "full" | "cancelled" | "completed";
 
 export type ParticipantStatus = "pending" | "accepted" | "rejected";
 
 export type SkillLevel = "beginner" | "intermediate" | "advanced";
 
-export type ContactPreference = "in_app" | "phone" | "both";
-
+// Interfaces
 export interface Profile {
   id: string;
   display_name: string;
   avatar_url: string | null;
   bio: string | null;
-  phone_number: string | null;
-  contact_preference: ContactPreference;
   preferred_activities: ActivityType[];
+  city: string | null;
+  state: string | null;
   created_at: string;
   updated_at: string;
-  // Joined data
   skill_levels?: ProfileSkillLevel[];
 }
 
@@ -385,20 +424,6 @@ export interface ProfileSkillLevel {
   skill_level: SkillLevel;
   created_at: string;
   updated_at: string;
-}
-
-export interface UpdateProfileInput {
-  display_name?: string;
-  avatar_url?: string | null;
-  bio?: string | null;
-  phone_number?: string | null;
-  contact_preference?: ContactPreference;
-  preferred_activities?: ActivityType[];
-}
-
-export interface UpsertSkillLevelInput {
-  activity_type: ActivityType;
-  skill_level: SkillLevel;
 }
 
 export interface Game {
@@ -413,10 +438,10 @@ export interface Game {
   scheduled_at: string;
   max_players: number;
   current_players: number;
+  skill_level: SkillLevel;
   status: GameStatus;
   created_at: string;
   updated_at: string;
-  // Joined data
   creator?: Profile;
 }
 
@@ -426,11 +451,19 @@ export interface GameParticipant {
   participant_id: string;
   status: ParticipantStatus;
   created_at: string;
-  // Joined data
   participant?: Profile;
   game?: Game;
 }
 
+export interface PushToken {
+  id: string;
+  user_id: string;
+  token: string;
+  platform: "ios" | "android";
+  created_at: string;
+}
+
+// Input Types
 export interface CreateGameInput {
   activity_type: ActivityType;
   title: string;
@@ -440,6 +473,21 @@ export interface CreateGameInput {
   location_lng: number;
   scheduled_at: string;
   max_players: number;
+  skill_level: SkillLevel;
+}
+
+export interface UpdateProfileInput {
+  display_name?: string;
+  avatar_url?: string | null;
+  bio?: string | null;
+  preferred_activities?: ActivityType[];
+  city?: string | null;
+  state?: string | null;
+}
+
+export interface UpsertSkillLevelInput {
+  activity_type: ActivityType;
+  skill_level: SkillLevel;
 }
 ```
 
@@ -447,29 +495,19 @@ export interface CreateGameInput {
 
 ## Constants
 
-**File: `/lib/constants.ts`**
+**File:** `/lib/constants.ts`
 
 ```typescript
-import { ActivityType, SkillLevel, ContactPreference } from "@/types";
-
-export const ACTIVITIES: {
-  type: ActivityType;
-  label: string;
-  emoji: string;
-}[] = [
+export const ACTIVITIES = [
   { type: "bowling", label: "Bowling", emoji: "🎳" },
   { type: "tennis", label: "Tennis", emoji: "🎾" },
   { type: "pickleball", label: "Pickleball", emoji: "🏓" },
   { type: "billiards", label: "Billiards", emoji: "🎱" },
   { type: "chess", label: "Chess", emoji: "♟️" },
   { type: "hiking", label: "Hiking", emoji: "🥾" },
-];
+] as const;
 
-export const SKILL_LEVELS: {
-  value: SkillLevel;
-  label: string;
-  description: string;
-}[] = [
+export const SKILL_LEVELS = [
   { value: "beginner", label: "Beginner", description: "New to the activity" },
   {
     value: "intermediate",
@@ -477,38 +515,77 @@ export const SKILL_LEVELS: {
     description: "Some experience",
   },
   { value: "advanced", label: "Advanced", description: "Highly skilled" },
-];
-
-export const CONTACT_PREFERENCES: {
-  value: ContactPreference;
-  label: string;
-}[] = [
-  { value: "in_app", label: "In-app only" },
-  { value: "phone", label: "Phone" },
-  { value: "both", label: "Both" },
-];
+] as const;
 
 export const DEFAULT_MAX_PLAYERS = 2;
 export const BIO_MAX_LENGTH = 500;
+export const TITLE_MAX_LENGTH = 100;
+export const DESCRIPTION_MAX_LENGTH = 500;
 export const AVATAR_MAX_SIZE = 5 * 1024 * 1024; // 5MB
-export const AVATAR_ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+```
+
+---
+
+## Query Keys Factory
+
+**File:** `/lib/queries/queryKeys.ts`
+
+```typescript
+export const queryKeys = {
+  profiles: {
+    all: ["profiles"] as const,
+    current: () => [...queryKeys.profiles.all, "current"] as const,
+    currentWithSkills: () =>
+      [...queryKeys.profiles.current(), "skills"] as const,
+    detail: (id: string) => [...queryKeys.profiles.all, id] as const,
+    gamesPlayed: () => [...queryKeys.profiles.all, "gamesPlayed"] as const,
+  },
+  games: {
+    all: ["games"] as const,
+    lists: () => [...queryKeys.games.all, "list"] as const,
+    list: (filters: Record<string, unknown>) =>
+      [...queryKeys.games.lists(), filters] as const,
+    details: () => [...queryKeys.games.all, "detail"] as const,
+    detail: (id: string) => [...queryKeys.games.details(), id] as const,
+  },
+  myGames: {
+    all: ["myGames"] as const,
+    created: (userId: string) =>
+      [...queryKeys.myGames.all, "created", userId] as const,
+    joined: (userId: string) =>
+      [...queryKeys.myGames.all, "joined", userId] as const,
+    receivedRequests: (userId: string) =>
+      [...queryKeys.myGames.all, "receivedRequests", userId] as const,
+    sentRequests: (userId: string) =>
+      [...queryKeys.myGames.all, "sentRequests", userId] as const,
+  },
+  participants: {
+    all: ["participants"] as const,
+    byGame: (gameId: string) =>
+      [...queryKeys.participants.all, "game", gameId] as const,
+    status: (gameId: string, userId: string) =>
+      [...queryKeys.participants.all, "status", gameId, userId] as const,
+    myParticipation: (gameId: string) =>
+      [...queryKeys.participants.all, "my", gameId] as const,
+  },
+};
 ```
 
 ---
 
 ## Location Utilities
 
-**File: `/lib/location.ts`**
+**File:** `/lib/location.ts`
 
 ```typescript
-// Calculate distance between two coordinates (Haversine formula)
+// Haversine formula for distance calculation
 export function getDistanceKm(
   lat1: number,
   lng1: number,
   lat2: number,
   lng2: number,
 ): number {
-  const R = 6371;
+  const R = 6371; // Earth's radius in km
   const dLat = toRad(lat2 - lat1);
   const dLng = toRad(lng2 - lng1);
   const a =
@@ -535,25 +612,30 @@ export function formatDistance(km: number): string {
 
 ---
 
-## Files to Create
+## Files Summary
 
-| File                | Purpose                        |
-| ------------------- | ------------------------------ |
-| `/types/index.ts`   | TypeScript type definitions    |
-| `/lib/constants.ts` | Activity types and defaults    |
-| `/lib/location.ts`  | Distance calculation utilities |
+### Create
+
+| File                        | Purpose                        |
+| --------------------------- | ------------------------------ |
+| `/types/index.ts`           | TypeScript type definitions    |
+| `/lib/constants.ts`         | App constants and enums        |
+| `/lib/location.ts`          | Distance calculation utilities |
+| `/lib/queries/queryKeys.ts` | React Query key factory        |
+| `/lib/supabase.ts`          | Supabase client configuration  |
+| `supabase/migrations/*.sql` | Database migration files       |
 
 ---
 
 ## Acceptance Criteria
 
-- [x] All 4 tables created in Supabase with RLS enabled (`profiles`, `games`, `game_participants`, `profile_skill_levels`)
-- [x] Profile auto-created when user signs up (`handle_new_user` trigger on `auth.users`)
-- [x] Users cannot join their own games (RLS enforced via INSERT policy)
-- [x] Avatars storage bucket created with proper RLS policies (SELECT, INSERT, UPDATE, DELETE)
-- [x] RPC functions created for atomic player count management (`increment_players`, `decrement_players`)
-- [x] All optimization indexes created on `games` and `game_participants`
-- [x] Types file exports all interfaces including `Profile`, `ProfileSkillLevel`, `UpdateProfileInput`, `UpsertSkillLevelInput`
-- [x] Types file exports `SkillLevel` and `ContactPreference` types
-- [x] Constants file has activities list, skill levels, and contact preferences
-- [x] No TypeScript errors in `/types/index.ts`, `/lib/constants.ts`, `/lib/location.ts`
+- [x] All tables created: `profiles`, `games`, `game_participants`, `profile_skill_levels`, `push_tokens`
+- [x] RLS policies implemented for all tables
+- [x] Profile auto-created on signup via trigger
+- [x] Users cannot join own games (RLS enforced)
+- [x] RPC functions for atomic player count updates
+- [x] Storage bucket configured for avatars
+- [x] TypeScript types match database schema
+- [x] Query keys factory implemented
+- [x] Constants defined for activities, skill levels, limits
+- [x] Location utilities for distance calculation

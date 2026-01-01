@@ -47,6 +47,7 @@ export default function CreateHangoutScreen() {
       location_name: "",
       max_players: 2,
       scheduled_at: addHours(new Date(), 2),
+      skill_level: "beginner",
     },
   });
 

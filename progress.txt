@@ -90,3 +90,9 @@ Started fresh: 2026-01-08
 - Configures [id] screen with title and back button
 - Files: app/messages/_layout.tsx
 
+## MSG-017: Create /app/(tabs)/messages.tsx
+- Created Messages tab showing conversation list
+- Features: Pull-to-refresh, loading state, empty state
+- Updated ConversationList to accept refreshControl and pass full conversation to onPress
+- Files: app/(tabs)/messages.tsx, components/messages/ConversationList.tsx
+

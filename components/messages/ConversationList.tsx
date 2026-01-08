@@ -1,15 +1,17 @@
-import { FlatList, View } from "react-native";
+import { FlatList, View, RefreshControlProps } from "react-native";
 import { ConversationItem } from "./ConversationItem";
 import { ConversationWithDetails } from "@/types";
 
 interface ConversationListProps {
   conversations: ConversationWithDetails[];
-  onPress: (conversationId: string) => void;
+  onPress: (conversation: ConversationWithDetails) => void;
+  refreshControl?: React.ReactElement<RefreshControlProps>;
 }
 
 export function ConversationList({
   conversations,
   onPress,
+  refreshControl,
 }: ConversationListProps) {
   // Sort conversations by most recent message or updated_at
   const sortedConversations = [...conversations].sort((a, b) => {
@@ -23,15 +25,13 @@ export function ConversationList({
       data={sortedConversations}
       keyExtractor={(item) => item.id}
       renderItem={({ item }) => (
-        <ConversationItem
-          conversation={item}
-          onPress={() => onPress(item.id)}
-        />
+        <ConversationItem conversation={item} onPress={() => onPress(item)} />
       )}
       ItemSeparatorComponent={() => (
         <View className="ml-[76px] h-px bg-border" />
       )}
       contentContainerStyle={{ flexGrow: 1 }}
+      refreshControl={refreshControl}
     />
   );
 }

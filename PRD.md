@@ -163,7 +163,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
   - Stack layout for messages screens
   - Acceptance: Layout renders
 
-- [ ] **MSG-017**: Create `/app/(tabs)/messages.tsx`
+- [x] **MSG-017**: Create `/app/(tabs)/messages.tsx`
   - Messages tab showing conversation list
   - Features: Pull-to-refresh, loading state, empty state
   - Acceptance: Tab shows conversations

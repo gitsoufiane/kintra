@@ -116,3 +116,9 @@ Started fresh: 2026-01-08
 - Navigates to /messages/[id] on press
 - Files: app/profile/[id].tsx
 
+## MSG-021: Add Game Chat button to /app/hangout/[id]/index.tsx
+- Added useEnsureGameConversation hook to useMessages.ts and exported from index.ts
+- Added Game Chat button that shows for host or accepted participants
+- Uses ensureGameConversation to get/create game conversation and navigate
+- Files: hooks/queries/useMessages.ts, hooks/queries/index.ts, app/hangout/[id]/index.tsx
+

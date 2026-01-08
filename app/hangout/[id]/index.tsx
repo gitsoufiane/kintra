@@ -2,7 +2,7 @@ import * as React from "react";
 import { View, ScrollView, ActivityIndicator, Alert } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter, useLocalSearchParams } from "expo-router";
-import { MapPin, Users, Calendar } from "lucide-react-native";
+import { MapPin, Users, Calendar, MessageSquare } from "lucide-react-native";
 
 import { Text } from "@/components/ui/text";
 import { Card, CardContent } from "@/components/ui/card";
@@ -18,6 +18,7 @@ import {
   useMyParticipation,
   useJoinGame,
   useLeaveGame,
+  useEnsureGameConversation,
 } from "@/hooks/queries";
 import { useAuthStore } from "@/stores/authStore";
 import { ACTIVITIES, SKILL_LEVELS } from "@/lib/constants";
@@ -68,6 +69,7 @@ export default function GameDetailsScreen() {
     id!,
     myParticipation?.id || "",
   );
+  const ensureGameConversation = useEnsureGameConversation();
 
   // Role determination
   const isHost = game?.creator_id === user?.id;
@@ -115,6 +117,20 @@ export default function GameDetailsScreen() {
   const handleEdit = () => {
     router.push(`/hangout/${id}/edit`);
   };
+
+  const handleGameChat = async () => {
+    if (!id) return;
+    try {
+      const conversation = await ensureGameConversation.mutateAsync(id);
+      router.push(`/messages/${conversation.id}`);
+    } catch (error) {
+      console.error("Failed to open game chat:", error);
+      Alert.alert("Error", "Failed to open game chat.");
+    }
+  };
+
+  // Show game chat button for host or accepted participants
+  const canAccessGameChat = isHost || isParticipant;
 
   // Loading state
   if (isLoading) {
@@ -225,6 +241,24 @@ export default function GameDetailsScreen() {
             <Text className="mt-3 text-muted-foreground">
               {game.description}
             </Text>
+          )}
+
+          {/* Game Chat Button */}
+          {canAccessGameChat && (
+            <Button
+              variant="secondary"
+              onPress={handleGameChat}
+              disabled={ensureGameConversation.isPending}
+              className="mt-4"
+            >
+              <MessageSquare
+                size={18}
+                className="mr-2 text-secondary-foreground"
+              />
+              <ButtonText variant="secondary">
+                {ensureGameConversation.isPending ? "Opening..." : "Game Chat"}
+              </ButtonText>
+            </Button>
           )}
         </View>
 

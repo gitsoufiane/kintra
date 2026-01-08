@@ -14,6 +14,7 @@ import {
   createDirectConversation,
   getOrCreateDirectConversation,
   updateLastRead,
+  ensureGameConversation,
 } from "@/lib/queries/api/messages";
 import {
   ConversationWithDetails,
@@ -267,6 +268,29 @@ export function useMarkAsRead() {
       queryClient.invalidateQueries({
         queryKey: [...queryKeys.conversations.all, "unreadCount"],
       });
+    },
+  });
+}
+
+/**
+ * Hook for getting or creating a game conversation
+ */
+export function useEnsureGameConversation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (gameId: string) => ensureGameConversation(gameId),
+
+    onSuccess: (conversation: Conversation) => {
+      // Invalidate conversations list to include the new conversation
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.conversations.list(),
+      });
+      // Set the conversation detail in cache
+      queryClient.setQueryData(
+        queryKeys.conversations.detail(conversation.id),
+        conversation,
+      );
     },
   });
 }

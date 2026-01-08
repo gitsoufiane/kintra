@@ -68,4 +68,5 @@ export {
   useSendMessage,
   useCreateDirectConversation,
   useMarkAsRead,
+  useEnsureGameConversation,
 } from "./useMessages";

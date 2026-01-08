@@ -189,7 +189,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
   - Navigate to conversation on press
   - Acceptance: Can start conversation from profile
 
-- [ ] **MSG-021**: Add Game Chat button to `/app/hangout/[id]/index.tsx`
+- [x] **MSG-021**: Add Game Chat button to `/app/hangout/[id]/index.tsx`
   - Show "Game Chat" button for accepted participants
   - Navigate to game conversation on press
   - Acceptance: Can access game chat from game details

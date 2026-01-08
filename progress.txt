@@ -142,3 +142,23 @@
 - Follows same patterns as own profile screen (`app/(tabs)/profile.tsx`)
 - Verified both `yarn lint` and `yarn tsc --noEmit` pass
 
+### Iteration 11: Create connections table (CN-001)
+- Applied Supabase migration `create_connections_table`:
+  - Created `connections` table with columns:
+    - `id` (UUID, primary key, auto-generated)
+    - `requester_id` (UUID, references profiles, cascade delete)
+    - `receiver_id` (UUID, references profiles, cascade delete)
+    - `status` (TEXT, default 'pending', check constraint for: pending, accepted, rejected, blocked)
+    - `created_at` (TIMESTAMPTZ, default now())
+    - `updated_at` (TIMESTAMPTZ, default now())
+  - Added unique constraint on (requester_id, receiver_id)
+  - Created indexes: `idx_connections_users` and `idx_connections_status`
+  - Enabled Row Level Security (RLS)
+  - Added 4 RLS policies:
+    - SELECT: Users can see their own connections (as requester or receiver)
+    - INSERT: Users can send connection requests (as requester)
+    - UPDATE: Users can respond to requests (as receiver)
+    - DELETE: Users can cancel requests (as requester)
+  - Added table and column comments for documentation
+- Verified both `yarn lint` and `yarn tsc --noEmit` pass
+

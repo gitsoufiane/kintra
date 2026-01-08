@@ -122,3 +122,10 @@ Started fresh: 2026-01-08
 - Uses ensureGameConversation to get/create game conversation and navigate
 - Files: hooks/queries/useMessages.ts, hooks/queries/index.ts, app/hangout/[id]/index.tsx
 
+## MSG-022: Update useParticipants.ts - Game chat integration
+- On accept: useAcceptRequest now adds participant to game conversation via ensureGameConversation + addParticipant
+- On reject: useRejectRequest now removes participant from game conversation (updated to accept participantUserId)
+- On leave: useLeaveGame now removes user from game conversation
+- Updated my-hangouts.tsx to pass participantUserId when rejecting
+- Files: hooks/queries/useParticipants.ts, app/(tabs)/my-hangouts.tsx
+

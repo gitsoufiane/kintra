@@ -532,7 +532,7 @@ function ReceivedRequestCardWrapper({
     setProcessingRequestId(request.id);
     setProcessingAction("reject");
     rejectRequest(
-      { participantId: request.id },
+      { participantId: request.id, participantUserId: request.participant_id },
       {
         onSettled: () => {
           setProcessingRequestId(null);

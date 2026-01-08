@@ -13,6 +13,12 @@ import {
 import { GameDetails } from "@/lib/queries/api/games";
 import { getUserPushTokens } from "@/lib/queries/api/pushTokens";
 import {
+  ensureGameConversation,
+  addParticipant,
+  removeParticipant,
+  getGameConversation,
+} from "@/lib/queries/api/messages";
+import {
   sendAcceptedNotification,
   scheduleGameReminder,
 } from "@/lib/notifications";
@@ -110,7 +116,23 @@ export function useLeaveGame(gameId: string, participantId: string) {
   const { user } = useAuthStore();
 
   return useMutation({
-    mutationFn: () => leaveGame(participantId),
+    mutationFn: async () => {
+      const result = await leaveGame(participantId);
+
+      // Remove user from game conversation if they're in it
+      if (user) {
+        try {
+          const conversation = await getGameConversation(gameId);
+          if (conversation) {
+            await removeParticipant(conversation.id, user.id);
+          }
+        } catch (error) {
+          console.error("Failed to remove from game conversation:", error);
+        }
+      }
+
+      return result;
+    },
 
     onMutate: async () => {
       await queryClient.cancelQueries({
@@ -216,6 +238,10 @@ export function useAcceptRequest(gameId: string) {
 
           // Schedule local reminder 1 hour before game
           await scheduleGameReminder(gameDetails);
+
+          // Add participant to game conversation
+          const conversation = await ensureGameConversation(gameId);
+          await addParticipant(conversation.id, participantUserId);
         } catch (error) {
           console.error("Failed to send acceptance notification:", error);
         }
@@ -248,8 +274,27 @@ export function useRejectRequest(gameId: string) {
   const { user } = useAuthStore();
 
   return useMutation({
-    mutationFn: ({ participantId }: { participantId: string }) =>
-      rejectRequest(participantId),
+    mutationFn: async ({
+      participantId,
+      participantUserId,
+    }: {
+      participantId: string;
+      participantUserId: string;
+    }) => {
+      const result = await rejectRequest(participantId);
+
+      // Remove participant from game conversation if they're in it
+      try {
+        const conversation = await getGameConversation(gameId);
+        if (conversation) {
+          await removeParticipant(conversation.id, participantUserId);
+        }
+      } catch (error) {
+        console.error("Failed to remove from game conversation:", error);
+      }
+
+      return result;
+    },
 
     onMutate: async ({ participantId }) => {
       await queryClient.cancelQueries({

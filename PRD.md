@@ -194,7 +194,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
   - Navigate to game conversation on press
   - Acceptance: Can access game chat from game details
 
-- [ ] **MSG-022**: Update `/hooks/queries/useParticipants.ts` - Game chat integration
+- [x] **MSG-022**: Update `/hooks/queries/useParticipants.ts` - Game chat integration
   - On accept: Add participant to game conversation
   - On reject/leave: Remove participant from game conversation
   - Acceptance: Participants auto-added/removed from chat

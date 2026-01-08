@@ -142,9 +142,9 @@ export function useRespondToConnection() {
       });
 
       // Snapshot previous pending requests
-      const previousPending = queryClient.getQueryData<ConnectionWithProfiles[]>(
-        queryKeys.connections.pending(),
-      );
+      const previousPending = queryClient.getQueryData<
+        ConnectionWithProfiles[]
+      >(queryKeys.connections.pending());
 
       // Optimistically remove from pending requests
       if (previousPending) {
@@ -282,9 +282,9 @@ export function useRemoveConnection() {
       const previousStatus = queryClient.getQueryData<Connection | null>(
         queryKeys.connections.status(otherUserId),
       );
-      const previousConnections = queryClient.getQueryData<ConnectionWithProfiles[]>(
-        queryKeys.connections.list("accepted"),
-      );
+      const previousConnections = queryClient.getQueryData<
+        ConnectionWithProfiles[]
+      >(queryKeys.connections.list("accepted"));
 
       // Optimistically set status to null
       queryClient.setQueryData(queryKeys.connections.status(otherUserId), null);
@@ -294,7 +294,8 @@ export function useRemoveConnection() {
         queryClient.setQueryData(
           queryKeys.connections.list("accepted"),
           previousConnections.filter(
-            (c) => c.requester_id !== otherUserId && c.receiver_id !== otherUserId,
+            (c) =>
+              c.requester_id !== otherUserId && c.receiver_id !== otherUserId,
           ),
         );
       }

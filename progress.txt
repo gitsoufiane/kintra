@@ -275,3 +275,13 @@
     - Disabled state while update is pending
 - Verified both `yarn lint` and `yarn tsc --noEmit` pass
 
+### Iteration 19: Filter discovery by visibility (PR-003)
+- Updated `/lib/queries/api/people.ts`:
+  - Modified `fetchPeopleNearby` function to respect visibility settings:
+    - Fetches user's accepted connections first to build a lookup set
+    - Excludes `private` profiles at the database query level (`.neq("visibility", "private")`)
+    - Filters `connections` visibility profiles client-side to only include users the current user is connected with
+    - `public` profiles remain visible to everyone
+  - Added detailed JSDoc comment explaining the visibility filtering behavior
+- Verified both `yarn lint` and `yarn tsc --noEmit` pass
+

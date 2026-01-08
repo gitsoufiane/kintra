@@ -66,7 +66,8 @@ export const queryKeys = {
   connections: {
     all: ["connections"] as const,
     lists: () => [...queryKeys.connections.all, "list"] as const,
-    list: (status?: string) => [...queryKeys.connections.lists(), status] as const,
+    list: (status?: string) =>
+      [...queryKeys.connections.lists(), status] as const,
     pending: () => [...queryKeys.connections.all, "pending"] as const,
     status: (userId: string) =>
       [...queryKeys.connections.all, "status", userId] as const,

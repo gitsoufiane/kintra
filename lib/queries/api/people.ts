@@ -18,6 +18,10 @@ export interface FetchPeopleParams {
 /**
  * Fetch people nearby with optional filters for activity type and skill level.
  * Excludes the current user and only returns users with location data.
+ * Respects visibility settings:
+ * - 'private' profiles are hidden from everyone
+ * - 'connections' profiles are only visible to their connections
+ * - 'public' profiles are visible to everyone
  */
 export async function fetchPeopleNearby(
   params: FetchPeopleParams,
@@ -30,7 +34,24 @@ export async function fetchPeopleNearby(
   } = await supabase.auth.getUser();
   if (!user) throw new Error("Not authenticated");
 
-  // Fetch profiles with skill levels
+  // Fetch user's accepted connections to filter 'connections' visibility profiles
+  const { data: connections } = await supabase
+    .from("connections")
+    .select("requester_id, receiver_id")
+    .eq("status", "accepted")
+    .or(`requester_id.eq.${user.id},receiver_id.eq.${user.id}`);
+
+  // Build set of connected user IDs for fast lookup
+  const connectedUserIds = new Set<string>();
+  (connections || []).forEach((conn) => {
+    if (conn.requester_id === user.id) {
+      connectedUserIds.add(conn.receiver_id);
+    } else {
+      connectedUserIds.add(conn.requester_id);
+    }
+  });
+
+  // Fetch profiles with skill levels, excluding private profiles
   let query = supabase
     .from("profiles")
     .select(
@@ -40,6 +61,7 @@ export async function fetchPeopleNearby(
     `,
     )
     .neq("id", user.id) // Exclude self
+    .neq("visibility", "private") // Exclude private profiles
     .not("lat", "is", null) // Only users with location
     .not("lng", "is", null);
 
@@ -57,6 +79,13 @@ export async function fetchPeopleNearby(
       (profile): profile is Profile & { lat: number; lng: number } =>
         profile.lat !== null && profile.lng !== null,
     )
+    // Filter 'connections' visibility profiles to only show to connected users
+    .filter((profile) => {
+      if (profile.visibility === "connections") {
+        return connectedUserIds.has(profile.id);
+      }
+      return true; // 'public' profiles are visible to everyone
+    })
     .map((profile) => ({
       ...profile,
       distance: getDistanceKm(userLat, userLng, profile.lat, profile.lng),

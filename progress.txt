@@ -27,3 +27,8 @@ Started fresh: 2026-01-08
 - Added: updateLastRead(conversationId) - marks conversation as read
 - Files: lib/queries/api/messages.ts
 
+## MSG-005: Add game chat functions to messages.ts
+- Added: getGameConversation(gameId), createGameConversation(gameId), ensureGameConversation(gameId)
+- Added: addParticipant(conversationId, userId), removeParticipant(conversationId, userId)
+- Files: lib/queries/api/messages.ts
+

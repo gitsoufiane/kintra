@@ -84,7 +84,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
     - `updateLastRead(conversationId)`: Mark conversation as read
   - Acceptance: Functions compile, types correct
 
-- [ ] **MSG-005**: Add game chat functions to `/lib/queries/api/messages.ts`
+- [x] **MSG-005**: Add game chat functions to `/lib/queries/api/messages.ts`
   - Functions for game chats:
     - `getGameConversation(gameId)`: Get conversation for a game
     - `createGameConversation(gameId)`: Create game group chat

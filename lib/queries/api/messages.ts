@@ -341,3 +341,123 @@ export async function updateLastRead(conversationId: string): Promise<void> {
 
   if (error) throw error;
 }
+
+// ============================================
+// Game Chat Functions (MSG-005)
+// ============================================
+
+/**
+ * Get the conversation for a specific game
+ * @param gameId - The game ID
+ */
+export async function getGameConversation(
+  gameId: string,
+): Promise<Conversation | null> {
+  const { data, error } = await supabase
+    .from("conversations")
+    .select("*")
+    .eq("game_id", gameId)
+    .eq("type", "game")
+    .single();
+
+  if (error) {
+    if (error.code === "PGRST116") {
+      // No rows returned
+      return null;
+    }
+    throw error;
+  }
+
+  return data;
+}
+
+/**
+ * Create a group chat conversation for a game
+ * @param gameId - The game ID
+ */
+export async function createGameConversation(
+  gameId: string,
+): Promise<Conversation> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error("Not authenticated");
+
+  // Create the game conversation
+  const { data: conversation, error: convError } = await supabase
+    .from("conversations")
+    .insert({ type: "game", game_id: gameId })
+    .select()
+    .single();
+
+  if (convError) throw convError;
+
+  // Add the creator as a participant
+  const { error: partError } = await supabase
+    .from("conversation_participants")
+    .insert({ conversation_id: conversation.id, user_id: user.id });
+
+  if (partError) throw partError;
+
+  return conversation;
+}
+
+/**
+ * Get existing game conversation or create a new one
+ * @param gameId - The game ID
+ */
+export async function ensureGameConversation(
+  gameId: string,
+): Promise<Conversation> {
+  const existing = await getGameConversation(gameId);
+  if (existing) return existing;
+  return createGameConversation(gameId);
+}
+
+/**
+ * Add a user to a conversation
+ * @param conversationId - The conversation ID
+ * @param userId - The user ID to add
+ */
+export async function addParticipant(
+  conversationId: string,
+  userId: string,
+): Promise<void> {
+  // Check if participant already exists
+  const { data: existing } = await supabase
+    .from("conversation_participants")
+    .select("id")
+    .eq("conversation_id", conversationId)
+    .eq("user_id", userId)
+    .single();
+
+  if (existing) {
+    // Already a participant, do nothing
+    return;
+  }
+
+  const { error } = await supabase.from("conversation_participants").insert({
+    conversation_id: conversationId,
+    user_id: userId,
+  });
+
+  if (error) throw error;
+}
+
+/**
+ * Remove a user from a conversation
+ * @param conversationId - The conversation ID
+ * @param userId - The user ID to remove
+ */
+export async function removeParticipant(
+  conversationId: string,
+  userId: string,
+): Promise<void> {
+  const { error } = await supabase
+    .from("conversation_participants")
+    .delete()
+    .eq("conversation_id", conversationId)
+    .eq("user_id", userId);
+
+  if (error) throw error;
+}

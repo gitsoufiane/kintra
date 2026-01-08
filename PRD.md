@@ -112,7 +112,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
     - `useMarkAsRead()`: Mark conversation as read
   - Acceptance: Mutations work with optimistic updates
 
-- [ ] **MSG-008**: Export hooks from `/hooks/queries/index.ts`
+- [x] **MSG-008**: Export hooks from `/hooks/queries/index.ts`
   - Export all message hooks and types
   - Acceptance: Clean exports, no TypeScript errors
 

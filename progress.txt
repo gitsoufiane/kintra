@@ -43,3 +43,8 @@ Started fresh: 2026-01-08
 - Added: useMarkAsRead() - marks conversation as read with optimistic update
 - Files: hooks/queries/useMessages.ts
 
+## MSG-008: Export hooks from /hooks/queries/index.ts
+- Exported: useConversations, useConversation, useMessages, useUnreadCount
+- Exported: useSendMessage, useCreateDirectConversation, useMarkAsRead
+- Files: hooks/queries/index.ts
+

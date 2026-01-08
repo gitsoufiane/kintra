@@ -58,3 +58,14 @@ export type {
   UseConnectionsOptions,
   UseConnectionStatusOptions,
 } from "./useConnections";
+
+// Messages hooks
+export {
+  useConversations,
+  useConversation,
+  useMessages,
+  useUnreadCount,
+  useSendMessage,
+  useCreateDirectConversation,
+  useMarkAsRead,
+} from "./useMessages";

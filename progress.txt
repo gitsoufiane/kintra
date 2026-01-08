@@ -83,3 +83,13 @@
 - Reuses existing constants: ACTIVITIES, SKILL_LEVELS
 - Verified both `yarn lint` and `yarn tsc --noEmit` pass
 
+### Iteration 7: Create EmptyPeopleState and people index (PD-006, PD-007)
+- Created `/components/people/EmptyPeopleState.tsx` with:
+  - Users icon in a muted circle
+  - "No people found nearby" heading
+  - Helpful message suggesting to adjust filters or expand distance
+  - Follows same pattern as `EmptyGamesState.tsx` for consistency
+- Created `/components/people/index.ts` with:
+  - Clean exports for `UserCard` and `EmptyPeopleState`
+- Verified both `yarn lint` and `yarn tsc --noEmit` pass
+

@@ -85,3 +85,8 @@ Started fresh: 2026-01-08
 - Exported all 6 message components
 - Files: components/messages/index.ts
 
+## MSG-016: Create /app/messages/_layout.tsx
+- Created Stack layout for messages screens
+- Configures [id] screen with title and back button
+- Files: app/messages/_layout.tsx
+

@@ -159,7 +159,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
 
 ### P5: Messaging - Screens
 
-- [ ] **MSG-016**: Create `/app/messages/_layout.tsx`
+- [x] **MSG-016**: Create `/app/messages/_layout.tsx`
   - Stack layout for messages screens
   - Acceptance: Layout renders
 

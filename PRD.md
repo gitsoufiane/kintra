@@ -174,7 +174,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
   - Mark as read on open
   - Acceptance: Can view and send messages
 
-- [ ] **MSG-019**: Update `/app/(tabs)/_layout.tsx` - Add Messages tab
+- [x] **MSG-019**: Update `/app/(tabs)/_layout.tsx` - Add Messages tab
   - Add Messages tab between Discover and My Hangouts (or appropriate position)
   - Icon: MessageSquare from lucide
   - Badge: Show unread count

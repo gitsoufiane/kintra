@@ -103,3 +103,9 @@ Started fresh: 2026-01-08
 - Keyboard avoiding behavior for iOS
 - Files: app/messages/[id].tsx
 
+## MSG-019: Update /app/(tabs)/_layout.tsx - Add Messages tab
+- Added Messages tab between Discover and My Hangouts
+- Icon: MessageSquare from lucide-react-native
+- Badge: Shows unread count (red dot with number, capped at 99+)
+- Files: app/(tabs)/_layout.tsx
+

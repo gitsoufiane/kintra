@@ -135,10 +135,10 @@ Manage user's hangouts: view created games, track sent join requests, handle rec
 
 **File:** `/hooks/queries/useGameDetails.ts`
 
-| Hook                      | Purpose                |
-| ------------------------- | ---------------------- |
+| Hook                      | Purpose                                             |
+| ------------------------- | --------------------------------------------------- |
 | `useCancelGame(gameId)`   | Cancel game (soft delete), sends push notifications |
-| `useCompleteGame(gameId)` | Complete game mutation                               |
+| `useCompleteGame(gameId)` | Complete game mutation                              |
 
 **File:** `/hooks/queries/useParticipants.ts`
 

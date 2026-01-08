@@ -173,3 +173,17 @@
   - Added import for `ConnectionStatus` type
 - Verified both `yarn lint` and `yarn tsc --noEmit` pass
 
+### Iteration 13: Create connections API functions (CN-003)
+- Created `/lib/queries/api/connections.ts` with:
+  - `ConnectionWithProfiles` interface extending Connection with required requester/receiver profiles
+  - `sendConnectionRequest(receiverId)`: Send a connection request to another user
+  - `respondToConnectionRequest(connectionId, status)`: Accept or reject a connection request
+  - `cancelConnectionRequest(connectionId)`: Cancel a pending request (requester only)
+  - `blockUser(userId)`: Block a user (creates or updates connection to blocked status)
+  - `getConnections(status?)`: Get all connections for current user, optionally filtered by status
+  - `getPendingRequests()`: Get pending connection requests received by current user
+  - `getConnectionStatus(userId)`: Get the connection status between current user and another user
+  - `removeConnection(connectionId)`: Remove/unfriend a connection
+- Follows same patterns as `games.ts` for consistency
+- Verified both `yarn lint` and `yarn tsc --noEmit` pass
+

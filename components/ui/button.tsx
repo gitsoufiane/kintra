@@ -71,7 +71,10 @@ const Button = React.forwardRef<
 });
 Button.displayName = "Button";
 
-type ButtonTextProps = React.ComponentPropsWithoutRef<typeof Text> &
+type ButtonTextProps = Omit<
+  React.ComponentPropsWithoutRef<typeof Text>,
+  "variant"
+> &
   VariantProps<typeof buttonTextVariants>;
 
 const ButtonText = React.forwardRef<

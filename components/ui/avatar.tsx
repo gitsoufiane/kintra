@@ -1,12 +1,15 @@
 import { cn } from "@/lib/utils";
 import * as AvatarPrimitive from "@rn-primitives/avatar";
 
-function Avatar({
-  className,
-  ...props
-}: AvatarPrimitive.RootProps & React.RefAttributes<AvatarPrimitive.RootRef>) {
+type AvatarProps = Omit<AvatarPrimitive.RootProps, "alt"> &
+  React.RefAttributes<AvatarPrimitive.RootRef> & {
+    alt?: string;
+  };
+
+function Avatar({ className, alt = "", ...props }: AvatarProps) {
   return (
     <AvatarPrimitive.Root
+      alt={alt}
       className={cn(
         "relative flex size-10 shrink-0 overflow-hidden rounded-full",
         className,

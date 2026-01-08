@@ -99,3 +99,29 @@
   - People tab is now clickable in the Discover screen
 - Verified both `yarn lint` and `yarn tsc --noEmit` pass
 
+### Iteration 9: Implement People tab content (PD-009)
+- Created `/components/people/SkillLevelFilter.tsx`:
+  - New filter component for skill levels (All Levels, Beginner, Intermediate, Advanced)
+  - Follows same pattern as `ActivityFilter.tsx` for consistency
+  - Horizontal scrollable list of filter chips
+- Updated `/components/people/index.ts`:
+  - Added export for `SkillLevelFilter`
+- Updated `/app/(tabs)/index.tsx`:
+  - Added imports for `UserCard`, `EmptyPeopleState`, `SkillLevelFilter`, `usePeopleNearby`
+  - Added separate filter state for People tab (peopleActivityFilter, peopleSkillFilter, peopleMaxDistance)
+  - Added `usePeopleNearby` hook with filters, only fetches when People tab is active
+  - Added `handleUserPress` handler to navigate to `/profile/[id]`
+  - Renamed game-related variables for clarity (isLoadingGames, isRefetchingGames, refetchGames, isGamesError)
+  - Implemented full `renderPeopleContent()` with:
+    - Location loading state (reuses GameCardSkeletonList)
+    - Location error state (reuses renderLocationError)
+    - People loading state
+    - Error state with retry message
+    - Empty state using EmptyPeopleState component
+    - FlatList of UserCards with pull-to-refresh
+  - Added People tab filters section with:
+    - Activity filter (reuses existing ActivityFilter component)
+    - Skill level filter (new SkillLevelFilter component)
+    - Distance filter (reuses existing DistanceFilter component)
+- Verified both `yarn lint` and `yarn tsc --noEmit` pass
+

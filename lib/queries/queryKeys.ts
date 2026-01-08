@@ -58,7 +58,8 @@ export const queryKeys = {
       maxDistance?: number;
     }) => [...queryKeys.people.lists(), filters] as const,
     details: () => [...queryKeys.people.all, "detail"] as const,
-    detail: (userId: string) => [...queryKeys.people.details(), userId] as const,
+    detail: (userId: string) =>
+      [...queryKeys.people.details(), userId] as const,
   },
 } as const;
 

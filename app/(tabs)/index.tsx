@@ -20,8 +20,13 @@ import {
   EmptyGamesState,
   GameCardSkeletonList,
 } from "@/components/game";
-import { useGames } from "@/hooks/queries";
-import { ActivityType } from "@/types";
+import {
+  UserCard,
+  EmptyPeopleState,
+  SkillLevelFilter,
+} from "@/components/people";
+import { useGames, usePeopleNearby } from "@/hooks/queries";
+import { ActivityType, SkillLevel } from "@/types";
 
 const DISCOVER_SEGMENTS = [
   { label: "Hangouts", value: "hangouts" },
@@ -32,11 +37,19 @@ export default function DiscoverScreen() {
   const router = useRouter();
   const [activeSegment, setActiveSegment] = useState("hangouts");
 
-  // Filter state
+  // Filter state for Hangouts
   const [activityFilter, setActivityFilter] = useState<ActivityType | null>(
     null,
   );
   const [maxDistance, setMaxDistance] = useState(10);
+
+  // Filter state for People
+  const [peopleActivityFilter, setPeopleActivityFilter] =
+    useState<ActivityType | null>(null);
+  const [peopleSkillFilter, setPeopleSkillFilter] = useState<SkillLevel | null>(
+    null,
+  );
+  const [peopleMaxDistance, setPeopleMaxDistance] = useState(10);
 
   // Location state
   const [location, setLocation] = useState<{
@@ -49,16 +62,32 @@ export default function DiscoverScreen() {
   // Fetch games
   const {
     data: games,
-    isLoading,
-    isRefetching,
-    refetch,
-    isError,
+    isLoading: isLoadingGames,
+    isRefetching: isRefetchingGames,
+    refetch: refetchGames,
+    isError: isGamesError,
   } = useGames({
     userLat: location?.lat || 0,
     userLng: location?.lng || 0,
     activityType: activityFilter,
     maxDistance,
     enabled: !!location,
+  });
+
+  // Fetch people
+  const {
+    data: people,
+    isLoading: isLoadingPeople,
+    isRefetching: isRefetchingPeople,
+    refetch: refetchPeople,
+    isError: isPeopleError,
+  } = usePeopleNearby({
+    userLat: location?.lat || 0,
+    userLng: location?.lng || 0,
+    activityType: peopleActivityFilter,
+    skillLevel: peopleSkillFilter,
+    maxDistance: peopleMaxDistance,
+    enabled: !!location && activeSegment === "people",
   });
 
   // Request location permission on mount
@@ -108,6 +137,10 @@ export default function DiscoverScreen() {
     router.push(`/hangout/${gameId}`);
   };
 
+  const handleUserPress = (userId: string) => {
+    router.push(`/profile/${userId}`);
+  };
+
   // Location Permission Error State
   const renderLocationError = () => (
     <View className="flex-1 items-center justify-center px-6">
@@ -144,7 +177,7 @@ export default function DiscoverScreen() {
     }
 
     // Games loading
-    if (isLoading) {
+    if (isLoadingGames) {
       return (
         <View className="mt-4">
           <GameCardSkeletonList count={3} />
@@ -153,7 +186,7 @@ export default function DiscoverScreen() {
     }
 
     // Error state
-    if (isError) {
+    if (isGamesError) {
       return (
         <View className="flex-1 items-center justify-center px-6">
           <Text variant="h3" className="text-center">
@@ -180,7 +213,10 @@ export default function DiscoverScreen() {
           <GameCard game={item} onPress={() => handleGamePress(item.id)} />
         )}
         refreshControl={
-          <RefreshControl refreshing={isRefetching} onRefresh={refetch} />
+          <RefreshControl
+            refreshing={isRefetchingGames}
+            onRefresh={refetchGames}
+          />
         }
         contentContainerStyle={{ paddingBottom: 100 }}
         showsVerticalScrollIndicator={false}
@@ -188,17 +224,69 @@ export default function DiscoverScreen() {
     );
   };
 
-  // People Tab Content (Coming Soon)
-  const renderPeopleContent = () => (
-    <View className="flex-1 items-center justify-center">
-      <Text variant="h3" className="text-muted-foreground">
-        Coming Soon
-      </Text>
-      <Text variant="muted" className="mt-2 text-center">
-        Discover people to share activities with
-      </Text>
-    </View>
-  );
+  // People Tab Content
+  const renderPeopleContent = () => {
+    // Location loading
+    if (isLoadingLocation) {
+      return (
+        <View className="mt-4">
+          <GameCardSkeletonList count={3} />
+        </View>
+      );
+    }
+
+    // Location error
+    if (locationError) {
+      return renderLocationError();
+    }
+
+    // People loading
+    if (isLoadingPeople) {
+      return (
+        <View className="mt-4">
+          <GameCardSkeletonList count={3} />
+        </View>
+      );
+    }
+
+    // Error state
+    if (isPeopleError) {
+      return (
+        <View className="flex-1 items-center justify-center px-6">
+          <Text variant="h3" className="text-center">
+            Something went wrong
+          </Text>
+          <Text variant="muted" className="mt-2 text-center">
+            Failed to load people. Pull down to retry.
+          </Text>
+        </View>
+      );
+    }
+
+    // Empty state
+    if (!people || people.length === 0) {
+      return <EmptyPeopleState />;
+    }
+
+    // People list
+    return (
+      <FlatList
+        data={people}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => (
+          <UserCard user={item} onPress={() => handleUserPress(item.id)} />
+        )}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefetchingPeople}
+            onRefresh={refetchPeople}
+          />
+        }
+        contentContainerStyle={{ paddingBottom: 100 }}
+        showsVerticalScrollIndicator={false}
+      />
+    );
+  };
 
   return (
     <SafeAreaView className="flex-1 bg-white">
@@ -225,6 +313,31 @@ export default function DiscoverScreen() {
             <DistanceFilter
               value={maxDistance}
               onChange={setMaxDistance}
+              className="mt-3"
+            />
+          </>
+        )}
+
+        {activeSegment === "people" && (
+          <>
+            {/* Activity Filter */}
+            <ActivityFilter
+              selected={peopleActivityFilter}
+              onChange={setPeopleActivityFilter}
+              className="mt-4"
+            />
+
+            {/* Skill Level Filter */}
+            <SkillLevelFilter
+              selected={peopleSkillFilter}
+              onChange={setPeopleSkillFilter}
+              className="mt-3"
+            />
+
+            {/* Distance Filter */}
+            <DistanceFilter
+              value={peopleMaxDistance}
+              onChange={setPeopleMaxDistance}
               className="mt-3"
             />
           </>

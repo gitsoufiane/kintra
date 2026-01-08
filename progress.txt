@@ -162,3 +162,14 @@
   - Added table and column comments for documentation
 - Verified both `yarn lint` and `yarn tsc --noEmit` pass
 
+### Iteration 12: Add Connection types (CN-002)
+- Updated `/types/index.ts`:
+  - Added `ConnectionStatus` type: `"pending" | "accepted" | "rejected" | "blocked"`
+  - Added `Connection` interface with all columns from the connections table:
+    - `id`, `requester_id`, `receiver_id`, `status`, `created_at`, `updated_at`
+    - Optional joined data: `requester?: Profile`, `receiver?: Profile`
+- Updated `/lib/queries/api/people.ts`:
+  - Extended `UserWithDistance` interface to include `connection_status?: ConnectionStatus | null`
+  - Added import for `ConnectionStatus` type
+- Verified both `yarn lint` and `yarn tsc --noEmit` pass
+

@@ -1,9 +1,10 @@
 import { supabase } from "@/lib/supabase";
-import { Profile, ActivityType, SkillLevel } from "@/types";
+import { Profile, ActivityType, SkillLevel, ConnectionStatus } from "@/types";
 import { getDistanceKm } from "@/lib/location";
 
 export interface UserWithDistance extends Profile {
   distance: number;
+  connection_status?: ConnectionStatus | null;
 }
 
 export interface FetchPeopleParams {

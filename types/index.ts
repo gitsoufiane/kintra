@@ -12,6 +12,8 @@ export type ParticipantStatus = "pending" | "accepted" | "rejected";
 
 export type SkillLevel = "beginner" | "intermediate" | "advanced";
 
+export type ConnectionStatus = "pending" | "accepted" | "rejected" | "blocked";
+
 export interface ProfileSkillLevel {
   id: string;
   profile_id: string;
@@ -102,4 +104,16 @@ export interface PushToken {
   token: string;
   platform: "ios" | "android";
   created_at: string;
+}
+
+export interface Connection {
+  id: string;
+  requester_id: string;
+  receiver_id: string;
+  status: ConnectionStatus;
+  created_at: string;
+  updated_at: string;
+  // Joined data
+  requester?: Profile;
+  receiver?: Profile;
 }

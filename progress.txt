@@ -285,3 +285,17 @@
   - Added detailed JSDoc comment explaining the visibility filtering behavior
 - Verified both `yarn lint` and `yarn tsc --noEmit` pass
 
+### Iteration 20: Show approximate distances (PR-004)
+- Created `formatApproximateDistance` function in `/lib/location.ts`:
+  - Privacy-friendly distance display for people discovery
+  - Returns approximate ranges instead of exact distances:
+    - "< 1 km" for distances under 1 km
+    - "~1 km", "~2 km", "~3 km", "~5 km", "~8 km", "~10 km", "~15 km", "~20 km" for intermediate distances
+    - "30+ km" for distances 30 km and above
+  - Added JSDoc comment explaining the privacy purpose
+- Updated `/components/people/UserCard.tsx`:
+  - Changed import from `formatDistance` to `formatApproximateDistance`
+  - User distance now displays as approximate (e.g., "~2 km away" instead of "2.3 km away")
+- Kept original `formatDistance` function for precise display in GameCard (game locations are intentionally public)
+- Verified both `yarn lint` and `yarn tsc --noEmit` pass
+

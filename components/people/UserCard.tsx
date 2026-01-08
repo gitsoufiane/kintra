@@ -5,7 +5,7 @@ import { Text } from "@/components/ui/text";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ACTIVITIES, SKILL_LEVELS } from "@/lib/constants";
-import { formatDistance } from "@/lib/location";
+import { formatApproximateDistance } from "@/lib/location";
 import { UserWithDistance } from "@/lib/queries/api/people";
 import { ActivityType, SkillLevel } from "@/types";
 import { ConnectButton } from "./ConnectButton";
@@ -81,7 +81,7 @@ export function UserCard({ user, onPress }: UserCardProps) {
               <View className="mt-1 flex-row items-center gap-1">
                 <MapPin size={12} className="text-muted-foreground" />
                 <Text variant="small" className="text-muted-foreground">
-                  {formatDistance(user.distance)} away
+                  {formatApproximateDistance(user.distance)} away
                 </Text>
               </View>
             </View>

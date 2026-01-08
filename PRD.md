@@ -168,7 +168,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
   - Features: Pull-to-refresh, loading state, empty state
   - Acceptance: Tab shows conversations
 
-- [ ] **MSG-018**: Create `/app/messages/[id].tsx`
+- [x] **MSG-018**: Create `/app/messages/[id].tsx`
   - Conversation thread screen
   - Features: Header with name, message thread, input
   - Mark as read on open

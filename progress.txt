@@ -96,3 +96,10 @@ Started fresh: 2026-01-08
 - Updated ConversationList to accept refreshControl and pass full conversation to onPress
 - Files: app/(tabs)/messages.tsx, components/messages/ConversationList.tsx
 
+## MSG-018: Create /app/messages/[id].tsx
+- Created conversation thread screen
+- Features: Header with name (dynamic based on conversation type), message thread, input
+- Marks conversation as read on open
+- Keyboard avoiding behavior for iOS
+- Files: app/messages/[id].tsx
+

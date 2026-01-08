@@ -137,7 +137,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
   - Features: FlatList with inverted scroll, date separators, infinite scroll
   - Acceptance: Messages display correctly
 
-- [ ] **MSG-012**: Create `/components/messages/ConversationItem.tsx`
+- [x] **MSG-012**: Create `/components/messages/ConversationItem.tsx`
   - Props: `conversation`, `onPress`
   - Display: Avatar, name, last message preview, time, unread indicator
   - Acceptance: Component renders correctly

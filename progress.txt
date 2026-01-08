@@ -65,3 +65,9 @@ Started fresh: 2026-01-08
 - Shows avatars for group (game) conversations only
 - Files: components/messages/MessageThread.tsx
 
+## MSG-012: Create ConversationItem.tsx component
+- Created: ConversationItem component with props: conversation, onPress
+- Display: Avatar (with activity emoji for game chats), name, last message preview, relative time, unread dot indicator
+- Handles both direct and game conversations
+- Files: components/messages/ConversationItem.tsx
+

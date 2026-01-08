@@ -59,3 +59,15 @@
 - Follows existing pattern from games query keys
 - Verified both `yarn lint` and `yarn tsc --noEmit` pass
 
+### Iteration 5: Create usePeople React Query hooks (PD-004)
+- Created `/hooks/queries/usePeople.ts` with:
+  - `UsePeopleNearbyOptions` interface for hook options (userLat, userLng, activityType, skillLevel, maxDistance, enabled)
+  - `usePeopleNearby(options)` hook: fetches nearby people using React Query with proper caching (1 min stale time), only fetches with valid location
+  - `UseUserProfileOptions` interface for user profile hook options (userId, enabled)
+  - `useUserProfile(options)` hook: fetches a single user's profile with 5 min stale time
+- Updated `/hooks/queries/index.ts`:
+  - Added exports for `usePeopleNearby`, `useUserProfile`
+  - Added type exports for `UsePeopleNearbyOptions`, `UseUserProfileOptions`
+- Follows same patterns as `useGames.ts` for consistency
+- Verified both `yarn lint` and `yarn tsc --noEmit` pass
+

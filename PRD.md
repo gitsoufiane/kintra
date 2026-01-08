@@ -35,13 +35,13 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
 - [x] **PD-001**: Add lat/lng columns to profiles table
   - Check if exists first, create migration if needed
   - Acceptance: Migration applies without error
-- [ ] **PD-002**: Create `/lib/queries/api/people.ts`
+- [x] **PD-002**: Create `/lib/queries/api/people.ts`
   - Function: `fetchPeopleNearby(params)` returns `UserWithDistance[]`
   - Acceptance: Function compiles, types correct
-- [ ] **PD-003**: Add people query keys to `/lib/queries/queryKeys.ts`
+- [x] **PD-003**: Add people query keys to `/lib/queries/queryKeys.ts`
   - Pattern: `people.all`, `people.list(filters)`, `people.detail(id)`
   - Acceptance: Keys follow existing pattern
-- [ ] **PD-004**: Create `/hooks/queries/usePeople.ts`
+- [x] **PD-004**: Create `/hooks/queries/usePeople.ts`
   - Hook: `usePeopleNearby(options)` using React Query
   - Acceptance: Hook works with proper caching
 

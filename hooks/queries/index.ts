@@ -36,3 +36,7 @@ export {
 
 // Account hooks
 export { useDeleteAccount } from "./useAccount";
+
+// People hooks
+export { usePeopleNearby, useUserProfile } from "./usePeople";
+export type { UsePeopleNearbyOptions, UseUserProfileOptions } from "./usePeople";

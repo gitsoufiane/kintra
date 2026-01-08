@@ -147,7 +147,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
   - Features: FlatList of ConversationItems, sorted by recent
   - Acceptance: List renders correctly
 
-- [ ] **MSG-014**: Create `/components/messages/EmptyConversations.tsx`
+- [x] **MSG-014**: Create `/components/messages/EmptyConversations.tsx`
   - Message: "No conversations yet. Connect with people to start chatting!"
   - Acceptance: Component renders
 

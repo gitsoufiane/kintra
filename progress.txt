@@ -76,3 +76,8 @@ Started fresh: 2026-01-08
 - Features: FlatList of ConversationItems, sorted by most recent message
 - Files: components/messages/ConversationList.tsx
 
+## MSG-014: Create EmptyConversations.tsx component
+- Created: EmptyConversations component following existing empty state pattern
+- Message: "No conversations yet. Connect with people to start chatting!"
+- Files: components/messages/EmptyConversations.tsx
+

@@ -2,12 +2,17 @@ import React from "react";
 import { View, ScrollView, ActivityIndicator, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter, Stack } from "expo-router";
-import { ChevronLeft, MapPin } from "lucide-react-native";
+import { ChevronLeft, MapPin, MessageSquare } from "lucide-react-native";
 import { Image } from "expo-image";
 import { Text } from "@/components/ui/text";
 import { Section } from "@/components/ui/section";
 import { Card } from "@/components/ui/card";
+import { Button, ButtonText } from "@/components/ui/button";
 import { useUserProfile } from "@/hooks/queries/usePeople";
+import {
+  useConnectionStatus,
+  useCreateDirectConversation,
+} from "@/hooks/queries";
 import { ActivityBadgeList } from "@/components/profile";
 import { formatDistanceToNow } from "date-fns";
 
@@ -32,6 +37,25 @@ export default function UserProfileScreen() {
     userId: id || "",
     enabled: !!id,
   });
+
+  const { data: connectionStatus } = useConnectionStatus({
+    userId: id || "",
+    enabled: !!id,
+  });
+
+  const createConversation = useCreateDirectConversation();
+
+  const isConnected = connectionStatus?.status === "accepted";
+
+  const handleMessage = async () => {
+    if (!id) return;
+    try {
+      const conversation = await createConversation.mutateAsync(id);
+      router.push(`/messages/${conversation.id}`);
+    } catch (error) {
+      console.error("Failed to create conversation:", error);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -129,6 +153,23 @@ export default function UserProfileScreen() {
                 </Text>
               )}
             </View>
+
+            {/* Message button - only for connected users */}
+            {isConnected && (
+              <Button
+                onPress={handleMessage}
+                disabled={createConversation.isPending}
+                className="mt-2 min-w-[140px]"
+              >
+                <MessageSquare
+                  size={18}
+                  className="mr-2 text-primary-foreground"
+                />
+                <ButtonText>
+                  {createConversation.isPending ? "Opening..." : "Message"}
+                </ButtonText>
+              </Button>
+            )}
           </View>
 
           {/* Member Since */}

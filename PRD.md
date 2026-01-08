@@ -184,7 +184,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
 
 ### P6: Messaging - Integration
 
-- [ ] **MSG-020**: Add Message button to `/app/profile/[id].tsx`
+- [x] **MSG-020**: Add Message button to `/app/profile/[id].tsx`
   - Show "Message" button only for connected users
   - Navigate to conversation on press
   - Acceptance: Can start conversation from profile

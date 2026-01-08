@@ -109,3 +109,10 @@ Started fresh: 2026-01-08
 - Badge: Shows unread count (red dot with number, capped at 99+)
 - Files: app/(tabs)/_layout.tsx
 
+## MSG-020: Add Message button to /app/profile/[id].tsx
+- Added Message button that shows only for connected users (status === "accepted")
+- Uses useConnectionStatus to check connection status
+- Uses useCreateDirectConversation to create/get conversation and navigate
+- Navigates to /messages/[id] on press
+- Files: app/profile/[id].tsx
+

@@ -215,3 +215,21 @@
 - Follows same patterns as `useParticipants.ts` for consistency
 - Verified both `yarn lint` and `yarn tsc --noEmit` pass
 
+### Iteration 15: Create ConnectButton component (CN-005)
+- Created `/components/people/ConnectButton.tsx` with:
+  - `ConnectButtonProps` interface: userId, optional initialConnection, compact mode
+  - Handles all connection states:
+    - No connection: "Connect" button with UserPlus icon
+    - Pending (as requester): "Pending" button with Clock icon, can cancel
+    - Pending (as receiver): "Accept" + "Reject" buttons
+    - Connected: "Connected" status with UserCheck icon
+    - Blocked: Hidden (returns null)
+  - Uses connection hooks: `useConnectionStatus`, `useSendConnection`, `useRespondToConnection`, `useCancelConnection`
+  - Loading states with ActivityIndicator
+  - Disabled states during mutations
+  - Compact mode option for smaller buttons
+  - Prevents showing on own profile
+- Updated `/components/people/index.ts`:
+  - Added export for `ConnectButton`
+- Verified both `yarn lint` and `yarn tsc --noEmit` pass
+

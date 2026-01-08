@@ -47,71 +47,71 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
 
 ### P2: People Discovery - UI Components
 
-- [ ] **PD-005**: Create `/components/people/UserCard.tsx`
+- [x] **PD-005**: Create `/components/people/UserCard.tsx`
   - Display: avatar, name, activity emoji, skill level, distance
   - Props: `UserWithDistance`, `onPress`
   - Acceptance: Renders without errors
-- [ ] **PD-006**: Create `/components/people/EmptyPeopleState.tsx`
+- [x] **PD-006**: Create `/components/people/EmptyPeopleState.tsx`
   - Message: "No people found nearby"
   - Acceptance: Component renders
-- [ ] **PD-007**: Create `/components/people/index.ts`
+- [x] **PD-007**: Create `/components/people/index.ts`
   - Export all people components
   - Acceptance: Clean exports
 
 ### P3: People Discovery - Screen Integration
 
-- [ ] **PD-008**: Enable People segment in `/app/(tabs)/index.tsx`
+- [x] **PD-008**: Enable People segment in `/app/(tabs)/index.tsx`
   - Remove `disabled: true` from People segment
   - Acceptance: Tab is clickable
-- [ ] **PD-009**: Implement People tab content
+- [x] **PD-009**: Implement People tab content
   - Activity filter (reuse existing)
   - Skill filter chips
   - Distance slider (reuse DistanceFilter)
   - FlatList of UserCards
   - Acceptance: Tab shows filtered users
-- [ ] **PD-010**: Create `/app/profile/[id].tsx`
+- [x] **PD-010**: Create `/app/profile/[id].tsx`
   - View another user's profile (read-only)
   - Show: avatar, name, bio, activities, skill levels
   - Acceptance: Can view any user profile
 
 ### P4: Connections System
 
-- [ ] **CN-001**: Create connections table via migration
+- [x] **CN-001**: Create connections table via migration
   - Columns: id, requester_id, receiver_id, status, timestamps
   - RLS: Users see own connections, can create/update own
   - Acceptance: Migration applies, RLS works
-- [ ] **CN-002**: Add Connection types to `/types/index.ts`
+- [x] **CN-002**: Add Connection types to `/types/index.ts`
   - Types: `ConnectionStatus`, `Connection`, `UserWithDistance` (extend)
   - Acceptance: Types compile
-- [ ] **CN-003**: Create `/lib/queries/api/connections.ts`
+- [x] **CN-003**: Create `/lib/queries/api/connections.ts`
   - Functions: sendRequest, respond, cancel, getConnections
   - Acceptance: Functions compile
-- [ ] **CN-004**: Create `/hooks/queries/useConnections.ts`
+- [x] **CN-004**: Create `/hooks/queries/useConnections.ts`
   - Hooks: useSendConnection, useRespondToConnection, useConnections
   - Acceptance: Hooks work with optimistic updates
-- [ ] **CN-005**: Create `/components/people/ConnectButton.tsx`
+- [x] **CN-005**: Create `/components/people/ConnectButton.tsx`
   - States: Connect, Pending, Connected, Accept/Reject
   - Acceptance: All states render correctly
-- [ ] **CN-006**: Integrate connection status into UserCard
+- [x] **CN-006**: Integrate connection status into UserCard
   - Show connection button/status on each card
   - Acceptance: Status displays correctly
 
 ### P5: Privacy & Polish
 
-- [ ] **PR-001**: Add visibility column to profiles
+- [x] **PR-001**: Add visibility column to profiles
   - Values: public, connections, private
   - Default: public
   - Acceptance: Migration applies
-- [ ] **PR-002**: Add visibility setting to settings screen
+- [x] **PR-002**: Add visibility setting to settings screen
   - Location: `/app/settings/index.tsx`
   - Acceptance: Setting saves to database
-- [ ] **PR-003**: Filter discovery by visibility
+- [x] **PR-003**: Filter discovery by visibility
   - Private profiles hidden, connections-only filtered
   - Acceptance: Filtering works
-- [ ] **PR-004**: Show approximate distances
+- [x] **PR-004**: Show approximate distances
   - Display: "< 1 km", "~2 km", "~5 km", "10+ km"
   - Acceptance: Privacy-friendly display
-- [ ] **FIN-001**: Final verification
+- [x] **FIN-001**: Final verification
   - `yarn lint` passes
   - `yarn tsc --noEmit` passes
   - All features work end-to-end

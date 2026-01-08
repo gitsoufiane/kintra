@@ -71,3 +71,8 @@ Started fresh: 2026-01-08
 - Handles both direct and game conversations
 - Files: components/messages/ConversationItem.tsx
 
+## MSG-013: Create ConversationList.tsx component
+- Created: ConversationList component with props: conversations, onPress
+- Features: FlatList of ConversationItems, sorted by most recent message
+- Files: components/messages/ConversationList.tsx
+

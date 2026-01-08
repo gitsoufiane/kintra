@@ -142,7 +142,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
   - Display: Avatar, name, last message preview, time, unread indicator
   - Acceptance: Component renders correctly
 
-- [ ] **MSG-013**: Create `/components/messages/ConversationList.tsx`
+- [x] **MSG-013**: Create `/components/messages/ConversationList.tsx`
   - Props: `conversations`, `onPress`
   - Features: FlatList of ConversationItems, sorted by recent
   - Acceptance: List renders correctly

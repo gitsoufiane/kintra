@@ -59,3 +59,9 @@ Started fresh: 2026-01-08
 - Features: Text input, send button, disabled state, cannot send empty messages
 - Files: components/messages/MessageInput.tsx
 
+## MSG-011: Create MessageThread.tsx component
+- Created: MessageThread component with props: messages, currentUserId, conversationType, onLoadMore, isLoadingMore, hasMore
+- Features: Inverted FlatList for chat scroll, date separators (Today/Yesterday/full date), infinite scroll support
+- Shows avatars for group (game) conversations only
+- Files: components/messages/MessageThread.tsx
+

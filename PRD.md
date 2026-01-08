@@ -132,7 +132,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
   - Validation: Cannot send empty messages
   - Acceptance: Input works correctly
 
-- [ ] **MSG-011**: Create `/components/messages/MessageThread.tsx`
+- [x] **MSG-011**: Create `/components/messages/MessageThread.tsx`
   - Props: `messages`, `currentUserId`, `onLoadMore?`
   - Features: FlatList with inverted scroll, date separators, infinite scroll
   - Acceptance: Messages display correctly

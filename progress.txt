@@ -32,3 +32,8 @@ Started fresh: 2026-01-08
 - Added: addParticipant(conversationId, userId), removeParticipant(conversationId, userId)
 - Files: lib/queries/api/messages.ts
 
+## MSG-006: Create /hooks/queries/useMessages.ts - Query hooks
+- Added: useConversations(), useConversation(id), useMessages(conversationId), useUnreadCount()
+- useMessages uses useInfiniteQuery for infinite scroll pagination
+- Files: hooks/queries/useMessages.ts
+

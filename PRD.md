@@ -97,7 +97,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
 
 ### P3: Messaging - React Query Hooks
 
-- [ ] **MSG-006**: Create `/hooks/queries/useMessages.ts` - Query hooks
+- [x] **MSG-006**: Create `/hooks/queries/useMessages.ts` - Query hooks
   - Hooks:
     - `useConversations()`: Fetch all conversations
     - `useConversation(id)`: Fetch single conversation

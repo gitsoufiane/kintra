@@ -2,7 +2,7 @@
 
 ## Vision
 
-KINTRA is a mobile app that helps people find players for local activities. Users can create games/hangouts, discover nearby activities, and request to join others' games.
+KINTRA is a mobile app that helps people find players for local activities. Users can create games/hangouts, discover nearby activities, connect with other players, and communicate with their connections and game participants.
 
 ---
 
@@ -22,12 +22,15 @@ KINTRA is a mobile app that helps people find players for local activities. User
 ### Core Features
 
 1. **Authentication** - Email/password sign in and sign up
-2. **User Profiles** - Avatar, bio, preferred activities, skill levels
+2. **User Profiles** - Avatar, bio, preferred activities, skill levels, location
 3. **Game Creation** - Create hangouts with activity, location, date, skill level
 4. **Game Discovery** - Browse nearby games, filter by activity and distance
-5. **My Hangouts** - Manage created games, sent/received requests
-6. **Game Details** - View details, join/leave games, manage participants
-7. **Push Notifications** - Alerts for accepted requests, cancellations
+5. **People Discovery** - Browse nearby users, filter by activity and skill level
+6. **Connections** - Send/accept connection requests, manage connections
+7. **Messaging** - Direct messages with connections, game group chats
+8. **My Hangouts** - Manage created games, sent/received requests
+9. **Game Details** - View details, join/leave games, manage participants
+10. **Push Notifications** - Alerts for requests, messages, game updates
 
 ---
 
@@ -64,7 +67,9 @@ KINTRA is a mobile app that helps people find players for local activities. User
 │  │  • User object      │    │  • Games                    │ │
 │  │  • Location picker  │    │  • Participants             │ │
 │  │  • UI state         │    │  • Skill levels             │ │
-│  │                     │    │                             │ │
+│  │                     │    │  • Connections              │ │
+│  │                     │    │  • Conversations            │ │
+│  │                     │    │  • Messages                 │ │
 │  └─────────────────────┘    └─────────────────────────────┘ │
 │                                      │                       │
 ├──────────────────────────────────────┼───────────────────────┤
@@ -76,6 +81,75 @@ KINTRA is a mobile app that helps people find players for local activities. User
 └─────────────────────────────────────────────────────────────┘
 ```
 
+### Database Schema Overview
+
+```mermaid
+erDiagram
+    profiles ||--o{ games : creates
+    profiles ||--o{ game_participants : joins
+    profiles ||--o{ profile_skill_levels : has
+    profiles ||--o{ connections : sends
+    profiles ||--o{ connections : receives
+    profiles ||--o{ conversation_participants : participates
+    profiles ||--o{ messages : sends
+    profiles ||--o{ push_tokens : owns
+
+    games ||--o{ game_participants : contains
+    games ||--o| conversations : has_chat
+
+    conversations ||--o{ conversation_participants : includes
+    conversations ||--o{ messages : contains
+
+    profiles {
+        uuid id PK
+        text display_name
+        text avatar_url
+        text bio
+        text[] preferred_activities
+        float lat
+        float lng
+        text city
+        text state
+        text visibility
+    }
+
+    games {
+        uuid id PK
+        uuid creator_id FK
+        text activity_type
+        text title
+        text description
+        text location_name
+        float location_lat
+        float location_lng
+        timestamp scheduled_at
+        int max_players
+        int current_players
+        text skill_level
+        text status
+    }
+
+    connections {
+        uuid id PK
+        uuid requester_id FK
+        uuid receiver_id FK
+        text status
+    }
+
+    conversations {
+        uuid id PK
+        text type
+        uuid game_id FK
+    }
+
+    messages {
+        uuid id PK
+        uuid conversation_id FK
+        uuid sender_id FK
+        text content
+    }
+```
+
 ### File Structure
 
 ```
@@ -83,7 +157,8 @@ app/
 ├── _layout.tsx              # Root layout with providers
 ├── (tabs)/
 │   ├── _layout.tsx          # Tab navigator
-│   ├── index.tsx            # Discover (Home)
+│   ├── index.tsx            # Discover (Hangouts + People)
+│   ├── messages.tsx         # Messages list
 │   ├── my-hangouts.tsx      # My Hangouts
 │   └── profile.tsx          # Profile
 ├── auth/
@@ -100,13 +175,22 @@ app/
 │       └── edit.tsx
 ├── profile/
 │   ├── _layout.tsx
-│   └── edit.tsx
+│   ├── edit.tsx             # Edit own profile
+│   └── [id].tsx             # View other user's profile
+├── messages/
+│   ├── _layout.tsx          # Messages stack
+│   └── [id].tsx             # Conversation thread
 └── settings/
-    └── _layout.tsx
+    ├── _layout.tsx
+    ├── index.tsx
+    ├── privacy.tsx
+    └── terms.tsx
 
 components/
 ├── game/                    # Game-related components
 ├── hangout/                 # Hangout management components
+├── people/                  # People discovery components
+├── messages/                # Messaging components
 ├── profile/                 # Profile components
 ├── settings/                # Settings components
 └── ui/                      # Base UI components
@@ -117,7 +201,10 @@ hooks/
     ├── useGames.ts
     ├── useGameDetails.ts
     ├── useMyGames.ts
-    └── useParticipants.ts
+    ├── useParticipants.ts
+    ├── usePeople.ts
+    ├── useConnections.ts
+    └── useMessages.ts
 
 lib/
 ├── supabase.ts              # Supabase client
@@ -126,12 +213,16 @@ lib/
 ├── location.ts              # Location utilities
 ├── date.ts                  # Date formatting
 ├── validation.ts            # Zod schemas
+├── notifications.ts         # Push notification utilities
 └── queries/
     ├── queryKeys.ts         # Query key factory
     └── api/                 # API functions
         ├── games.ts
         ├── profiles.ts
         ├── participants.ts
+        ├── people.ts
+        ├── connections.ts
+        ├── messages.ts
         └── pushTokens.ts
 
 stores/
@@ -160,14 +251,27 @@ flowchart TB
 
     subgraph Tabs["Tab Navigator"]
         T1["Discover"]
-        T2["My Hangouts"]
-        T3["Profile"]
+        T2["Messages"]
+        T3["My Hangouts"]
+        T4["Profile"]
     end
 
     subgraph Discover["Discover"]
-        D1[Browse Games] --> D2[Game Details]
+        direction TB
+        D0[Segment Control]
+        D0 --> D1[Hangouts Tab]
+        D0 --> D5[People Tab]
+        D1 --> D2[Game Details]
         D1 --> D3[Activity Filter]
         D1 --> D4[Distance Filter]
+        D5 --> D6[User Card]
+        D6 --> D7[View Profile]
+        D6 --> D8[Connect]
+    end
+
+    subgraph Messages["Messages"]
+        MSG1[Conversation List]
+        MSG1 --> MSG2[Chat Thread]
     end
 
     subgraph MyHangouts["My Hangouts"]
@@ -178,13 +282,60 @@ flowchart TB
 
     subgraph Profile["Profile"]
         P1[View Profile] --> P2[Edit Profile]
-        P1 --> P3[Sign Out]
+        P1 --> P3[Settings]
+        P3 --> P4[Sign Out]
     end
 
     Auth --> Tabs
     T1 --> Discover
-    T2 --> MyHangouts
-    T3 --> Profile
+    T2 --> Messages
+    T3 --> MyHangouts
+    T4 --> Profile
+```
+
+---
+
+## User Journey Map
+
+```mermaid
+flowchart TB
+    START([App Launch]) --> AUTH{Authenticated?}
+    AUTH -->|No| SIGNIN[Sign In / Sign Up]
+    SIGNIN --> AUTH
+    AUTH -->|Yes| HOME
+
+    subgraph HOME[Main Experience]
+        direction TB
+        DISCOVER[Discover Games & People]
+        MESSAGES[Chat with Connections]
+        HANGOUTS[Manage My Games]
+        PROFILE[View/Edit Profile]
+    end
+
+    subgraph GAME_FLOW[Game Flow]
+        DISCOVER --> BROWSE_GAMES[Browse Nearby Games]
+        BROWSE_GAMES --> VIEW_GAME[View Game Details]
+        VIEW_GAME --> JOIN[Request to Join]
+        JOIN --> PENDING[Wait for Acceptance]
+        PENDING --> ACCEPTED[Join Game Chat]
+        ACCEPTED --> PLAY[Play Activity!]
+    end
+
+    subgraph PEOPLE_FLOW[People Flow]
+        DISCOVER --> BROWSE_PEOPLE[Browse Nearby People]
+        BROWSE_PEOPLE --> VIEW_USER[View User Profile]
+        VIEW_USER --> CONNECT[Send Connection Request]
+        CONNECT --> CONNECTED[Connection Accepted]
+        CONNECTED --> MESSAGE[Start Conversation]
+    end
+
+    subgraph HOST_FLOW[Host Flow]
+        HANGOUTS --> CREATE[Create Hangout]
+        CREATE --> WAIT_REQUESTS[Wait for Join Requests]
+        WAIT_REQUESTS --> ACCEPT[Accept Players]
+        ACCEPT --> GAME_CHAT[Game Group Chat]
+        GAME_CHAT --> HOST_PLAY[Play Activity!]
+    end
 ```
 
 ---
@@ -208,11 +359,41 @@ User Location → useGames(lat, lng, filters) → fetchGames()
 User taps "Join" → useJoinGame.mutate()
     → INSERT game_participants (status='pending')
     → Optimistic: Show "Request Pending"
+    → Push notification to host: "New join request!"
 
 Host accepts → useAcceptRequest.mutate()
     → UPDATE status='accepted'
     → RPC increment_players()
-    → Send push notification
+    → Add to game conversation
+    → Push notification: "You're in!"
+```
+
+### Connection Flow
+
+```
+User A taps "Connect" → useSendConnection.mutate()
+    → INSERT connections (status='pending')
+    → Push notification to User B: "Connection request"
+
+User B accepts → useRespondToConnection.mutate()
+    → UPDATE status='accepted'
+    → Push notification to User A: "Connected!"
+    → Can now start direct message
+```
+
+### Messaging Flow
+
+```
+Connected users → Start conversation
+    → CREATE conversation (type='direct')
+    → INSERT conversation_participants
+    → INSERT messages
+    → Push notification: "New message"
+
+Game participants → Game chat auto-created
+    → Conversation (type='game', game_id=X)
+    → All accepted participants added
+    → Group messaging enabled
 ```
 
 ---
@@ -253,7 +434,21 @@ queryKeys = {
     current: () => [...queryKeys.profiles.all, "current"],
     detail: (id) => [...queryKeys.profiles.all, id],
   },
-  // ...
+  people: {
+    all: ["people"],
+    list: (filters) => [...queryKeys.people.all, "list", filters],
+  },
+  connections: {
+    all: ["connections"],
+    list: () => [...queryKeys.connections.all, "list"],
+    status: (userId) => [...queryKeys.connections.all, "status", userId],
+  },
+  conversations: {
+    all: ["conversations"],
+    list: () => [...queryKeys.conversations.all, "list"],
+    detail: (id) => [...queryKeys.conversations.all, id],
+    messages: (id) => [...queryKeys.conversations.detail(id), "messages"],
+  },
 };
 ```
 
@@ -280,16 +475,18 @@ PRD 01 (Database)
     → PRD 07 (Game Details)
     → PRD 08 (Notifications)
     → PRD 09 (Settings)
-    → PRD 10 (People Discovery - Future)
+    → PRD 10 (People Discovery)
+    → PRD 11 (Messaging)
 ```
 
 ---
 
 ## Future Roadmap
 
-- **People Discovery** - Browse users by activity/location
-- **Chat/Messaging** - In-app communication
 - **Ratings & Reviews** - Post-game feedback
-- **Social Features** - Friends, follow, activity feed
+- **Social Features** - Activity feed, followers
 - **Game Pricing** - Paid activities support
 - **Recurring Games** - Weekly/monthly hangouts
+- **Image Messages** - Photo sharing in chat
+- **Voice Messages** - Audio messages
+- **Event Discovery** - Public events and tournaments

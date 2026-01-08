@@ -28,6 +28,15 @@ YELLOW='\033[1;33m'
 RED='\033[0;31m'
 NC='\033[0m'
 
+# Notification (macOS)
+notify() {
+  if command -v terminal-notifier &> /dev/null; then
+    terminal-notifier -title "Ralph Loop" -message "$1" -sound default
+  else
+    osascript -e "display notification \"$1\" with title \"Ralph Loop\"" 2>/dev/null || true
+  fi
+}
+
 # Log file for this run
 LOG_FILE="ralph-$(date '+%Y%m%d-%H%M%S').log"
 
@@ -66,26 +75,35 @@ for ((i=1; i<=$1; i++)); do
   claude --dangerously-skip-permissions --verbose -p \
 "@PRD.md @progress.txt @CLAUDE.md
 
-## Your Task This Iteration
+## PHILOSOPHY: What Makes a Good Implementation
 
-1. READ PRD.md - find the FIRST unchecked task (marked with '- [ ]')
-2. IMPLEMENT that ONE task completely
-3. VERIFY by running: yarn lint && yarn tsc --noEmit
-4. If verification FAILS: FIX the errors, do NOT proceed with broken code
-5. UPDATE progress.txt - append what you did (task ID, files changed)
-6. GIT COMMIT with message: 'feat: <task-id> <description>'
+A good implementation:
+- Solves exactly what the task asks for - no more, no less
+- Follows existing patterns in the codebase (check similar features first)
+- Passes all quality gates (lint, types) on first try
+- Is minimal and focused - don't refactor unrelated code
 
-## Critical Rules
-- ONE task per iteration only
-- Each commit MUST pass lint and tsc
-- If you break the build, fix it before committing
-- Check the box in PRD.md after completing: change '- [ ]' to '- [x]'
+PRIORITIZE: User-facing features, fixing broken functionality, following PRD specs exactly
+DEPRIORITIZE: Refactoring, adding 'nice to have' improvements, over-engineering
 
-## Completion
+## PROCESS (One Task Per Iteration)
+
+1. Read PRD.md - find the FIRST unchecked task '- [ ]'
+2. Understand the task completely before writing code
+3. Check existing patterns (similar features, existing components)
+4. Implement the ONE task - minimal changes only
+5. Run: yarn lint && yarn tsc --noEmit
+6. If errors: FIX them immediately, do not proceed broken
+7. Update progress.txt - append super-concise notes (task ID, what changed)
+8. Check the box in PRD.md: '- [ ]' -> '- [x]'
+9. Git commit: '<task-type>: <task-id> <description>'
+
+## COMPLETION
+
 If ALL tasks in PRD.md show '[x]', output exactly:
 <promise>COMPLETE</promise>
 
-Now begin. Pick the first unchecked task and implement it.
+Begin now. Pick the first unchecked task.
 " 2>&1 | tee "$temp_file"
   exit_code=$?
   set -e
@@ -109,6 +127,7 @@ Now begin. Pick the first unchecked task and implement it.
     log "  Successful iterations: $successful_iterations"
     log "  Total time: $((total_time / 60))m $((total_time % 60))s"
     log "========================================${NC}"
+    notify "All tasks complete after $i iterations!"
     exit 0
   fi
 
@@ -124,6 +143,7 @@ Now begin. Pick the first unchecked task and implement it.
       log "  Check progress.txt and git log for status"
       log "  Review $LOG_FILE for details"
       log "========================================${NC}"
+      notify "Stopped after $consecutive_failures consecutive failures"
       exit 1
     fi
   else
@@ -143,3 +163,4 @@ log "  Total time: $((total_time / 60))m $((total_time % 60))s"
 log "  Some tasks may still be pending"
 log "  Check PRD.md for remaining tasks"
 log "========================================${NC}"
+notify "Completed $1 iterations - check PRD.md for remaining tasks"

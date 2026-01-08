@@ -121,3 +121,46 @@ export interface Connection {
   requester?: Profile;
   receiver?: Profile;
 }
+
+// Messaging types
+export type ConversationType = "direct" | "game";
+
+export interface Conversation {
+  id: string;
+  type: ConversationType;
+  game_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ConversationParticipant {
+  id: string;
+  conversation_id: string;
+  user_id: string;
+  last_read_at: string | null;
+  joined_at: string;
+  // Joined data
+  user?: Profile;
+}
+
+export interface Message {
+  id: string;
+  conversation_id: string;
+  sender_id: string;
+  content: string;
+  created_at: string;
+}
+
+export interface ConversationWithDetails extends Conversation {
+  participants: ConversationParticipant[];
+  last_message?: Message;
+  unread_count?: number;
+  // For direct conversations, the other user's profile
+  other_user?: Profile;
+  // For game conversations, the game details
+  game?: Game;
+}
+
+export interface MessageWithSender extends Message {
+  sender: Profile;
+}

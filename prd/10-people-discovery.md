@@ -1,10 +1,10 @@
-# PRD 10: People Discovery (Future Feature)
+# PRD 10: People Discovery
 
 ## Overview
 
 Discover and connect with people who share your activity interests. Browse users by preferred activities, skill levels, and location to find potential playing partners.
 
-**Status:** Future Feature (Currently shows "Coming Soon" placeholder)
+**Status:** Implemented
 
 ---
 
@@ -424,18 +424,62 @@ For privacy, show approximate distance only:
 
 ---
 
+## Block User Flow
+
+### How to Block a User
+
+1. Navigate to user's profile (`/profile/[id]`)
+2. Tap "..." menu or block button
+3. Confirm block action
+4. User is blocked and hidden from discovery
+
+### What Happens When You Block Someone
+
+- They are immediately hidden from your People discovery
+- Any existing connection is removed
+- Their connection request is automatically rejected
+- You won't see their games in discovery
+- They won't see you in their People discovery
+- Existing game participations are not affected
+
+### Unblocking
+
+- Go to Settings → Blocked Users
+- Tap "Unblock" next to user
+- User will reappear in discovery (if visibility allows)
+
+---
+
+## Report User (Future)
+
+For safety, users should be able to report inappropriate behavior.
+
+**Planned Flow:**
+1. Tap "Report" from profile or long-press menu
+2. Select reason (harassment, spam, inappropriate content, other)
+3. Optional: add description
+4. Submit report
+
+**Backend Handling:**
+- Store reports in `user_reports` table
+- Admin dashboard for review
+- Multiple reports may trigger automatic hiding
+
+---
+
 ## Acceptance Criteria
 
-- [ ] People tab shows nearby users
-- [ ] Activity filter works
-- [ ] Skill level filter works
-- [ ] Distance filter works
-- [ ] Users sorted by distance
-- [ ] User cards show relevant info
-- [ ] Tap card opens profile
-- [ ] Can send connection request
-- [ ] Can accept/reject requests
-- [ ] Can view connections list
-- [ ] Privacy settings work
-- [ ] Blocked users hidden
-- [ ] No TypeScript errors
+- [x] People tab shows nearby users
+- [x] Activity filter works
+- [x] Skill level filter works
+- [x] Distance filter works
+- [x] Users sorted by distance
+- [x] User cards show relevant info
+- [x] Tap card opens profile
+- [x] Can send connection request
+- [x] Can accept/reject requests
+- [x] Can view connections list
+- [x] Privacy settings work (visibility)
+- [x] Blocked users hidden from discovery
+- [x] Approximate distances for privacy
+- [x] No TypeScript errors

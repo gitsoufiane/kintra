@@ -233,3 +233,16 @@
   - Added export for `ConnectButton`
 - Verified both `yarn lint` and `yarn tsc --noEmit` pass
 
+### Iteration 16: Integrate connection status into UserCard (CN-006)
+- Updated `/components/people/UserCard.tsx`:
+  - Added import for `ConnectButton` component
+  - Added `ConnectButton` to the right side of the card with `compact` mode
+  - Button shows connection state for each user:
+    - "Connect" for no connection
+    - "Pending" for sent requests (can cancel)
+    - "Accept/Reject" for received requests
+    - "Connected" for accepted connections
+  - Connection status is fetched automatically via `useConnectionStatus` hook in ConnectButton
+- Layout: Avatar | User Info (name, activity, distance) | Connect Button
+- Verified both `yarn lint` and `yarn tsc --noEmit` pass
+

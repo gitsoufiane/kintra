@@ -8,6 +8,7 @@ import { ACTIVITIES, SKILL_LEVELS } from "@/lib/constants";
 import { formatDistance } from "@/lib/location";
 import { UserWithDistance } from "@/lib/queries/api/people";
 import { ActivityType, SkillLevel } from "@/types";
+import { ConnectButton } from "./ConnectButton";
 
 interface UserCardProps {
   user: UserWithDistance;
@@ -83,6 +84,11 @@ export function UserCard({ user, onPress }: UserCardProps) {
                   {formatDistance(user.distance)} away
                 </Text>
               </View>
+            </View>
+
+            {/* Connection button */}
+            <View>
+              <ConnectButton userId={user.id} compact />
             </View>
           </View>
         </CardContent>

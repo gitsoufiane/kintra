@@ -54,3 +54,8 @@ Started fresh: 2026-01-08
 - Shows avatar/sender name in group chats, timestamp for all messages
 - Files: components/messages/MessageBubble.tsx
 
+## MSG-010: Create MessageInput.tsx component
+- Created: MessageInput component with props: onSend, disabled, placeholder
+- Features: Text input, send button, disabled state, cannot send empty messages
+- Files: components/messages/MessageInput.tsx
+

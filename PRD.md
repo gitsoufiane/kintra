@@ -126,7 +126,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
   - Styling: Right-aligned blue for own, left-aligned gray for others
   - Acceptance: Component renders correctly
 
-- [ ] **MSG-010**: Create `/components/messages/MessageInput.tsx`
+- [x] **MSG-010**: Create `/components/messages/MessageInput.tsx`
   - Props: `onSend`, `disabled?`, `placeholder?`
   - Features: Text input, send button, disabled state
   - Validation: Cannot send empty messages

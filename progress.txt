@@ -81,3 +81,7 @@ Started fresh: 2026-01-08
 - Message: "No conversations yet. Connect with people to start chatting!"
 - Files: components/messages/EmptyConversations.tsx
 
+## MSG-015: Create /components/messages/index.ts
+- Exported all 6 message components
+- Files: components/messages/index.ts
+

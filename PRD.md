@@ -151,7 +151,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
   - Message: "No conversations yet. Connect with people to start chatting!"
   - Acceptance: Component renders
 
-- [ ] **MSG-015**: Create `/components/messages/index.ts`
+- [x] **MSG-015**: Create `/components/messages/index.ts`
   - Export all message components
   - Acceptance: Clean exports
 

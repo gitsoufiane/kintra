@@ -21,3 +21,9 @@ Started fresh: 2026-01-08
 - Created: getOrCreateDirectConversation(userId), getDirectConversation(userId)
 - Files: lib/queries/api/messages.ts
 
+## MSG-004: Add message functions to messages.ts
+- Added: getMessages(conversationId, limit?, before?) - with pagination support
+- Added: sendMessage(conversationId, content) - sends message and updates conversation timestamp
+- Added: updateLastRead(conversationId) - marks conversation as read
+- Files: lib/queries/api/messages.ts
+

@@ -77,7 +77,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
     - `getDirectConversation(userId)`: Get existing direct conversation
   - Acceptance: Functions compile, types correct
 
-- [ ] **MSG-004**: Add message functions to `/lib/queries/api/messages.ts`
+- [x] **MSG-004**: Add message functions to `/lib/queries/api/messages.ts`
   - Functions for messages:
     - `getMessages(conversationId, limit?, before?)`: Get messages with pagination
     - `sendMessage(conversationId, content)`: Send a message

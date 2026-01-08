@@ -3,6 +3,8 @@ import {
   Conversation,
   ConversationParticipant,
   ConversationWithDetails,
+  Message,
+  MessageWithSender,
   Profile,
 } from "@/types";
 
@@ -239,4 +241,103 @@ export async function getDirectConversation(
   }
 
   return null;
+}
+
+// ============================================
+// Message Functions (MSG-004)
+// ============================================
+
+/**
+ * Get messages for a conversation with pagination
+ * @param conversationId - The conversation ID
+ * @param limit - Number of messages to fetch (default 50)
+ * @param before - Cursor for pagination (fetch messages before this timestamp)
+ */
+export async function getMessages(
+  conversationId: string,
+  limit: number = 50,
+  before?: string,
+): Promise<MessageWithSender[]> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error("Not authenticated");
+
+  let query = supabase
+    .from("messages")
+    .select(
+      `
+      *,
+      sender:profiles(*)
+    `,
+    )
+    .eq("conversation_id", conversationId)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+
+  if (before) {
+    query = query.lt("created_at", before);
+  }
+
+  const { data, error } = await query;
+
+  if (error) throw error;
+  return (data || []) as MessageWithSender[];
+}
+
+/**
+ * Send a message to a conversation
+ * @param conversationId - The conversation ID
+ * @param content - The message content
+ */
+export async function sendMessage(
+  conversationId: string,
+  content: string,
+): Promise<Message> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error("Not authenticated");
+
+  const trimmedContent = content.trim();
+  if (!trimmedContent) throw new Error("Message content cannot be empty");
+
+  const { data, error } = await supabase
+    .from("messages")
+    .insert({
+      conversation_id: conversationId,
+      sender_id: user.id,
+      content: trimmedContent,
+    })
+    .select()
+    .single();
+
+  if (error) throw error;
+
+  // Update conversation's updated_at timestamp
+  await supabase
+    .from("conversations")
+    .update({ updated_at: new Date().toISOString() })
+    .eq("id", conversationId);
+
+  return data;
+}
+
+/**
+ * Mark a conversation as read (update last_read_at for current user)
+ * @param conversationId - The conversation ID
+ */
+export async function updateLastRead(conversationId: string): Promise<void> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error("Not authenticated");
+
+  const { error } = await supabase
+    .from("conversation_participants")
+    .update({ last_read_at: new Date().toISOString() })
+    .eq("conversation_id", conversationId)
+    .eq("user_id", user.id);
+
+  if (error) throw error;
 }

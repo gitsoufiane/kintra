@@ -1,4 +1,4 @@
-import { ActivityType } from "@/types";
+import { ActivityType, SkillLevel } from "@/types";
 
 // Query key factory - all keys are arrays for proper cache management
 export const queryKeys = {
@@ -46,6 +46,19 @@ export const queryKeys = {
       [...queryKeys.participants.all, "user", userId] as const,
     status: (gameId: string, userId: string) =>
       [...queryKeys.participants.all, "status", gameId, userId] as const,
+  },
+
+  // People discovery keys
+  people: {
+    all: ["people"] as const,
+    lists: () => [...queryKeys.people.all, "list"] as const,
+    list: (filters: {
+      activityType?: ActivityType | null;
+      skillLevel?: SkillLevel | null;
+      maxDistance?: number;
+    }) => [...queryKeys.people.lists(), filters] as const,
+    details: () => [...queryKeys.people.all, "detail"] as const,
+    detail: (userId: string) => [...queryKeys.people.details(), userId] as const,
   },
 } as const;
 

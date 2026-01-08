@@ -47,3 +47,15 @@
 - Follows same patterns as `games.ts` for consistency
 - Verified both `yarn lint` and `yarn tsc --noEmit` pass
 
+### Iteration 4: Add people query keys (PD-003)
+- Updated `/lib/queries/queryKeys.ts`:
+  - Added `SkillLevel` import from types
+  - Added `people` query key factory with:
+    - `people.all`: Base key for all people queries
+    - `people.lists()`: Key for list queries
+    - `people.list(filters)`: Key with filters (activityType, skillLevel, maxDistance)
+    - `people.details()`: Key for detail queries
+    - `people.detail(userId)`: Key for specific user profile
+- Follows existing pattern from games query keys
+- Verified both `yarn lint` and `yarn tsc --noEmit` pass
+

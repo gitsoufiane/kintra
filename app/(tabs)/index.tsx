@@ -25,7 +25,7 @@ import { ActivityType } from "@/types";
 
 const DISCOVER_SEGMENTS = [
   { label: "Hangouts", value: "hangouts" },
-  { label: "People", value: "people", disabled: true },
+  { label: "People", value: "people" },
 ];
 
 export default function DiscoverScreen() {

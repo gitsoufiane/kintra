@@ -93,3 +93,9 @@
   - Clean exports for `UserCard` and `EmptyPeopleState`
 - Verified both `yarn lint` and `yarn tsc --noEmit` pass
 
+### Iteration 8: Enable People segment (PD-008)
+- Updated `/app/(tabs)/index.tsx`:
+  - Removed `disabled: true` from People segment in `DISCOVER_SEGMENTS` array
+  - People tab is now clickable in the Discover screen
+- Verified both `yarn lint` and `yarn tsc --noEmit` pass
+

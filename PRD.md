@@ -1,64 +1,124 @@
 # KINTRA MVP - Task Checklist
 
+## Success Criteria (MUST pass before marking any task complete)
+
+```
+SUCCESS = yarn lint passes AND yarn tsc --noEmit passes AND git commit succeeds
+```
+
+If ANY of these fail, fix the errors BEFORE moving to the next task.
+
 ## Instructions for Ralph Loop
 
-Read this file and progress.txt at the start of each iteration. Pick the highest priority unchecked task, implement it, then:
+1. Read this file and progress.txt
+2. Pick ONE unchecked task (highest priority first)
+3. Implement it completely
+4. **VERIFY**: Run `yarn lint && yarn tsc --noEmit`
+5. If errors: FIX THEM before proceeding
+6. Update progress.txt with: task name, files changed, what you did
+7. Git commit with descriptive message
+8. If ALL tasks below are checked `[x]`, output `<promise>COMPLETE</promise>`
 
-1. Run `yarn lint` - fix any errors
-2. Run `yarn tsc --noEmit` - fix any TypeScript errors
-3. Append your progress to progress.txt
-4. Make a git commit for the feature
-5. If all tasks are complete, output `<promise>COMPLETE</promise>`
-
-**ONLY WORK ON ONE TASK PER ITERATION.**
+**CRITICAL: Each commit MUST pass lint and types. Broken code compounds problems.**
 
 ---
 
-## Remaining Tasks
+## Tasks (Priority Order)
 
-### Fix TypeScript Errors (High Priority)
-- [ ] Run `yarn tsc --noEmit` and fix any TypeScript errors across the codebase
+### P0: Foundation (Do First)
 
-### People Discovery - Phase 1: Basic Discovery
+- [x] **TS-001**: Run `yarn tsc --noEmit` and fix ALL TypeScript errors
+  - Acceptance: Zero TypeScript errors
 
-- [ ] Add lat/lng columns to profiles table (check if already exists, if not create migration)
-- [ ] Create `/lib/queries/api/people.ts` with `fetchPeopleNearby` function
-- [ ] Add people query keys to `/lib/queries/queryKeys.ts`
-- [ ] Create `/hooks/queries/usePeople.ts` with `usePeopleNearby` hook
-- [ ] Create `/components/people/UserCard.tsx` - displays user avatar, name, activity, skill, distance
-- [ ] Create `/components/people/EmptyPeopleState.tsx` - shown when no users found
-- [ ] Create `/components/people/index.ts` - component exports
-- [ ] Enable "People" segment in `/app/(tabs)/index.tsx` (remove disabled: true)
-- [ ] Implement People tab content with activity filter, skill filter, and distance slider
-- [ ] Create `/app/profile/[id].tsx` to view another user's profile
+### P1: People Discovery - Data Layer
 
-### People Discovery - Phase 2: Connections
+- [x] **PD-001**: Add lat/lng columns to profiles table
+  - Check if exists first, create migration if needed
+  - Acceptance: Migration applies without error
+- [ ] **PD-002**: Create `/lib/queries/api/people.ts`
+  - Function: `fetchPeopleNearby(params)` returns `UserWithDistance[]`
+  - Acceptance: Function compiles, types correct
+- [ ] **PD-003**: Add people query keys to `/lib/queries/queryKeys.ts`
+  - Pattern: `people.all`, `people.list(filters)`, `people.detail(id)`
+  - Acceptance: Keys follow existing pattern
+- [ ] **PD-004**: Create `/hooks/queries/usePeople.ts`
+  - Hook: `usePeopleNearby(options)` using React Query
+  - Acceptance: Hook works with proper caching
 
-- [ ] Create connections table via Supabase migration with RLS policies
-- [ ] Add Connection and ConnectionStatus types to `/types/index.ts`
-- [ ] Create `/lib/queries/api/connections.ts` with CRUD functions
-- [ ] Create `/hooks/queries/useConnections.ts` with mutation hooks
-- [ ] Create `/components/people/ConnectButton.tsx` with states: Connect, Pending, Connected, Accept
-- [ ] Add connection status display to UserCard component
-- [ ] Implement send connection request flow
-- [ ] Implement accept/reject connection flow
+### P2: People Discovery - UI Components
 
-### People Discovery - Phase 3: Privacy & Polish
+- [ ] **PD-005**: Create `/components/people/UserCard.tsx`
+  - Display: avatar, name, activity emoji, skill level, distance
+  - Props: `UserWithDistance`, `onPress`
+  - Acceptance: Renders without errors
+- [ ] **PD-006**: Create `/components/people/EmptyPeopleState.tsx`
+  - Message: "No people found nearby"
+  - Acceptance: Component renders
+- [ ] **PD-007**: Create `/components/people/index.ts`
+  - Export all people components
+  - Acceptance: Clean exports
 
-- [ ] Add visibility column to profiles table (public, connections, private)
-- [ ] Add profile visibility setting to `/app/settings/index.tsx`
-- [ ] Filter discovery results based on visibility setting
-- [ ] Show approximate distances for privacy (< 1 km, ~2 km, ~5 km, 10+ km)
-- [ ] Add empty states and loading states to People tab
-- [ ] Final TypeScript check: `yarn tsc --noEmit` passes with no errors
+### P3: People Discovery - Screen Integration
+
+- [ ] **PD-008**: Enable People segment in `/app/(tabs)/index.tsx`
+  - Remove `disabled: true` from People segment
+  - Acceptance: Tab is clickable
+- [ ] **PD-009**: Implement People tab content
+  - Activity filter (reuse existing)
+  - Skill filter chips
+  - Distance slider (reuse DistanceFilter)
+  - FlatList of UserCards
+  - Acceptance: Tab shows filtered users
+- [ ] **PD-010**: Create `/app/profile/[id].tsx`
+  - View another user's profile (read-only)
+  - Show: avatar, name, bio, activities, skill levels
+  - Acceptance: Can view any user profile
+
+### P4: Connections System
+
+- [ ] **CN-001**: Create connections table via migration
+  - Columns: id, requester_id, receiver_id, status, timestamps
+  - RLS: Users see own connections, can create/update own
+  - Acceptance: Migration applies, RLS works
+- [ ] **CN-002**: Add Connection types to `/types/index.ts`
+  - Types: `ConnectionStatus`, `Connection`, `UserWithDistance` (extend)
+  - Acceptance: Types compile
+- [ ] **CN-003**: Create `/lib/queries/api/connections.ts`
+  - Functions: sendRequest, respond, cancel, getConnections
+  - Acceptance: Functions compile
+- [ ] **CN-004**: Create `/hooks/queries/useConnections.ts`
+  - Hooks: useSendConnection, useRespondToConnection, useConnections
+  - Acceptance: Hooks work with optimistic updates
+- [ ] **CN-005**: Create `/components/people/ConnectButton.tsx`
+  - States: Connect, Pending, Connected, Accept/Reject
+  - Acceptance: All states render correctly
+- [ ] **CN-006**: Integrate connection status into UserCard
+  - Show connection button/status on each card
+  - Acceptance: Status displays correctly
+
+### P5: Privacy & Polish
+
+- [ ] **PR-001**: Add visibility column to profiles
+  - Values: public, connections, private
+  - Default: public
+  - Acceptance: Migration applies
+- [ ] **PR-002**: Add visibility setting to settings screen
+  - Location: `/app/settings/index.tsx`
+  - Acceptance: Setting saves to database
+- [ ] **PR-003**: Filter discovery by visibility
+  - Private profiles hidden, connections-only filtered
+  - Acceptance: Filtering works
+- [ ] **PR-004**: Show approximate distances
+  - Display: "< 1 km", "~2 km", "~5 km", "10+ km"
+  - Acceptance: Privacy-friendly display
+- [ ] **FIN-001**: Final verification
+  - `yarn lint` passes
+  - `yarn tsc --noEmit` passes
+  - All features work end-to-end
+  - Acceptance: Zero errors, app runs
 
 ---
 
 ## Reference
 
-See `/prd/10-people-discovery.md` for detailed specifications including:
-- Database schema for connections table
-- RLS policies
-- Component props and interfaces
-- API function signatures
-- UI layouts and flows
+See `/prd/10-people-discovery.md` for detailed specs.

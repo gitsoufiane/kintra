@@ -26,3 +26,15 @@
 - Ran `yarn format` to fix Prettier formatting issues
 - Verified both `yarn lint` and `yarn tsc --noEmit` pass
 
+### Iteration 2: Add lat/lng columns to profiles table (PD-001)
+- Applied Supabase migration `add_lat_lng_to_profiles`:
+  - Added `lat` (double precision, nullable) column to profiles table
+  - Added `lng` (double precision, nullable) column to profiles table
+  - Created index `idx_profiles_location` for location-based queries
+  - Added column comments for documentation
+- Updated TypeScript types in `types/index.ts`:
+  - Added `lat: number | null` to `Profile` interface
+  - Added `lng: number | null` to `Profile` interface
+  - Added optional `lat` and `lng` to `UpdateProfileInput` interface
+- Verified both `yarn lint` and `yarn tsc --noEmit` pass
+

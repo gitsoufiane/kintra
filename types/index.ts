@@ -29,6 +29,8 @@ export interface Profile {
   preferred_activities: ActivityType[];
   city: string | null;
   state: string | null;
+  lat: number | null;
+  lng: number | null;
   created_at: string;
   updated_at: string;
   // Joined data
@@ -42,6 +44,8 @@ export interface UpdateProfileInput {
   preferred_activities?: ActivityType[];
   city?: string | null;
   state?: string | null;
+  lat?: number | null;
+  lng?: number | null;
 }
 
 export interface UpsertSkillLevelInput {

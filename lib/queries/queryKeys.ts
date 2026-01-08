@@ -61,6 +61,16 @@ export const queryKeys = {
     detail: (userId: string) =>
       [...queryKeys.people.details(), userId] as const,
   },
+
+  // Connections keys
+  connections: {
+    all: ["connections"] as const,
+    lists: () => [...queryKeys.connections.all, "list"] as const,
+    list: (status?: string) => [...queryKeys.connections.lists(), status] as const,
+    pending: () => [...queryKeys.connections.all, "pending"] as const,
+    status: (userId: string) =>
+      [...queryKeys.connections.all, "status", userId] as const,
+  },
 } as const;
 
 // Type helpers for query keys

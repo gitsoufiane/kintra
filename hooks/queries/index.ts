@@ -43,3 +43,18 @@ export type {
   UsePeopleNearbyOptions,
   UseUserProfileOptions,
 } from "./usePeople";
+
+// Connections hooks
+export {
+  useConnections,
+  usePendingRequests,
+  useConnectionStatus,
+  useSendConnection,
+  useRespondToConnection,
+  useCancelConnection,
+  useRemoveConnection,
+} from "./useConnections";
+export type {
+  UseConnectionsOptions,
+  UseConnectionStatusOptions,
+} from "./useConnections";

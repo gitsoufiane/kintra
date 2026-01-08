@@ -187,3 +187,31 @@
 - Follows same patterns as `games.ts` for consistency
 - Verified both `yarn lint` and `yarn tsc --noEmit` pass
 
+### Iteration 14: Create useConnections React Query hooks (CN-004)
+- Updated `/lib/queries/queryKeys.ts`:
+  - Added `connections` query key factory with:
+    - `connections.all`: Base key for all connection queries
+    - `connections.lists()`: Key for list queries
+    - `connections.list(status?)`: Key with optional status filter
+    - `connections.pending()`: Key for pending requests
+    - `connections.status(userId)`: Key for connection status with specific user
+- Created `/hooks/queries/useConnections.ts` with:
+  - `UseConnectionsOptions` interface (status, enabled)
+  - `useConnections(options)`: Fetch user's connections, optionally filtered by status (1 min stale time)
+  - `usePendingRequests(enabled)`: Fetch pending requests received by current user (30 sec stale time)
+  - `UseConnectionStatusOptions` interface (userId, enabled)
+  - `useConnectionStatus(options)`: Check connection status with a specific user
+  - `useSendConnection()`: Send connection request with optimistic update to pending status
+  - `useRespondToConnection()`: Accept/reject connection request with optimistic removal from pending list
+  - `useCancelConnection()`: Cancel pending request with optimistic update to null status
+  - `useRemoveConnection()`: Remove/unfriend connection with optimistic updates
+- All mutation hooks include:
+  - Optimistic updates for immediate UI feedback
+  - Rollback on error
+  - Cache invalidation for connections, people lists, and status queries
+- Updated `/hooks/queries/index.ts`:
+  - Added exports for all connection hooks
+  - Added type exports for `UseConnectionsOptions`, `UseConnectionStatusOptions`
+- Follows same patterns as `useParticipants.ts` for consistency
+- Verified both `yarn lint` and `yarn tsc --noEmit` pass
+

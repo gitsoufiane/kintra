@@ -246,3 +246,14 @@
 - Layout: Avatar | User Info (name, activity, distance) | Connect Button
 - Verified both `yarn lint` and `yarn tsc --noEmit` pass
 
+### Iteration 17: Add visibility column to profiles (PR-001)
+- Applied Supabase migration `add_visibility_to_profiles`:
+  - Added `visibility` column (TEXT, NOT NULL, default 'public') to profiles table
+  - Added check constraint for values: 'public', 'connections', 'private'
+  - Added column comment for documentation
+- Updated TypeScript types in `types/index.ts`:
+  - Added `ProfileVisibility` type: `"public" | "connections" | "private"`
+  - Added `visibility: ProfileVisibility` to `Profile` interface
+  - Added optional `visibility?: ProfileVisibility` to `UpdateProfileInput` interface
+- Verified both `yarn lint` and `yarn tsc --noEmit` pass
+

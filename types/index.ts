@@ -14,6 +14,8 @@ export type SkillLevel = "beginner" | "intermediate" | "advanced";
 
 export type ConnectionStatus = "pending" | "accepted" | "rejected" | "blocked";
 
+export type ProfileVisibility = "public" | "connections" | "private";
+
 export interface ProfileSkillLevel {
   id: string;
   profile_id: string;
@@ -33,6 +35,7 @@ export interface Profile {
   state: string | null;
   lat: number | null;
   lng: number | null;
+  visibility: ProfileVisibility;
   created_at: string;
   updated_at: string;
   // Joined data
@@ -48,6 +51,7 @@ export interface UpdateProfileInput {
   state?: string | null;
   lat?: number | null;
   lng?: number | null;
+  visibility?: ProfileVisibility;
 }
 
 export interface UpsertSkillLevelInput {

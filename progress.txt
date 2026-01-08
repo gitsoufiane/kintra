@@ -37,3 +37,9 @@ Started fresh: 2026-01-08
 - useMessages uses useInfiniteQuery for infinite scroll pagination
 - Files: hooks/queries/useMessages.ts
 
+## MSG-007: Add mutation hooks to useMessages.ts
+- Added: useSendMessage(conversationId) - sends message with optimistic update
+- Added: useCreateDirectConversation() - creates/gets direct conversation with another user
+- Added: useMarkAsRead() - marks conversation as read with optimistic update
+- Files: hooks/queries/useMessages.ts
+

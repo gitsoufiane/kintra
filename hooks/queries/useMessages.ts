@@ -2,14 +2,25 @@ import {
   useQuery,
   useInfiniteQuery,
   useQueryClient,
+  useMutation,
+  InfiniteData,
 } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import {
   getConversations,
   getConversation,
   getMessages,
+  sendMessage,
+  createDirectConversation,
+  getOrCreateDirectConversation,
+  updateLastRead,
 } from "@/lib/queries/api/messages";
-import { ConversationWithDetails, MessageWithSender } from "@/types";
+import {
+  ConversationWithDetails,
+  MessageWithSender,
+  Conversation,
+} from "@/types";
+import { useAuthStore } from "@/stores/authStore";
 
 // ============================================
 // Query Hooks (MSG-006)
@@ -90,5 +101,172 @@ export function useUnreadCount(enabled = true) {
     },
     enabled,
     staleTime: 30 * 1000, // 30 seconds
+  });
+}
+
+// ============================================
+// Mutation Hooks (MSG-007)
+// ============================================
+
+/**
+ * Hook for sending a message with optimistic update
+ */
+export function useSendMessage(conversationId: string) {
+  const queryClient = useQueryClient();
+  const { user } = useAuthStore();
+
+  return useMutation({
+    mutationFn: (content: string) => sendMessage(conversationId, content),
+
+    onMutate: async (content: string) => {
+      // Cancel outgoing refetches
+      await queryClient.cancelQueries({
+        queryKey: queryKeys.conversations.messages(conversationId),
+      });
+
+      // Snapshot previous messages
+      const previousMessages = queryClient.getQueryData<
+        InfiniteData<MessageWithSender[]>
+      >(queryKeys.conversations.messages(conversationId));
+
+      // Only do optimistic update if we have user info
+      if (user && previousMessages) {
+        // Create optimistic message
+        const optimisticMessage: MessageWithSender = {
+          id: `temp-${Date.now()}`,
+          conversation_id: conversationId,
+          sender_id: user.id,
+          content: content.trim(),
+          created_at: new Date().toISOString(),
+          sender: {
+            id: user.id,
+            display_name: user.user_metadata?.display_name || "You",
+            avatar_url: user.user_metadata?.avatar_url || null,
+            bio: null,
+            preferred_activities: [],
+            city: null,
+            state: null,
+            lat: null,
+            lng: null,
+            visibility: "public",
+            created_at: "",
+            updated_at: "",
+          },
+        };
+
+        // Optimistically add message to the beginning of the first page
+        queryClient.setQueryData<InfiniteData<MessageWithSender[]>>(
+          queryKeys.conversations.messages(conversationId),
+          {
+            ...previousMessages,
+            pages: previousMessages.pages.map((page, index) =>
+              index === 0 ? [optimisticMessage, ...page] : page,
+            ),
+          },
+        );
+      }
+
+      return { previousMessages };
+    },
+
+    onError: (_err, _content, context) => {
+      // Rollback on error
+      if (context?.previousMessages) {
+        queryClient.setQueryData(
+          queryKeys.conversations.messages(conversationId),
+          context.previousMessages,
+        );
+      }
+    },
+
+    onSettled: () => {
+      // Refetch messages to get the real message from server
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.conversations.messages(conversationId),
+      });
+      // Update conversation list to show latest message
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.conversations.list(),
+      });
+      // Update unread count
+      queryClient.invalidateQueries({
+        queryKey: [...queryKeys.conversations.all, "unreadCount"],
+      });
+    },
+  });
+}
+
+/**
+ * Hook for creating a direct conversation
+ */
+export function useCreateDirectConversation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (userId: string) => getOrCreateDirectConversation(userId),
+
+    onSuccess: (conversation: Conversation) => {
+      // Invalidate conversations list to include the new conversation
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.conversations.list(),
+      });
+      // Set the conversation detail in cache
+      queryClient.setQueryData(
+        queryKeys.conversations.detail(conversation.id),
+        conversation,
+      );
+    },
+  });
+}
+
+/**
+ * Hook for marking a conversation as read
+ */
+export function useMarkAsRead() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (conversationId: string) => updateLastRead(conversationId),
+
+    onMutate: async (conversationId: string) => {
+      // Optimistically update the unread count to 0 for this conversation
+      await queryClient.cancelQueries({
+        queryKey: queryKeys.conversations.list(),
+      });
+
+      const previousConversations = queryClient.getQueryData<
+        ConversationWithDetails[]
+      >(queryKeys.conversations.list());
+
+      if (previousConversations) {
+        queryClient.setQueryData<ConversationWithDetails[]>(
+          queryKeys.conversations.list(),
+          previousConversations.map((conv) =>
+            conv.id === conversationId ? { ...conv, unread_count: 0 } : conv,
+          ),
+        );
+      }
+
+      return { previousConversations };
+    },
+
+    onError: (_err, _conversationId, context) => {
+      if (context?.previousConversations) {
+        queryClient.setQueryData(
+          queryKeys.conversations.list(),
+          context.previousConversations,
+        );
+      }
+    },
+
+    onSettled: () => {
+      // Refetch to ensure accuracy
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.conversations.list(),
+      });
+      queryClient.invalidateQueries({
+        queryKey: [...queryKeys.conversations.all, "unreadCount"],
+      });
+    },
   });
 }

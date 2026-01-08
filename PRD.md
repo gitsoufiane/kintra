@@ -105,7 +105,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
     - `useUnreadCount()`: Get total unread message count
   - Acceptance: Hooks work with proper caching
 
-- [ ] **MSG-007**: Add mutation hooks to `/hooks/queries/useMessages.ts`
+- [x] **MSG-007**: Add mutation hooks to `/hooks/queries/useMessages.ts`
   - Hooks:
     - `useSendMessage()`: Send message with optimistic update
     - `useCreateDirectConversation()`: Create direct conversation

@@ -10,6 +10,13 @@ export default function ProfileLayout() {
           headerBackTitle: "Profile",
         }}
       />
+      <Stack.Screen
+        name="[id]"
+        options={{
+          title: "Profile",
+          headerBackTitle: "Back",
+        }}
+      />
     </Stack>
   );
 }

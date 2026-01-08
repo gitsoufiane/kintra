@@ -125,3 +125,20 @@
     - Distance filter (reuses existing DistanceFilter component)
 - Verified both `yarn lint` and `yarn tsc --noEmit` pass
 
+### Iteration 10: Create user profile view screen (PD-010)
+- Created `/app/profile/[id].tsx`:
+  - Read-only view of another user's profile
+  - Loading state with ActivityIndicator
+  - Error state when profile not found
+  - Displays: avatar (with initials fallback), display name, bio
+  - Shows "Member since" date using date-fns formatDistanceToNow
+  - Activities section with skill levels using existing ActivityBadgeList component
+  - Location section with city/state (if available)
+  - Empty state when user has no activities
+  - Custom header with back button navigation
+- Updated `/app/profile/_layout.tsx`:
+  - Added Stack.Screen for `[id]` dynamic route
+- Uses existing `useUserProfile` hook from `usePeople.ts`
+- Follows same patterns as own profile screen (`app/(tabs)/profile.tsx`)
+- Verified both `yarn lint` and `yarn tsc --noEmit` pass
+

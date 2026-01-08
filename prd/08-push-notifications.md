@@ -5,17 +5,15 @@
 Push notifications keep users informed about game activity, connections, and messages. Notifications are sent for:
 
 **Game Events:**
+
 1. A player is accepted into a game
 2. A game is cancelled by the host
 3. Local reminder 1 hour before game starts
 4. Someone requests to join your game (NEW)
 
-**Connection Events:**
-5. Someone sends you a connection request (NEW)
-6. Your connection request was accepted (NEW)
+**Connection Events:** 5. Someone sends you a connection request (NEW) 6. Your connection request was accepted (NEW)
 
-**Messaging Events:**
-7. New message received (NEW)
+**Messaging Events:** 7. New message received (NEW)
 
 **Platform:** iOS only (Android channel ready for future support)
 
@@ -247,6 +245,7 @@ Sent when you receive a new message (and app is not foregrounded on that convers
 **Deep Link:** `/messages/{conversationId}`
 
 **Special Logic:**
+
 - Don't send if recipient has the conversation screen open (foreground)
 - Don't send for your own messages
 - Truncate message content to 100 characters with "..." if longer
@@ -323,15 +322,15 @@ interface NotificationProviderProps {
 
 **Sending:**
 
-| Function                                               | Purpose                           |
-| ------------------------------------------------------ | --------------------------------- |
-| `sendPushNotifications(messages)`                      | Send via Expo Push Service        |
-| `sendAcceptedNotification(token, title, gameId)`       | Send acceptance notification      |
-| `sendGameCancelledNotification(tokens, title, gameId)` | Send cancellation to all          |
-| `sendJoinRequestNotification(token, requester, game)`  | Send join request to host (NEW)   |
-| `sendConnectionRequestNotification(token, requester)`  | Send connection request (NEW)     |
-| `sendConnectionAcceptedNotification(token, user)`      | Send connection accepted (NEW)    |
-| `sendNewMessageNotification(token, sender, message)`   | Send new message alert (NEW)      |
+| Function                                               | Purpose                         |
+| ------------------------------------------------------ | ------------------------------- |
+| `sendPushNotifications(messages)`                      | Send via Expo Push Service      |
+| `sendAcceptedNotification(token, title, gameId)`       | Send acceptance notification    |
+| `sendGameCancelledNotification(tokens, title, gameId)` | Send cancellation to all        |
+| `sendJoinRequestNotification(token, requester, game)`  | Send join request to host (NEW) |
+| `sendConnectionRequestNotification(token, requester)`  | Send connection request (NEW)   |
+| `sendConnectionAcceptedNotification(token, user)`      | Send connection accepted (NEW)  |
+| `sendNewMessageNotification(token, sender, message)`   | Send new message alert (NEW)    |
 
 ---
 
@@ -405,7 +404,7 @@ onSuccess: async () => {
     await sendJoinRequestNotification(
       creatorTokens[0].token,
       currentUser,
-      game
+      game,
     );
   }
 };
@@ -470,12 +469,12 @@ onSuccess: async () => {
   // 1. Get other participants in conversation (excluding sender)
   const otherParticipants = await getOtherConversationParticipants(
     conversationId,
-    currentUserId
+    currentUserId,
   );
 
   // 2. Get their push tokens
   const tokens = await getPushTokensForUsers(
-    otherParticipants.map(p => p.user_id)
+    otherParticipants.map((p) => p.user_id),
   );
 
   // 3. Send message notification to each
@@ -512,23 +511,23 @@ Notifications.addNotificationResponseReceivedListener((response) => {
   const data = response.notification.request.content.data;
 
   switch (data.type) {
-    case 'player_accepted':
-    case 'game_cancelled':
-    case 'game_reminder':
+    case "player_accepted":
+    case "game_cancelled":
+    case "game_reminder":
       router.push(`/hangout/${data.gameId}`);
       break;
 
-    case 'join_request_received':
-      router.push('/my-hangouts');
+    case "join_request_received":
+      router.push("/my-hangouts");
       // Optionally switch to "Received Requests" tab
       break;
 
-    case 'connection_request':
-    case 'connection_accepted':
+    case "connection_request":
+    case "connection_accepted":
       router.push(`/profile/${data.userId || data.requesterId}`);
       break;
 
-    case 'new_message':
+    case "new_message":
       router.push(`/messages/${data.conversationId}`);
       break;
   }
@@ -600,14 +599,14 @@ Required in `app.json`:
 
 ### Modify
 
-| File                                | Changes                          |
-| ----------------------------------- | -------------------------------- |
-| `/app/_layout.tsx`                  | Wrap with NotificationProvider   |
-| `/hooks/queries/useParticipants.ts` | Send push on accept, join        |
-| `/hooks/queries/useGameDetails.ts`  | Send push on cancel              |
-| `/hooks/queries/useConnections.ts`  | Send push on connect/accept      |
-| `/hooks/queries/useMessages.ts`     | Send push on new message         |
-| `/stores/authStore.ts`              | Delete token on sign out         |
+| File                                | Changes                        |
+| ----------------------------------- | ------------------------------ |
+| `/app/_layout.tsx`                  | Wrap with NotificationProvider |
+| `/hooks/queries/useParticipants.ts` | Send push on accept, join      |
+| `/hooks/queries/useGameDetails.ts`  | Send push on cancel            |
+| `/hooks/queries/useConnections.ts`  | Send push on connect/accept    |
+| `/hooks/queries/useMessages.ts`     | Send push on new message       |
+| `/stores/authStore.ts`              | Delete token on sign out       |
 
 ---
 
@@ -622,6 +621,7 @@ npx expo install expo-notifications expo-device expo-constants
 ## Acceptance Criteria
 
 ### Game Notifications
+
 - [x] Notification permission requested on first login
 - [x] Push token stored in Supabase when granted
 - [x] Push notification sent when player is accepted
@@ -636,17 +636,20 @@ npx expo install expo-notifications expo-device expo-constants
 - [x] Token deleted on sign out
 
 ### Connection Notifications (NEW)
+
 - [ ] Push notification sent when connection request received
 - [ ] Push notification sent when connection accepted
 - [ ] Tapping connection notification opens profile
 
 ### Message Notifications (NEW)
+
 - [ ] Push notification sent when new message received
 - [ ] Message preview truncated appropriately
 - [ ] Tapping message notification opens conversation
 - [ ] No notification sent for own messages
 
 ### General
+
 - [ ] No TypeScript errors
 
 ---
@@ -658,6 +661,7 @@ npx expo install expo-notifications expo-device expo-constants
 **Scenarios:**
 
 ### Game Flow
+
 1. Fresh install → permission prompt appears
 2. Grant permission → token saved to Supabase
 3. Request to join game → host receives notification
@@ -669,14 +673,17 @@ npx expo install expo-notifications expo-device expo-constants
 9. Kill app → tap notification → app opens to correct destination
 
 ### Connection Flow (NEW)
+
 10. Send connection request → receiver gets notification
 11. Accept connection → requester gets notification
 12. Tap connection notification → opens profile
 
 ### Messaging Flow (NEW)
+
 13. Send message → recipient gets notification
 14. Tap message notification → opens conversation
 15. Message while in foreground on conversation → no notification
 
 ### Cleanup
+
 16. Sign out → token deleted from Supabase

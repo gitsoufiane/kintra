@@ -22,6 +22,7 @@ In-app messaging allows users to communicate with their connections and game par
 ## User Stories
 
 ### Direct Messages
+
 1. **As a connected user**, I want to start a conversation with my connection
 2. **As a user**, I want to see all my conversations in one place
 3. **As a user**, I want to send text messages to my connections
@@ -29,11 +30,13 @@ In-app messaging allows users to communicate with their connections and game par
 5. **As a user**, I want to see unread message indicators
 
 ### Game Chats
+
 6. **As a game participant**, I want to chat with other accepted players
 7. **As a game host**, I want to communicate logistics to all participants
 8. **As a participant**, I want to be automatically added to game chat when accepted
 
 ### Notifications
+
 9. **As a user**, I want to receive push notifications for new messages
 10. **As a user**, I want to tap a notification and go directly to the conversation
 
@@ -105,13 +108,13 @@ CREATE TABLE conversations (
 );
 ```
 
-| Column     | Type        | Description                           |
-|------------|-------------|---------------------------------------|
-| id         | UUID        | Primary key                           |
-| type       | TEXT        | 'direct' or 'game'                    |
-| game_id    | UUID        | FK to games (null for direct)         |
-| created_at | TIMESTAMPTZ | When conversation was created         |
-| updated_at | TIMESTAMPTZ | Last message timestamp (for sorting)  |
+| Column     | Type        | Description                          |
+| ---------- | ----------- | ------------------------------------ |
+| id         | UUID        | Primary key                          |
+| type       | TEXT        | 'direct' or 'game'                   |
+| game_id    | UUID        | FK to games (null for direct)        |
+| created_at | TIMESTAMPTZ | When conversation was created        |
+| updated_at | TIMESTAMPTZ | Last message timestamp (for sorting) |
 
 ### conversation_participants
 
@@ -126,13 +129,13 @@ CREATE TABLE conversation_participants (
 );
 ```
 
-| Column          | Type        | Description                    |
-|-----------------|-------------|--------------------------------|
-| id              | UUID        | Primary key                    |
-| conversation_id | UUID        | FK to conversations            |
-| user_id         | UUID        | FK to profiles                 |
-| last_read_at    | TIMESTAMPTZ | When user last read messages   |
-| joined_at       | TIMESTAMPTZ | When user joined conversation  |
+| Column          | Type        | Description                   |
+| --------------- | ----------- | ----------------------------- |
+| id              | UUID        | Primary key                   |
+| conversation_id | UUID        | FK to conversations           |
+| user_id         | UUID        | FK to profiles                |
+| last_read_at    | TIMESTAMPTZ | When user last read messages  |
+| joined_at       | TIMESTAMPTZ | When user joined conversation |
 
 ### messages
 
@@ -146,13 +149,13 @@ CREATE TABLE messages (
 );
 ```
 
-| Column          | Type        | Description                    |
-|-----------------|-------------|--------------------------------|
-| id              | UUID        | Primary key                    |
-| conversation_id | UUID        | FK to conversations            |
-| sender_id       | UUID        | FK to profiles                 |
-| content         | TEXT        | Message text content           |
-| created_at      | TIMESTAMPTZ | When message was sent          |
+| Column          | Type        | Description           |
+| --------------- | ----------- | --------------------- |
+| id              | UUID        | Primary key           |
+| conversation_id | UUID        | FK to conversations   |
+| sender_id       | UUID        | FK to profiles        |
+| content         | TEXT        | Message text content  |
+| created_at      | TIMESTAMPTZ | When message was sent |
 
 ---
 
@@ -165,6 +168,7 @@ CREATE TABLE messages (
 Displays all user's conversations sorted by most recent activity.
 
 **Props:**
+
 ```typescript
 interface ConversationListProps {
   conversations: ConversationWithDetails[];
@@ -173,6 +177,7 @@ interface ConversationListProps {
 ```
 
 **Display per item:**
+
 - Avatar (other user for direct, game icon for game chats)
 - Name (other user's name or game title)
 - Last message preview (truncated)
@@ -188,6 +193,7 @@ interface ConversationListProps {
 Single row in conversation list.
 
 **Props:**
+
 ```typescript
 interface ConversationItemProps {
   conversation: ConversationWithDetails;
@@ -204,6 +210,7 @@ interface ConversationItemProps {
 Displays messages in a conversation with scrolling.
 
 **Props:**
+
 ```typescript
 interface MessageThreadProps {
   messages: Message[];
@@ -213,6 +220,7 @@ interface MessageThreadProps {
 ```
 
 **Features:**
+
 - Messages grouped by date
 - Sender's messages on right (blue)
 - Received messages on left (gray)
@@ -228,6 +236,7 @@ interface MessageThreadProps {
 Single message display.
 
 **Props:**
+
 ```typescript
 interface MessageBubbleProps {
   message: Message;
@@ -245,6 +254,7 @@ interface MessageBubbleProps {
 Text input with send button.
 
 **Props:**
+
 ```typescript
 interface MessageInputProps {
   onSend: (content: string) => void;
@@ -341,21 +351,40 @@ Single conversation view with message thread and input.
 async function getConversations(): Promise<ConversationWithDetails[]>;
 async function getConversation(id: string): Promise<ConversationWithDetails>;
 async function createDirectConversation(userId: string): Promise<Conversation>;
-async function getDirectConversation(userId: string): Promise<Conversation | null>;
-async function getGameConversation(gameId: string): Promise<Conversation | null>;
+async function getDirectConversation(
+  userId: string,
+): Promise<Conversation | null>;
+async function getGameConversation(
+  gameId: string,
+): Promise<Conversation | null>;
 async function createGameConversation(gameId: string): Promise<Conversation>;
 
 // Messages
-async function getMessages(conversationId: string, limit?: number, before?: string): Promise<Message[]>;
-async function sendMessage(conversationId: string, content: string): Promise<Message>;
+async function getMessages(
+  conversationId: string,
+  limit?: number,
+  before?: string,
+): Promise<Message[]>;
+async function sendMessage(
+  conversationId: string,
+  content: string,
+): Promise<Message>;
 
 // Participants
-async function addParticipant(conversationId: string, userId: string): Promise<void>;
-async function removeParticipant(conversationId: string, userId: string): Promise<void>;
+async function addParticipant(
+  conversationId: string,
+  userId: string,
+): Promise<void>;
+async function removeParticipant(
+  conversationId: string,
+  userId: string,
+): Promise<void>;
 async function updateLastRead(conversationId: string): Promise<void>;
 
 // Helpers
-async function getOrCreateDirectConversation(userId: string): Promise<Conversation>;
+async function getOrCreateDirectConversation(
+  userId: string,
+): Promise<Conversation>;
 async function ensureGameConversation(gameId: string): Promise<Conversation>;
 ```
 
@@ -373,7 +402,11 @@ function useMessages(conversationId: string): UseInfiniteQueryResult<Message[]>;
 
 // Mutations
 function useSendMessage(): UseMutationResult<Message, Error, SendMessageInput>;
-function useCreateDirectConversation(): UseMutationResult<Conversation, Error, string>;
+function useCreateDirectConversation(): UseMutationResult<
+  Conversation,
+  Error,
+  string
+>;
 function useMarkAsRead(): UseMutationResult<void, Error, string>;
 
 // Helpers
@@ -389,9 +422,12 @@ queryKeys.conversations = {
   all: ["conversations"] as const,
   list: () => [...queryKeys.conversations.all, "list"] as const,
   detail: (id: string) => [...queryKeys.conversations.all, id] as const,
-  messages: (id: string) => [...queryKeys.conversations.detail(id), "messages"] as const,
-  byGame: (gameId: string) => [...queryKeys.conversations.all, "game", gameId] as const,
-  direct: (userId: string) => [...queryKeys.conversations.all, "direct", userId] as const,
+  messages: (id: string) =>
+    [...queryKeys.conversations.detail(id), "messages"] as const,
+  byGame: (gameId: string) =>
+    [...queryKeys.conversations.all, "game", gameId] as const,
+  direct: (userId: string) =>
+    [...queryKeys.conversations.all, "direct", userId] as const,
 };
 ```
 
@@ -425,6 +461,7 @@ const handleMessage = async () => {
 **File:** `/hooks/queries/useParticipants.ts`
 
 When player is accepted:
+
 ```typescript
 // In useAcceptRequest mutation
 onSuccess: async (_, { gameId, participantId }) => {
@@ -437,6 +474,7 @@ onSuccess: async (_, { gameId, participantId }) => {
 ```
 
 When player leaves or is rejected:
+
 ```typescript
 // In useLeaveGame / useRejectRequest
 onSuccess: async (_, { gameId, participantId }) => {
@@ -507,37 +545,38 @@ const messageSchema = z.object({
 
 ### Create
 
-| File                                      | Purpose                     |
-| ----------------------------------------- | --------------------------- |
-| `/app/(tabs)/messages.tsx`                | Messages tab screen         |
-| `/app/messages/_layout.tsx`               | Messages stack layout       |
-| `/app/messages/[id].tsx`                  | Conversation thread screen  |
-| `/components/messages/ConversationList.tsx` | Conversation list          |
-| `/components/messages/ConversationItem.tsx` | Single conversation row    |
-| `/components/messages/MessageThread.tsx`  | Message thread display      |
-| `/components/messages/MessageBubble.tsx`  | Single message bubble       |
-| `/components/messages/MessageInput.tsx`   | Message input with send     |
-| `/components/messages/EmptyConversations.tsx` | Empty state             |
-| `/components/messages/index.ts`           | Component exports           |
-| `/hooks/queries/useMessages.ts`           | Messaging React Query hooks |
-| `/lib/queries/api/messages.ts`            | Messaging API functions     |
+| File                                          | Purpose                     |
+| --------------------------------------------- | --------------------------- |
+| `/app/(tabs)/messages.tsx`                    | Messages tab screen         |
+| `/app/messages/_layout.tsx`                   | Messages stack layout       |
+| `/app/messages/[id].tsx`                      | Conversation thread screen  |
+| `/components/messages/ConversationList.tsx`   | Conversation list           |
+| `/components/messages/ConversationItem.tsx`   | Single conversation row     |
+| `/components/messages/MessageThread.tsx`      | Message thread display      |
+| `/components/messages/MessageBubble.tsx`      | Single message bubble       |
+| `/components/messages/MessageInput.tsx`       | Message input with send     |
+| `/components/messages/EmptyConversations.tsx` | Empty state                 |
+| `/components/messages/index.ts`               | Component exports           |
+| `/hooks/queries/useMessages.ts`               | Messaging React Query hooks |
+| `/lib/queries/api/messages.ts`                | Messaging API functions     |
 
 ### Modify
 
-| File                                | Changes                          |
-| ----------------------------------- | -------------------------------- |
-| `/app/(tabs)/_layout.tsx`           | Add Messages tab                 |
-| `/app/profile/[id].tsx`             | Add Message button               |
-| `/app/hangout/[id]/index.tsx`       | Add Game Chat button             |
-| `/hooks/queries/useParticipants.ts` | Add/remove from game chat        |
-| `/lib/queries/queryKeys.ts`         | Add conversations keys           |
-| `/types/index.ts`                   | Add messaging types              |
+| File                                | Changes                   |
+| ----------------------------------- | ------------------------- |
+| `/app/(tabs)/_layout.tsx`           | Add Messages tab          |
+| `/app/profile/[id].tsx`             | Add Message button        |
+| `/app/hangout/[id]/index.tsx`       | Add Game Chat button      |
+| `/hooks/queries/useParticipants.ts` | Add/remove from game chat |
+| `/lib/queries/queryKeys.ts`         | Add conversations keys    |
+| `/types/index.ts`                   | Add messaging types       |
 
 ---
 
 ## Push Notifications
 
 See PRD 08 for notification implementation:
+
 - New message notification sent to recipients
 - Tapping notification opens conversation
 - No notification if user has conversation open
@@ -551,19 +590,23 @@ For MVP, conversations refresh on focus. Future improvement:
 ```typescript
 // Supabase Realtime subscription
 supabase
-  .channel('messages')
-  .on('postgres_changes', {
-    event: 'INSERT',
-    schema: 'public',
-    table: 'messages',
-    filter: `conversation_id=eq.${conversationId}`,
-  }, (payload) => {
-    // Add new message to cache
-    queryClient.setQueryData(
-      queryKeys.conversations.messages(conversationId),
-      (old) => [...old, payload.new]
-    );
-  })
+  .channel("messages")
+  .on(
+    "postgres_changes",
+    {
+      event: "INSERT",
+      schema: "public",
+      table: "messages",
+      filter: `conversation_id=eq.${conversationId}`,
+    },
+    (payload) => {
+      // Add new message to cache
+      queryClient.setQueryData(
+        queryKeys.conversations.messages(conversationId),
+        (old) => [...old, payload.new],
+      );
+    },
+  )
   .subscribe();
 ```
 
@@ -572,6 +615,7 @@ supabase
 ## Acceptance Criteria
 
 ### Conversations
+
 - [ ] Messages tab shows conversation list
 - [ ] Conversations sorted by most recent
 - [ ] Unread indicator shown for new messages
@@ -579,12 +623,14 @@ supabase
 - [ ] Tab badge shows total unread count
 
 ### Direct Messages
+
 - [ ] Can start conversation with connected user
 - [ ] Message button only shown for connections
 - [ ] Conversation persists between sessions
 - [ ] Can view message history
 
 ### Game Chats
+
 - [ ] Game conversation created on first acceptance
 - [ ] Participants added when accepted
 - [ ] Participants removed when leaving/rejected
@@ -592,6 +638,7 @@ supabase
 - [ ] Game title shown as conversation name
 
 ### Message Thread
+
 - [ ] Messages display correctly (sent/received styling)
 - [ ] Timestamps shown per message
 - [ ] Date separators between days
@@ -599,6 +646,7 @@ supabase
 - [ ] New messages appear at bottom
 
 ### Sending Messages
+
 - [ ] Can type and send messages
 - [ ] Message appears immediately (optimistic)
 - [ ] Input clears after send
@@ -606,10 +654,12 @@ supabase
 - [ ] 1000 character limit enforced
 
 ### Notifications
+
 - [ ] Push notification for new messages
 - [ ] Notification opens correct conversation
 - [ ] No notification for own messages
 
 ### General
+
 - [ ] No TypeScript errors
 - [ ] Responsive on all screen sizes

@@ -455,12 +455,14 @@ For privacy, show approximate distance only:
 For safety, users should be able to report inappropriate behavior.
 
 **Planned Flow:**
+
 1. Tap "Report" from profile or long-press menu
 2. Select reason (harassment, spam, inappropriate content, other)
 3. Optional: add description
 4. Submit report
 
 **Backend Handling:**
+
 - Store reports in `user_reports` table
 - Admin dashboard for review
 - Multiple reports may trigger automatic hiding

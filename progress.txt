@@ -48,3 +48,9 @@ Started fresh: 2026-01-08
 - Exported: useSendMessage, useCreateDirectConversation, useMarkAsRead
 - Files: hooks/queries/index.ts
 
+## MSG-009: Create MessageBubble.tsx component
+- Created: MessageBubble component with props: message, isOwnMessage, showAvatar
+- Features: Right-aligned blue for own messages, left-aligned gray for others
+- Shows avatar/sender name in group chats, timestamp for all messages
+- Files: components/messages/MessageBubble.tsx
+

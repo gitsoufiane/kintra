@@ -56,22 +56,23 @@ CREATE POLICY "Users can delete own profile"
   ON profiles FOR DELETE USING (auth.uid() = id);
 ```
 
-| Column                 | Type             | Constraints                                         | Description              |
-| ---------------------- | ---------------- | --------------------------------------------------- | ------------------------ |
-| `id`                   | UUID             | PK, FK to auth.users                                | User ID                  |
-| `display_name`         | TEXT             | NOT NULL                                            | User's display name      |
-| `avatar_url`           | TEXT             | nullable                                            | Supabase Storage URL     |
-| `bio`                  | TEXT             | nullable, max 500                                   | User bio                 |
-| `preferred_activities` | TEXT[]           | default '{}'                                        | Array of ActivityType    |
-| `city`                 | TEXT             | nullable                                            | User's city              |
-| `state`                | TEXT             | nullable                                            | User's state             |
-| `lat`                  | DOUBLE PRECISION | nullable                                            | User's latitude          |
-| `lng`                  | DOUBLE PRECISION | nullable                                            | User's longitude         |
-| `visibility`           | TEXT             | NOT NULL, default 'public', CHECK constraint        | Profile visibility       |
-| `created_at`           | TIMESTAMPTZ      | default NOW()                                       | Creation timestamp       |
-| `updated_at`           | TIMESTAMPTZ      | default NOW()                                       | Last update timestamp    |
+| Column                 | Type             | Constraints                                  | Description           |
+| ---------------------- | ---------------- | -------------------------------------------- | --------------------- |
+| `id`                   | UUID             | PK, FK to auth.users                         | User ID               |
+| `display_name`         | TEXT             | NOT NULL                                     | User's display name   |
+| `avatar_url`           | TEXT             | nullable                                     | Supabase Storage URL  |
+| `bio`                  | TEXT             | nullable, max 500                            | User bio              |
+| `preferred_activities` | TEXT[]           | default '{}'                                 | Array of ActivityType |
+| `city`                 | TEXT             | nullable                                     | User's city           |
+| `state`                | TEXT             | nullable                                     | User's state          |
+| `lat`                  | DOUBLE PRECISION | nullable                                     | User's latitude       |
+| `lng`                  | DOUBLE PRECISION | nullable                                     | User's longitude      |
+| `visibility`           | TEXT             | NOT NULL, default 'public', CHECK constraint | Profile visibility    |
+| `created_at`           | TIMESTAMPTZ      | default NOW()                                | Creation timestamp    |
+| `updated_at`           | TIMESTAMPTZ      | default NOW()                                | Last update timestamp |
 
 **Visibility Values:**
+
 - `public` - Visible to everyone in people discovery
 - `connections` - Visible only to connected users
 - `private` - Hidden from people discovery entirely
@@ -326,16 +327,17 @@ CREATE POLICY "Users can cancel requests"
   USING (auth.uid() = requester_id);
 ```
 
-| Column         | Type        | Constraints                 | Description         |
-| -------------- | ----------- | --------------------------- | ------------------- |
-| `id`           | UUID        | PK, auto-generated          | Connection ID       |
-| `requester_id` | UUID        | FK to profiles, NOT NULL    | User who sent request |
+| Column         | Type        | Constraints                 | Description               |
+| -------------- | ----------- | --------------------------- | ------------------------- |
+| `id`           | UUID        | PK, auto-generated          | Connection ID             |
+| `requester_id` | UUID        | FK to profiles, NOT NULL    | User who sent request     |
 | `receiver_id`  | UUID        | FK to profiles, NOT NULL    | User who received request |
-| `status`       | TEXT        | NOT NULL, default 'pending' | Connection status   |
-| `created_at`   | TIMESTAMPTZ | default NOW()               | Creation timestamp  |
-| `updated_at`   | TIMESTAMPTZ | default NOW()               | Last update         |
+| `status`       | TEXT        | NOT NULL, default 'pending' | Connection status         |
+| `created_at`   | TIMESTAMPTZ | default NOW()               | Creation timestamp        |
+| `updated_at`   | TIMESTAMPTZ | default NOW()               | Last update               |
 
 **Status Values:**
+
 - `pending` - Awaiting response
 - `accepted` - Connected
 - `rejected` - Request declined
@@ -388,13 +390,13 @@ CREATE POLICY "Participants can update conversation"
   );
 ```
 
-| Column       | Type        | Constraints            | Description                    |
-| ------------ | ----------- | ---------------------- | ------------------------------ |
-| `id`         | UUID        | PK, auto-generated     | Conversation ID                |
-| `type`       | TEXT        | NOT NULL, CHECK        | 'direct' or 'game'             |
-| `game_id`    | UUID        | FK to games, nullable  | Associated game (for game chats) |
-| `created_at` | TIMESTAMPTZ | default NOW()          | Creation timestamp             |
-| `updated_at` | TIMESTAMPTZ | default NOW()          | Last activity timestamp        |
+| Column       | Type        | Constraints           | Description                      |
+| ------------ | ----------- | --------------------- | -------------------------------- |
+| `id`         | UUID        | PK, auto-generated    | Conversation ID                  |
+| `type`       | TEXT        | NOT NULL, CHECK       | 'direct' or 'game'               |
+| `game_id`    | UUID        | FK to games, nullable | Associated game (for game chats) |
+| `created_at` | TIMESTAMPTZ | default NOW()         | Creation timestamp               |
+| `updated_at` | TIMESTAMPTZ | default NOW()         | Last activity timestamp          |
 
 ---
 
@@ -446,13 +448,13 @@ CREATE POLICY "Users can leave conversations"
   USING (user_id = auth.uid());
 ```
 
-| Column            | Type        | Constraints                   | Description             |
-| ----------------- | ----------- | ----------------------------- | ----------------------- |
-| `id`              | UUID        | PK, auto-generated            | Participation ID        |
-| `conversation_id` | UUID        | FK to conversations, NOT NULL | Conversation ID         |
-| `user_id`         | UUID        | FK to profiles, NOT NULL      | Participant user ID     |
-| `last_read_at`    | TIMESTAMPTZ | default NOW()                 | Last read timestamp     |
-| `joined_at`       | TIMESTAMPTZ | default NOW()                 | When user joined        |
+| Column            | Type        | Constraints                   | Description         |
+| ----------------- | ----------- | ----------------------------- | ------------------- |
+| `id`              | UUID        | PK, auto-generated            | Participation ID    |
+| `conversation_id` | UUID        | FK to conversations, NOT NULL | Conversation ID     |
+| `user_id`         | UUID        | FK to profiles, NOT NULL      | Participant user ID |
+| `last_read_at`    | TIMESTAMPTZ | default NOW()                 | Last read timestamp |
+| `joined_at`       | TIMESTAMPTZ | default NOW()                 | When user joined    |
 
 ---
 
@@ -837,9 +839,21 @@ export const SKILL_LEVELS = [
 ] as const;
 
 export const VISIBILITY_OPTIONS = [
-  { value: "public", label: "Public", description: "Visible to everyone in people discovery" },
-  { value: "connections", label: "Connections Only", description: "Only visible to your connections" },
-  { value: "private", label: "Private", description: "Hidden from people discovery" },
+  {
+    value: "public",
+    label: "Public",
+    description: "Visible to everyone in people discovery",
+  },
+  {
+    value: "connections",
+    label: "Connections Only",
+    description: "Only visible to your connections",
+  },
+  {
+    value: "private",
+    label: "Private",
+    description: "Hidden from people discovery",
+  },
 ] as const;
 
 export const DEFAULT_MAX_PLAYERS = 2;

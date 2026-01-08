@@ -1,10 +1,11 @@
 import * as React from "react";
 import * as CheckboxPrimitive from "@rn-primitives/checkbox";
+import type { RootProps } from "@rn-primitives/checkbox";
 import { Check } from "lucide-react-native";
-import { Platform, View } from "react-native";
+import { Platform } from "react-native";
 import { cn } from "@/lib/utils";
 
-interface CheckboxProps extends CheckboxPrimitive.RootProps {
+interface CheckboxProps extends RootProps {
   checkedClassName?: string;
   indicatorClassName?: string;
   iconClassName?: string;

@@ -33,7 +33,7 @@ cd ios && pod install && cd ..
 - Auth-based routing: redirects to `/auth/sign-in` when unauthenticated
 - Tab navigator: `app/(tabs)/_layout.tsx` (Discover, My Hangouts, Profile)
 - Auth stack: `app/auth/_layout.tsx`
-- Route groups: `app/profile/`, `app/hangout/` for detail screens
+- Route groups: `app/profile/`, `app/hangout/`, `app/settings/` for detail screens
 
 ### State Management (Two-Layer Pattern)
 
@@ -55,6 +55,7 @@ Key hooks:
 - `useMyCreatedGames()`, `useJoinedGames()` - User's games
 - `useJoinGame()`, `useLeaveGame()`, `useAcceptRequest()`, `useRejectRequest()` - Participation with optimistic updates
 - `useCurrentProfile()`, `useUpdateProfile()` - Profile management
+- `useDeleteAccount()` - Account deletion
 
 ### Backend (Supabase)
 
@@ -175,4 +176,32 @@ games: {
 
 ## PRD Documents
 
-Product requirements in `prd/` directory (00-overview through 07-push-notifications).
+Product requirements in `prd/` directory:
+
+- `00-overview.md` - Vision, tech stack, architecture
+- `01-database-foundation.md` - Schema and RLS policies
+- `02-authentication.md` - Auth flow
+- `03-user-profiles.md` - Profile management
+- `04-game-creation.md` - Creating hangouts
+- `05-game-discovery.md` - Browsing games
+- `06-my-hangouts.md` - User's games and requests
+- `07-game-details.md` - Single game view
+- `08-push-notifications.md` - Notification system
+- `09-settings-account.md` - Settings and account management
+- `10-people-discovery.md` - Finding other users
+
+## Ralph Loop Mode
+
+When running in Ralph loop mode (`./ralph.sh <iterations>`):
+
+1. Read `@PRD.md` and `@progress.txt` to understand current state
+2. Pick ONE unchecked task from PRD.md (highest priority)
+3. Implement the feature completely
+4. Run feedback loops:
+   - `yarn lint` - fix any linting errors
+   - `yarn tsc --noEmit` - fix any TypeScript errors
+5. Append what you did to `progress.txt`
+6. Make a git commit with descriptive message
+7. If ALL tasks in PRD.md are complete, output `<promise>COMPLETE</promise>`
+
+**Important:** Only work on ONE feature per iteration. Do not skip feedback loops.

@@ -127,7 +127,7 @@ export default function SignIn() {
               <ButtonText>{loading ? "Signing in..." : "Sign In"}</ButtonText>
             </Button>
             <View className="flex-row items-center justify-center gap-1">
-              <Text variant="muted">Don't have an account?</Text>
+              <Text variant="muted">Don&apos;t have an account?</Text>
               <Link href="/auth/sign-up" asChild>
                 <Text className="text-primary">Sign up</Text>
               </Link>

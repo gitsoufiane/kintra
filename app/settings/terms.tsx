@@ -80,12 +80,12 @@ export default function TermsOfServiceScreen() {
 
           <Section title="7. Limitation of Liability">
             <Text className="leading-6 text-foreground">
-              KINTRA is provided "as is" without warranties of any kind. We are
-              not liable for any damages arising from your use of the service,
-              including but not limited to direct, indirect, incidental,
-              consequential, or punitive damages. We do not guarantee the
-              accuracy, completeness, or usefulness of any content on the
-              platform.
+              KINTRA is provided &quot;as is&quot; without warranties of any
+              kind. We are not liable for any damages arising from your use of
+              the service, including but not limited to direct, indirect,
+              incidental, consequential, or punitive damages. We do not
+              guarantee the accuracy, completeness, or usefulness of any content
+              on the platform.
             </Text>
           </Section>
 

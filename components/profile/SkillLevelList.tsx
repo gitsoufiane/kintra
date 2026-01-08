@@ -2,7 +2,6 @@ import * as React from "react";
 import { View, Pressable } from "react-native";
 import { Text } from "@/components/ui/text";
 import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
 import { ACTIVITIES, SKILL_LEVELS } from "@/lib/constants";
 import { ChevronRight } from "lucide-react-native";
 import { cn } from "@/lib/utils";

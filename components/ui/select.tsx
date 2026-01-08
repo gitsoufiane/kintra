@@ -26,7 +26,7 @@ const SelectTrigger = React.forwardRef<
     )}
     {...props}
   >
-    {children}
+    {typeof children === "function" ? null : children}
     <ChevronDown size={16} className="text-muted-foreground" />
   </SelectPrimitive.Trigger>
 ));
@@ -90,7 +90,7 @@ SelectLabel.displayName = "SelectLabel";
 const SelectItem = React.forwardRef<
   SelectPrimitive.ItemRef,
   SelectPrimitive.ItemProps
->(({ className, children, ...props }, ref) => (
+>(({ className, ...props }, ref) => (
   <SelectPrimitive.Item
     ref={ref}
     className={cn(
@@ -108,9 +108,7 @@ const SelectItem = React.forwardRef<
         <Check size={16} className="text-foreground" />
       </SelectPrimitive.ItemIndicator>
     </View>
-    <SelectPrimitive.ItemText className="text-sm text-popover-foreground">
-      {children}
-    </SelectPrimitive.ItemText>
+    <SelectPrimitive.ItemText className="text-sm text-popover-foreground" />
   </SelectPrimitive.Item>
 ));
 SelectItem.displayName = "SelectItem";

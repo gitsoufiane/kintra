@@ -72,6 +72,21 @@ export const queryKeys = {
     status: (userId: string) =>
       [...queryKeys.connections.all, "status", userId] as const,
   },
+
+  // Conversations keys
+  conversations: {
+    all: ["conversations"] as const,
+    list: () => [...queryKeys.conversations.all, "list"] as const,
+    details: () => [...queryKeys.conversations.all, "detail"] as const,
+    detail: (conversationId: string) =>
+      [...queryKeys.conversations.details(), conversationId] as const,
+    messages: (conversationId: string) =>
+      [...queryKeys.conversations.all, "messages", conversationId] as const,
+    byGame: (gameId: string) =>
+      [...queryKeys.conversations.all, "game", gameId] as const,
+    direct: (userId: string) =>
+      [...queryKeys.conversations.all, "direct", userId] as const,
+  },
 } as const;
 
 // Type helpers for query keys

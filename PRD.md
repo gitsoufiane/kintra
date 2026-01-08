@@ -59,7 +59,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
   - Types: `ConversationWithDetails`, `MessageWithSender`
   - Acceptance: Types compile correctly
 
-- [ ] **MSG-002**: Add conversations query keys to `/lib/queries/queryKeys.ts`
+- [x] **MSG-002**: Add conversations query keys to `/lib/queries/queryKeys.ts`
   - Pattern: `conversations.all`, `conversations.list()`, `conversations.detail(id)`, `conversations.messages(id)`
   - Also: `conversations.byGame(gameId)`, `conversations.direct(userId)`
   - Acceptance: Keys follow existing pattern

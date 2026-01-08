@@ -38,3 +38,12 @@
   - Added optional `lat` and `lng` to `UpdateProfileInput` interface
 - Verified both `yarn lint` and `yarn tsc --noEmit` pass
 
+### Iteration 3: Create people API functions (PD-002)
+- Created `/lib/queries/api/people.ts` with:
+  - `UserWithDistance` interface extending `Profile` with `distance` field
+  - `FetchPeopleParams` interface for query parameters (userLat, userLng, activityType, skillLevel, maxDistance)
+  - `fetchPeopleNearby(params)` function: fetches nearby users with filters, excludes current user, calculates distance using Haversine formula, filters by max distance, optionally filters by skill level for specific activity
+  - `fetchUserProfile(userId)` function: fetches a single user's profile with skill levels
+- Follows same patterns as `games.ts` for consistency
+- Verified both `yarn lint` and `yarn tsc --noEmit` pass
+

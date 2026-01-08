@@ -1,4 +1,4 @@
-import { ActivityType, SkillLevel } from "@/types";
+import { ActivityType, ProfileVisibility, SkillLevel } from "@/types";
 
 export const ACTIVITIES: {
   type: ActivityType;
@@ -25,6 +25,28 @@ export const SKILL_LEVELS: {
     description: "Some experience",
   },
   { value: "advanced", label: "Advanced", description: "Highly skilled" },
+];
+
+export const VISIBILITY_OPTIONS: {
+  value: ProfileVisibility;
+  label: string;
+  description: string;
+}[] = [
+  {
+    value: "public",
+    label: "Public",
+    description: "Anyone can find you in People discovery",
+  },
+  {
+    value: "connections",
+    label: "Connections Only",
+    description: "Only your connections can see your profile",
+  },
+  {
+    value: "private",
+    label: "Private",
+    description: "Hidden from People discovery",
+  },
 ];
 
 export const DEFAULT_MAX_PLAYERS = 2;

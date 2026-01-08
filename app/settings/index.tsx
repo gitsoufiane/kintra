@@ -2,24 +2,48 @@ import { useState } from "react";
 import { View, ScrollView, Linking, Platform } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Stack, useRouter } from "expo-router";
-import { Bell, Info, FileText, Shield, Trash2 } from "lucide-react-native";
+import { Bell, Info, FileText, Shield, Trash2, Eye } from "lucide-react-native";
 import Constants from "expo-constants";
 
 import { Section } from "@/components/ui/section";
 import { Card } from "@/components/ui/card";
 import { Text } from "@/components/ui/text";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { SettingsRow, DeleteAccountModal } from "@/components/settings";
 import { useDeleteAccount } from "@/hooks/queries/useAccount";
+import {
+  useCurrentProfile,
+  useUpdateProfile,
+} from "@/hooks/queries/useProfile";
 import { useAuthStore } from "@/stores/authStore";
+import { VISIBILITY_OPTIONS } from "@/lib/constants";
+import { ProfileVisibility } from "@/types";
 
 export default function SettingsScreen() {
   const router = useRouter();
   const { signOut } = useAuthStore();
   const deleteAccount = useDeleteAccount();
+  const { data: profile } = useCurrentProfile();
+  const updateProfile = useUpdateProfile();
 
   const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   const appVersion = Constants.expoConfig?.version || "1.0.0";
+
+  const currentVisibility = profile?.visibility ?? "public";
+  const selectedVisibilityOption = VISIBILITY_OPTIONS.find(
+    (opt) => opt.value === currentVisibility,
+  );
+
+  const handleVisibilityChange = (value: ProfileVisibility) => {
+    updateProfile.mutate({ visibility: value });
+  };
 
   const handleDeleteAccount = async () => {
     try {
@@ -53,6 +77,52 @@ export default function SettingsScreen() {
           </Card>
           <Text className="mt-2 text-sm text-muted-foreground">
             Manage notifications in your device settings
+          </Text>
+        </Section>
+
+        {/* Privacy Section */}
+        <Section title="Privacy" className="mt-6 px-4">
+          <Card className="overflow-hidden">
+            <View className="flex-row items-center justify-between bg-card p-4">
+              <View className="flex-row items-center gap-3">
+                <Eye size={20} className="text-foreground" />
+                <Text className="text-base">Profile Visibility</Text>
+              </View>
+              <Select
+                value={
+                  selectedVisibilityOption
+                    ? {
+                        value: selectedVisibilityOption.value,
+                        label: selectedVisibilityOption.label,
+                      }
+                    : undefined
+                }
+                onValueChange={(option) => {
+                  if (option) {
+                    handleVisibilityChange(option.value as ProfileVisibility);
+                  }
+                }}
+                disabled={updateProfile.isPending}
+              >
+                <SelectTrigger className="h-9 w-40">
+                  <SelectValue placeholder="Select visibility" />
+                </SelectTrigger>
+                <SelectContent>
+                  {VISIBILITY_OPTIONS.map((option) => (
+                    <SelectItem
+                      key={option.value}
+                      value={option.value}
+                      label={option.label}
+                    >
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </View>
+          </Card>
+          <Text className="mt-2 text-sm text-muted-foreground">
+            {selectedVisibilityOption?.description}
           </Text>
         </Section>
 

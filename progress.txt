@@ -257,3 +257,21 @@
   - Added optional `visibility?: ProfileVisibility` to `UpdateProfileInput` interface
 - Verified both `yarn lint` and `yarn tsc --noEmit` pass
 
+### Iteration 18: Add visibility setting to settings screen (PR-002)
+- Updated `/lib/constants.ts`:
+  - Added import for `ProfileVisibility` type
+  - Added `VISIBILITY_OPTIONS` array with label and description for each visibility level:
+    - `public`: "Anyone can find you in People discovery"
+    - `connections`: "Only your connections can see your profile"
+    - `private`: "Hidden from People discovery"
+- Updated `/app/settings/index.tsx`:
+  - Added imports for `Select` components, `useCurrentProfile`, `useUpdateProfile`, `VISIBILITY_OPTIONS`, and `ProfileVisibility`
+  - Added profile query and update mutation hooks
+  - Added visibility change handler that updates profile via mutation
+  - Added new "Privacy" section between Notifications and About with:
+    - Eye icon and "Profile Visibility" label
+    - Select dropdown showing current visibility with all options
+    - Description text explaining the current selection
+    - Disabled state while update is pending
+- Verified both `yarn lint` and `yarn tsc --noEmit` pass
+

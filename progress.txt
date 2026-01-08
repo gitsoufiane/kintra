@@ -16,3 +16,8 @@ Started fresh: 2026-01-08
 - Added: conversations.all, list(), detail(id), messages(id), byGame(gameId), direct(userId)
 - Files: lib/queries/queryKeys.ts
 
+## MSG-003: Create /lib/queries/api/messages.ts - Conversation functions
+- Created: getConversations(), getConversation(id), createDirectConversation(userId)
+- Created: getOrCreateDirectConversation(userId), getDirectConversation(userId)
+- Files: lib/queries/api/messages.ts
+

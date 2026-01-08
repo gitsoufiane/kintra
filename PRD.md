@@ -68,7 +68,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
 
 ### P2: Messaging - API Functions
 
-- [ ] **MSG-003**: Create `/lib/queries/api/messages.ts`
+- [x] **MSG-003**: Create `/lib/queries/api/messages.ts`
   - Functions for conversations:
     - `getConversations()`: Get all user's conversations with last message
     - `getConversation(id)`: Get single conversation with participants

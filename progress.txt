@@ -71,3 +71,15 @@
 - Follows same patterns as `useGames.ts` for consistency
 - Verified both `yarn lint` and `yarn tsc --noEmit` pass
 
+### Iteration 6: Create UserCard component (PD-005)
+- Created `/components/people/UserCard.tsx` with:
+  - `UserCardProps` interface with `user: UserWithDistance` and `onPress` callback
+  - Avatar display with image or initials fallback
+  - Display name prominently shown
+  - Primary activity emoji with skill level badge (finds first skill level matching preferred activities)
+  - Distance display with MapPin icon using existing `formatDistance` helper
+  - Follows same patterns as `GameCard.tsx` for consistency (Card, Pressable, layout)
+- Reuses existing UI components: Card, Text, Badge, Avatar
+- Reuses existing constants: ACTIVITIES, SKILL_LEVELS
+- Verified both `yarn lint` and `yarn tsc --noEmit` pass
+

@@ -122,3 +122,8 @@ jest.mock("@/lib/supabase", () => {
   const { mockSupabase } = require("./mocks/supabase");
   return { supabase: mockSupabase };
 });
+
+// Mock @rn-primitives/slot
+jest.mock("@rn-primitives/slot", () => ({
+  Pressable: jest.requireActual("react-native").Pressable,
+}));

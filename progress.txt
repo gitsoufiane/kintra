@@ -86,3 +86,10 @@ Focus: PRD 12 - Testing Suite
 - Test: gameSchema - valid game data, empty title, short title, invalid activity, max_players bounds, invalid skill level, invalid lat/lng
 - Test: messageSchema - valid message, max length, empty message, over 1000 chars
 - Verified: All 46 tests pass
+
+## TEST-011: Create Button component tests
+- Created: __tests__/components/ui/Button.test.tsx
+- Added: @rn-primitives/slot mock to __tests__/setup.ts
+- Test: Renders correctly, onPress when pressed, no onPress when disabled, loading indicator
+- Test: ButtonText renders and applies variants
+- Verified: All 52 tests pass

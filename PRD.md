@@ -128,7 +128,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
 
 ### P3: UI Component Tests
 
-- [ ] **TEST-011**: Create Button component tests
+- [x] **TEST-011**: Create Button component tests
   - Create: `__tests__/components/ui/Button.test.tsx`
   - Test: Renders correctly
   - Test: Calls onPress when pressed

@@ -248,7 +248,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
 
 ### P6: Test Coverage & Verification
 
-- [ ] **TEST-025**: Run full test suite and fix failures
+- [x] **TEST-025**: Run full test suite and fix failures
   - Run: `yarn test`
   - Fix: Any failing tests
   - Acceptance: All tests pass

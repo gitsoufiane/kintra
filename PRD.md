@@ -230,7 +230,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
   - Test: Filters games by activity
   - Acceptance: All tests pass
 
-- [ ] **TEST-023**: Create Messages screen tests
+- [x] **TEST-023**: Create Messages screen tests
   - Create: `__tests__/screens/messages/Messages.test.tsx`
   - Test: Renders conversation list
   - Test: Shows empty state when no conversations

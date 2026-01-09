@@ -171,3 +171,13 @@ Focus: PRD 12 - Testing Suite
 - Test: useSendConnection - handles errors, fails when not authenticated
 - Test: useRespondToConnection - accepts/rejects requests, invalidates queries
 - Verified: All 143 tests pass
+
+## TEST-019: Create useMessages hook tests
+- Created: __tests__/hooks/useMessages.test.ts
+- Test: useConversations - fetches conversations, respects enabled option, returns empty when none
+- Test: useConversations - throws error when not authenticated
+- Test: useMessages - fetches messages, respects enabled option, handles empty conversationId
+- Test: useSendMessage - sends message successfully, invalidates queries
+- Test: useSendMessage - rejects empty message, rejects whitespace-only
+- Test: useSendMessage - handles errors, fails when not authenticated
+- Verified: All 157 tests pass

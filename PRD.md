@@ -196,7 +196,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
   - Test: `useRespondToConnection` - accepts/rejects
   - Acceptance: All tests pass
 
-- [ ] **TEST-019**: Create useMessages hook tests
+- [x] **TEST-019**: Create useMessages hook tests
   - Create: `__tests__/hooks/useMessages.test.ts`
   - Test: `useConversations` - fetches conversations
   - Test: `useMessages` - fetches messages

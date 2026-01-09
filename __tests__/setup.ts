@@ -72,6 +72,76 @@ jest.mock("expo-router", () => ({
   },
 }));
 
+// Mock lucide-react-native - comprehensive mock with displayName
+jest.mock("lucide-react-native", () => {
+  const mockReact = require("react");
+  const mockRN = require("react-native");
+
+  const mockCreateIconMock = (name: string) => {
+    const MockIcon = (props: { size?: number; color?: string }) =>
+      mockReact.createElement(mockRN.View, { testID: `icon-${name.toLowerCase()}`, ...props });
+    MockIcon.displayName = name;
+    return MockIcon;
+  };
+
+  return {
+    Calendar: mockCreateIconMock("Calendar"),
+    MapPin: mockCreateIconMock("MapPin"),
+    Users: mockCreateIconMock("Users"),
+    Settings: mockCreateIconMock("Settings"),
+    Check: mockCreateIconMock("Check"),
+    ChevronDown: mockCreateIconMock("ChevronDown"),
+    ChevronUp: mockCreateIconMock("ChevronUp"),
+    ChevronRight: mockCreateIconMock("ChevronRight"),
+    ChevronLeft: mockCreateIconMock("ChevronLeft"),
+    X: mockCreateIconMock("X"),
+    Plus: mockCreateIconMock("Plus"),
+    Minus: mockCreateIconMock("Minus"),
+    Send: mockCreateIconMock("Send"),
+    Search: mockCreateIconMock("Search"),
+    User: mockCreateIconMock("User"),
+    Bell: mockCreateIconMock("Bell"),
+    Home: mockCreateIconMock("Home"),
+    MessageSquare: mockCreateIconMock("MessageSquare"),
+    Clock: mockCreateIconMock("Clock"),
+    Star: mockCreateIconMock("Star"),
+    Heart: mockCreateIconMock("Heart"),
+    Trash: mockCreateIconMock("Trash"),
+    Edit: mockCreateIconMock("Edit"),
+    Camera: mockCreateIconMock("Camera"),
+    Image: mockCreateIconMock("Image"),
+    Upload: mockCreateIconMock("Upload"),
+    Download: mockCreateIconMock("Download"),
+    RefreshCw: mockCreateIconMock("RefreshCw"),
+    AlertCircle: mockCreateIconMock("AlertCircle"),
+    Info: mockCreateIconMock("Info"),
+    HelpCircle: mockCreateIconMock("HelpCircle"),
+    Eye: mockCreateIconMock("Eye"),
+    EyeOff: mockCreateIconMock("EyeOff"),
+    LogOut: mockCreateIconMock("LogOut"),
+    Shield: mockCreateIconMock("Shield"),
+    Mail: mockCreateIconMock("Mail"),
+    Phone: mockCreateIconMock("Phone"),
+    Link: mockCreateIconMock("Link"),
+    ExternalLink: mockCreateIconMock("ExternalLink"),
+    Filter: mockCreateIconMock("Filter"),
+    SortAsc: mockCreateIconMock("SortAsc"),
+    SortDesc: mockCreateIconMock("SortDesc"),
+    Menu: mockCreateIconMock("Menu"),
+    MoreHorizontal: mockCreateIconMock("MoreHorizontal"),
+    MoreVertical: mockCreateIconMock("MoreVertical"),
+    ArrowLeft: mockCreateIconMock("ArrowLeft"),
+    ArrowRight: mockCreateIconMock("ArrowRight"),
+    Copy: mockCreateIconMock("Copy"),
+    Share: mockCreateIconMock("Share"),
+    FileText: mockCreateIconMock("FileText"),
+    Folder: mockCreateIconMock("Folder"),
+    Lock: mockCreateIconMock("Lock"),
+    Unlock: mockCreateIconMock("Unlock"),
+    Crown: mockCreateIconMock("Crown"),
+  };
+});
+
 // Mock expo-location
 jest.mock("expo-location", () => ({
   requestForegroundPermissionsAsync: jest.fn(() =>
@@ -139,5 +209,40 @@ jest.mock("@rn-primitives/avatar", () => {
       mockReact.createElement(mockRN.Image, { source: props.source, testID: "avatar-image" }),
     Fallback: (props: { children: unknown }) =>
       mockReact.createElement(mockRN.View, { testID: "avatar-fallback" }, props.children),
+  };
+});
+
+// Mock @rn-primitives/select
+jest.mock("@rn-primitives/select", () => {
+  const mockReact = require("react");
+  const mockRN = require("react-native");
+  return {
+    Root: (props: { children: unknown; value?: { value: string }; onValueChange?: (val: { value: string }) => void }) =>
+      mockReact.createElement(mockRN.View, { testID: "select-root" }, props.children),
+    Trigger: (props: { children: unknown }) =>
+      mockReact.createElement(mockRN.Pressable, { testID: "select-trigger" }, props.children),
+    Value: (props: { placeholder?: string }) =>
+      mockReact.createElement(mockRN.Text, { testID: "select-value" }, props.placeholder || "Select"),
+    Portal: (props: { children: unknown }) =>
+      mockReact.createElement(mockRN.View, { testID: "select-portal" }, props.children),
+    Overlay: (props: { children: unknown }) =>
+      mockReact.createElement(mockRN.View, { testID: "select-overlay" }, props.children),
+    Content: (props: { children: unknown }) =>
+      mockReact.createElement(mockRN.View, { testID: "select-content" }, props.children),
+    ScrollUpButton: () => null,
+    ScrollDownButton: () => null,
+    Viewport: (props: { children: unknown }) =>
+      mockReact.createElement(mockRN.View, { testID: "select-viewport" }, props.children),
+    Group: (props: { children: unknown }) =>
+      mockReact.createElement(mockRN.View, { testID: "select-group" }, props.children),
+    Label: (props: { children: unknown }) =>
+      mockReact.createElement(mockRN.Text, { testID: "select-label" }, props.children),
+    Item: (props: { children: unknown; value: string }) =>
+      mockReact.createElement(mockRN.Pressable, { testID: `select-item-${props.value}` }, props.children),
+    ItemText: (props: { children: unknown }) =>
+      mockReact.createElement(mockRN.Text, { testID: "select-item-text" }, props.children),
+    ItemIndicator: (props: { children: unknown }) =>
+      mockReact.createElement(mockRN.View, { testID: "select-item-indicator" }, props.children),
+    Separator: () => null,
   };
 });

@@ -222,7 +222,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
   - Test: Submits form with valid data
   - Acceptance: All tests pass
 
-- [ ] **TEST-022**: Create Discover screen tests
+- [x] **TEST-022**: Create Discover screen tests
   - Create: `__tests__/screens/discover/Discover.test.tsx`
   - Test: Renders segment control
   - Test: Shows games by default

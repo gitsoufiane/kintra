@@ -123,3 +123,16 @@ Focus: PRD 12 - Testing Suite
 - Test: Shows single initial for single name, limits to 2 chars
 - Test: Renders timestamp, defaults showAvatar to false
 - Verified: All 89 tests pass
+
+## TEST-015: Create MessageInput component tests
+- Created: __tests__/components/messages/MessageInput.test.tsx
+- Added: testID="send-button" to MessageInput component for testing
+- Test: Renders input field with default and custom placeholder
+- Test: Renders send button
+- Test: Calls onSend with message content when send button pressed
+- Test: Does not call onSend for empty or whitespace-only messages
+- Test: Trims message before sending
+- Test: Clears input after sending
+- Test: Disables input when disabled prop is true
+- Test: Does not call onSend when disabled even with text
+- Verified: All 100 tests pass

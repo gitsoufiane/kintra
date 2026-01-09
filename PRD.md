@@ -160,7 +160,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
   - Test: Shows avatar when showAvatar is true
   - Acceptance: All tests pass
 
-- [ ] **TEST-015**: Create MessageInput component tests
+- [x] **TEST-015**: Create MessageInput component tests
   - Create: `__tests__/components/messages/MessageInput.test.tsx`
   - Test: Renders input field
   - Test: Calls onSend with message content

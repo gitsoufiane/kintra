@@ -43,6 +43,7 @@ export function MessageInput({
         blurOnSubmit={false}
       />
       <Pressable
+        testID="send-button"
         onPress={handleSend}
         disabled={!canSend}
         className={cn(

@@ -56,7 +56,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
   - Configure: transformIgnorePatterns for React Native
   - Acceptance: `yarn test` command works (even with no tests)
 
-- [ ] **TEST-003**: Create global test setup
+- [x] **TEST-003**: Create global test setup
   - Create: `__tests__/setup.ts`
   - Setup: afterEach cleanup, console mocking
   - Mock: expo-router, expo-location

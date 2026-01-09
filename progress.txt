@@ -16,3 +16,12 @@ Focus: PRD 12 - Testing Suite
 - Installed: jest as dev dependency
 - Verified: npx jest --passWithNoTests runs successfully
 
+## TEST-003: Create global test setup
+- Created: __tests__/setup.ts
+- Setup: afterEach cleanup, console mocking (error/warn filtering)
+- Mock: expo-router (useRouter, useLocalSearchParams, useNavigation, Link, Stack, Tabs)
+- Mock: expo-location (requestForegroundPermissionsAsync, getCurrentPositionAsync, Accuracy, reverseGeocodeAsync)
+- Updated: jest.config.js to use setup file
+- Installed: @types/jest for TypeScript support
+- Verified: Setup file loads without errors
+

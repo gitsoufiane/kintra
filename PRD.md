@@ -89,7 +89,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
   - Export: `mockProfiles`, `mockGames`, `mockConnections`, `mockConversations`, `mockMessages`
   - Acceptance: Factories create valid typed data
 
-- [ ] **TEST-007**: Create test utilities
+- [x] **TEST-007**: Create test utilities
   - Create: `__tests__/mocks/testUtils.tsx`
   - Utility: `createTestQueryClient()` with retry disabled
   - Utility: `createWrapper()` for QueryClientProvider

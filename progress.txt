@@ -53,3 +53,11 @@ Focus: PRD 12 - Testing Suite
 - Export: mockProfiles, mockGames, mockConnections, mockConversations, mockMessages
 - Helper: resetIdCounter() for test isolation
 - Verified: Factories create valid typed data
+
+## TEST-007: Create test utilities
+- Created: __tests__/mocks/testUtils.tsx
+- Utility: createTestQueryClient() with retry disabled, no caching
+- Utility: createWrapper() for QueryClientProvider wrapping
+- Utility: renderWithProviders() for rendering with providers
+- Utility: waitForLoadingToFinish() for async data fetching
+- Verified: Utilities compile and can be imported

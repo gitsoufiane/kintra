@@ -223,3 +223,24 @@ export async function sendGameCancelledNotification(
 
   await sendPushNotifications(messages);
 }
+
+/**
+ * Send notification when someone requests to join a game
+ */
+export async function sendJoinRequestNotification(
+  pushToken: string,
+  requesterName: string,
+  gameTitle: string,
+  gameId: string,
+  requesterId: string,
+): Promise<void> {
+  await sendPushNotifications([
+    {
+      to: pushToken,
+      title: "New Join Request",
+      body: `${requesterName} wants to join ${gameTitle}`,
+      data: { gameId, requesterId, type: "join_request_received" },
+      sound: "default",
+    },
+  ]);
+}

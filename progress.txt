@@ -129,3 +129,9 @@ Started fresh: 2026-01-08
 - Updated my-hangouts.tsx to pass participantUserId when rejecting
 - Files: hooks/queries/useParticipants.ts, app/(tabs)/my-hangouts.tsx
 
+## PUSH-001: Add join request notification
+- Added sendJoinRequestNotification function to lib/notifications.ts
+- Updated useJoinGame to send notification to host when someone requests to join
+- Payload: { type: "join_request_received", gameId, requesterId }
+- Files: lib/notifications.ts, hooks/queries/useParticipants.ts
+

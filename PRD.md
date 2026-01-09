@@ -203,7 +203,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
 
 ### P7: Push Notifications - New Types
 
-- [ ] **PUSH-001**: Add join request notification
+- [x] **PUSH-001**: Add join request notification
   - Send to host when someone requests to join their game
   - Payload: `{ type: "join_request_received", gameId, requesterId }`
   - Deep link: `/my-hangouts`

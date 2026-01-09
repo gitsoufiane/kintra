@@ -20,6 +20,7 @@ import {
 } from "@/lib/queries/api/messages";
 import {
   sendAcceptedNotification,
+  sendJoinRequestNotification,
   scheduleGameReminder,
 } from "@/lib/notifications";
 import { useAuthStore } from "@/stores/authStore";
@@ -92,6 +93,39 @@ export function useJoinGame(gameId: string) {
           queryKeys.participants.status(gameId, user!.id),
           context.previousStatus,
         );
+      }
+    },
+
+    // Send notification to host on success
+    onSuccess: async () => {
+      if (!user) return;
+
+      const gameDetails = queryClient.getQueryData<GameDetails>(
+        queryKeys.games.detail(gameId),
+      );
+
+      if (gameDetails && gameDetails.creator_id !== user.id) {
+        try {
+          // Get host's push token
+          const tokens = await getUserPushTokens(gameDetails.creator_id);
+          if (tokens.length > 0) {
+            // Get requester's profile for display name
+            const requesterProfile = queryClient.getQueryData<{ display_name: string }>(
+              queryKeys.profiles.current(),
+            );
+            const requesterName = requesterProfile?.display_name || "Someone";
+
+            await sendJoinRequestNotification(
+              tokens[0].token,
+              requesterName,
+              gameDetails.title,
+              gameId,
+              user.id,
+            );
+          }
+        } catch (error) {
+          console.error("Failed to send join request notification:", error);
+        }
       }
     },
 

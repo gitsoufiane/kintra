@@ -127,3 +127,17 @@ jest.mock("@/lib/supabase", () => {
 jest.mock("@rn-primitives/slot", () => ({
   Pressable: jest.requireActual("react-native").Pressable,
 }));
+
+// Mock @rn-primitives/avatar
+jest.mock("@rn-primitives/avatar", () => {
+  const mockReact = require("react");
+  const mockRN = require("react-native");
+  return {
+    Root: (props: { children: unknown }) =>
+      mockReact.createElement(mockRN.View, { testID: "avatar-root" }, props.children),
+    Image: (props: { source: { uri: string } }) =>
+      mockReact.createElement(mockRN.Image, { source: props.source, testID: "avatar-image" }),
+    Fallback: (props: { children: unknown }) =>
+      mockReact.createElement(mockRN.View, { testID: "avatar-fallback" }, props.children),
+  };
+});

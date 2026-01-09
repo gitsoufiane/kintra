@@ -103,3 +103,12 @@ Focus: PRD 12 - Testing Suite
 - Test: Shows status badges (Full/Cancelled)
 - Test: Renders all activity emojis correctly
 - Verified: All 65 tests pass
+
+## TEST-013: Create UserCard component tests
+- Created: __tests__/components/people/UserCard.test.tsx
+- Added: @rn-primitives/avatar mock to __tests__/setup.ts
+- Mocked: ConnectButton component to avoid hook dependencies
+- Test: Renders user name, approximate distance, initials
+- Test: Calls onPress when pressed
+- Test: Shows activity emoji and skill level badge
+- Verified: All 76 tests pass

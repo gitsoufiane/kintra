@@ -145,7 +145,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
   - Test: Shows skill level badge
   - Acceptance: All tests pass
 
-- [ ] **TEST-013**: Create UserCard component tests
+- [x] **TEST-013**: Create UserCard component tests
   - Create: `__tests__/components/people/UserCard.test.tsx`
   - Test: Renders user name
   - Test: Renders approximate distance

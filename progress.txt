@@ -112,3 +112,14 @@ Focus: PRD 12 - Testing Suite
 - Test: Calls onPress when pressed
 - Test: Shows activity emoji and skill level badge
 - Verified: All 76 tests pass
+
+## TEST-014: Create MessageBubble component tests
+- Created: __tests__/components/messages/MessageBubble.test.tsx
+- Test: Renders message content (short and long)
+- Test: Applies correct style for own message vs other message
+- Test: Shows avatar when showAvatar is true (initials, sender name)
+- Test: Does not show avatar for own message even when showAvatar is true
+- Test: Does not show avatar/name when showAvatar is false
+- Test: Shows single initial for single name, limits to 2 chars
+- Test: Renders timestamp, defaults showAvatar to false
+- Verified: All 89 tests pass

@@ -152,7 +152,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
   - Test: Calls onPress when pressed
   - Acceptance: All tests pass
 
-- [ ] **TEST-014**: Create MessageBubble component tests
+- [x] **TEST-014**: Create MessageBubble component tests
   - Create: `__tests__/components/messages/MessageBubble.test.tsx`
   - Test: Renders message content
   - Test: Applies correct style for own message

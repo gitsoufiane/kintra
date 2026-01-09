@@ -181,3 +181,13 @@ Focus: PRD 12 - Testing Suite
 - Test: useSendMessage - rejects empty message, rejects whitespace-only
 - Test: useSendMessage - handles errors, fails when not authenticated
 - Verified: All 157 tests pass
+
+## TEST-020: Create useProfile hook tests
+- Created: __tests__/hooks/useProfile.test.ts
+- Added: authStore mock for useAuthStore() hook
+- Test: useCurrentProfile - fetches current user profile successfully
+- Test: useCurrentProfile - does not fetch when user not authenticated (auth store)
+- Test: useCurrentProfile - handles errors, throws when Supabase auth fails
+- Test: useUpdateProfile - updates profile successfully, updates cache
+- Test: useUpdateProfile - handles errors, fails when not authenticated
+- Verified: All 165 tests pass

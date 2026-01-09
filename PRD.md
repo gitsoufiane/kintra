@@ -204,7 +204,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
   - Test: `useSendMessage` - rejects empty message
   - Acceptance: All tests pass
 
-- [ ] **TEST-020**: Create useProfile hook tests
+- [x] **TEST-020**: Create useProfile hook tests
   - Create: `__tests__/hooks/useProfile.test.ts`
   - Test: `useCurrentProfile` - fetches current user profile
   - Test: `useUpdateProfile` - updates profile

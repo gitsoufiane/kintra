@@ -61,3 +61,13 @@ Focus: PRD 12 - Testing Suite
 - Utility: renderWithProviders() for rendering with providers
 - Utility: waitForLoadingToFinish() for async data fetching
 - Verified: Utilities compile and can be imported
+
+## TEST-008: Create location utility tests
+- Created: __tests__/utils/location.test.ts
+- Test: getDistanceKm() - correct distance calculation, same location returns 0, bidirectional
+- Test: formatDistance() - formats km/m correctly
+- Test: formatApproximateDistance() - privacy-friendly range formatting
+- Fixed: Jest/Expo compatibility issues by adding __tests__/presetup.js
+- Fixed: Removed deprecated expo-router/babel from babel.config.js
+- Fixed: supabase mock path in setup.ts
+- Verified: All 18 tests pass

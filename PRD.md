@@ -101,7 +101,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
 
 ### P2: Utility Function Tests
 
-- [ ] **TEST-008**: Create location utility tests
+- [x] **TEST-008**: Create location utility tests
   - Create: `__tests__/utils/location.test.ts`
   - Test: `getDistanceKm()` - correct distance calculation
   - Test: `getDistanceKm()` - same location returns 0

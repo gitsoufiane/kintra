@@ -119,6 +119,6 @@ jest.mock("expo-location", () => ({
 
 // Mock @/lib/supabase
 jest.mock("@/lib/supabase", () => {
-  const { mockSupabase } = require("./__tests__/mocks/supabase");
+  const { mockSupabase } = require("./mocks/supabase");
   return { supabase: mockSupabase };
 });

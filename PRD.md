@@ -227,7 +227,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
   - Deep link: `/messages/{conversationId}`
   - Acceptance: Recipient receives notification
 
-- [ ] **PUSH-005**: Update notification deep linking in `/providers/NotificationProvider.tsx`
+- [x] **PUSH-005**: Update notification deep linking in `/providers/NotificationProvider.tsx`
   - Handle all new notification types
   - Route to correct screens
   - Acceptance: Tapping notifications opens correct screen

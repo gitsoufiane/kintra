@@ -153,3 +153,12 @@ Started fresh: 2026-01-08
 - Payload: { type: "new_message", conversationId, senderId }
 - Files: lib/notifications.ts, hooks/queries/useMessages.ts
 
+## PUSH-005: Update notification deep linking in NotificationProvider.tsx
+- Added handleNotificationNavigation function with switch on notification type
+- Handles: join_request_received → /my-hangouts
+- Handles: connection_request → /profile/{requesterId}
+- Handles: connection_accepted → /profile/{userId}
+- Handles: new_message → /messages/{conversationId}
+- Handles: player_accepted, game_reminder, game_cancelled → /hangout/{gameId}
+- Files: providers/NotificationProvider.tsx
+

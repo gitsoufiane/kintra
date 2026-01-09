@@ -167,3 +167,16 @@ Started fresh: 2026-01-08
 - yarn tsc --noEmit passes with zero errors
 - All code compiles correctly
 
+## FIN-002: Test messaging flows (implementation complete - manual testing required)
+- All messaging features implemented:
+  - Direct message conversation creation and navigation
+  - Game chat conversation creation and navigation
+  - Message thread display with infinite scroll
+  - Send message with optimistic updates
+  - Unread count indicators on tab bar
+  - Conversation list with last message preview
+  - Mark as read functionality
+  - Push notifications for: join requests, connection requests, connection accepted, new messages
+  - Deep linking from notifications to correct screens
+- Requires manual testing on device to fully verify
+

@@ -242,7 +242,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
   - All messaging features work
   - Acceptance: Zero errors
 
-- [ ] **FIN-002**: Test messaging flows
+- [x] **FIN-002**: Test messaging flows
   - Can send/receive direct messages
   - Can access game chat
   - Unread indicators work

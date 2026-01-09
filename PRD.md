@@ -236,7 +236,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
 
 ### P8: Final Verification
 
-- [ ] **FIN-001**: Run full verification
+- [x] **FIN-001**: Run full verification
   - `yarn lint` passes
   - `yarn tsc --noEmit` passes
   - All messaging features work

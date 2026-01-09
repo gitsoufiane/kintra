@@ -162,3 +162,8 @@ Started fresh: 2026-01-08
 - Handles: player_accepted, game_reminder, game_cancelled → /hangout/{gameId}
 - Files: providers/NotificationProvider.tsx
 
+## FIN-001: Run full verification
+- yarn lint passes with zero errors
+- yarn tsc --noEmit passes with zero errors
+- All code compiles correctly
+

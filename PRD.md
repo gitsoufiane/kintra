@@ -237,7 +237,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
   - Test: Navigates to conversation on press
   - Acceptance: All tests pass
 
-- [ ] **TEST-024**: Create Conversation thread tests
+- [x] **TEST-024**: Create Conversation thread tests
   - Create: `__tests__/screens/messages/Conversation.test.tsx`
   - Test: Renders message thread
   - Test: Renders message input

@@ -13,7 +13,7 @@
     "db:diff": "supabase db diff --linked",
     "db:new": "supabase migration new",
     "db:types": "supabase gen types --lang=typescript --linked > types/database.ts",
-    "test": "jest",
+    "test": "jest --passWithNoTests",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage"
   },

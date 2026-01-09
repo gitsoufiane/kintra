@@ -30,3 +30,14 @@ Focus: PRD 12 - Testing Suite
 - Added: "test:watch": "jest --watch"
 - Added: "test:coverage": "jest --coverage"
 - Verified: All scripts work correctly
+
+## TEST-005: Create Supabase mock
+- Created: __tests__/mocks/supabase.ts
+- Mock: auth methods (getUser, getSession, signInWithPassword, signUp, signOut, etc.)
+- Mock: from() query builder with chainable methods (select, insert, update, delete, eq, etc.)
+- Mock: storage methods (upload, list, remove, getPublicUrl)
+- Mock: rpc function and channel subscriptions
+- Helper: setAuthenticatedUser(), setQueryResult(), resetSupabaseMocks()
+- Updated: __tests__/setup.ts to include supabase mock and reset on afterEach
+- Updated: package.json test script with --passWithNoTests flag
+- Verified: Mock compiles and can be imported

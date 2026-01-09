@@ -1,9 +1,11 @@
 import "@testing-library/jest-native/extend-expect";
 import { cleanup } from "@testing-library/react-native";
+import { resetSupabaseMocks } from "./mocks/supabase";
 
 // Clean up after each test
 afterEach(() => {
   cleanup();
+  resetSupabaseMocks();
 });
 
 // Mock console methods to reduce noise in tests
@@ -114,3 +116,9 @@ jest.mock("expo-location", () => ({
     ])
   ),
 }));
+
+// Mock @/lib/supabase
+jest.mock("@/lib/supabase", () => {
+  const { mockSupabase } = require("./__tests__/mocks/supabase");
+  return { supabase: mockSupabase };
+});

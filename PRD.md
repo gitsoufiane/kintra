@@ -72,7 +72,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
 
 ### P1: Test Mocks
 
-- [ ] **TEST-005**: Create Supabase mock
+- [x] **TEST-005**: Create Supabase mock
   - Create: `__tests__/mocks/supabase.ts`
   - Mock: auth methods (getUser, signIn, signUp, signOut)
   - Mock: from() query builder with chainable methods

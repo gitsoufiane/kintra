@@ -109,7 +109,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
   - Test: `formatApproximateDistance()` - privacy-friendly ranges
   - Acceptance: All tests pass
 
-- [ ] **TEST-009**: Create date utility tests
+- [x] **TEST-009**: Create date utility tests
   - Create: `__tests__/utils/date.test.ts`
   - Test: `formatGameDate()` - formats date correctly
   - Test: `formatRelativeTime()` - relative time display

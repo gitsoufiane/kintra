@@ -71,3 +71,10 @@ Focus: PRD 12 - Testing Suite
 - Fixed: Removed deprecated expo-router/babel from babel.config.js
 - Fixed: supabase mock path in setup.ts
 - Verified: All 18 tests pass
+
+## TEST-009: Create date utility tests
+- Created: __tests__/utils/date.test.ts
+- Test: formatGameDate() - today/tomorrow prefix, weekday format, time inclusion
+- Test: formatRelativeTime() - past/future formatting, hours/days/minutes
+- Test: isGamePast() - past/future detection, edge cases
+- Verified: All 14 tests pass

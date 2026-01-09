@@ -9,3 +9,10 @@ Focus: PRD 12 - Testing Suite
 - Added: @testing-library/react-native, @testing-library/jest-native, jest-expo
 - All deps installed without errors
 
+## TEST-002: Create Jest configuration
+- Created: jest.config.js with jest-expo preset
+- Added: moduleNameMapper for @/ alias
+- Added: transformIgnorePatterns for React Native modules
+- Installed: jest as dev dependency
+- Verified: npx jest --passWithNoTests runs successfully
+

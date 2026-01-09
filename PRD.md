@@ -50,7 +50,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
   - Run: `yarn add -D @testing-library/react-native @testing-library/jest-native jest-expo`
   - Acceptance: Dependencies installed without errors
 
-- [ ] **TEST-002**: Create Jest configuration
+- [x] **TEST-002**: Create Jest configuration
   - Create: `jest.config.js` with Expo preset
   - Configure: moduleNameMapper for `@/` alias
   - Configure: transformIgnorePatterns for React Native

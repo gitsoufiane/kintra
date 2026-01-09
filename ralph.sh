@@ -28,13 +28,9 @@ YELLOW='\033[1;33m'
 RED='\033[0;31m'
 NC='\033[0m'
 
-# Notification (macOS)
+# Notification (macOS - using built-in osascript)
 notify() {
-  if command -v terminal-notifier &> /dev/null; then
-    terminal-notifier -title "Ralph Loop" -message "$1" -sound default
-  else
-    osascript -e "display notification \"$1\" with title \"Ralph Loop\"" 2>/dev/null || true
-  fi
+  osascript -e "display notification \"$1\" with title \"Ralph Loop\"" 2>/dev/null || true
 }
 
 # Log file for this run

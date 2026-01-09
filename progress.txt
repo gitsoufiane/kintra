@@ -141,3 +141,9 @@ Started fresh: 2026-01-08
 - Payload: { type: "connection_request", requesterId }
 - Files: lib/notifications.ts, hooks/queries/useConnections.ts
 
+## PUSH-003: Add connection accepted notification
+- Added sendConnectionAcceptedNotification function to lib/notifications.ts
+- Updated useRespondToConnection to send notification to requester when connection is accepted
+- Payload: { type: "connection_accepted", userId }
+- Files: lib/notifications.ts, hooks/queries/useConnections.ts
+

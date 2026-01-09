@@ -263,3 +263,22 @@ export async function sendConnectionRequestNotification(
     },
   ]);
 }
+
+/**
+ * Send notification when a connection request is accepted
+ */
+export async function sendConnectionAcceptedNotification(
+  pushToken: string,
+  acceptorName: string,
+  acceptorId: string,
+): Promise<void> {
+  await sendPushNotifications([
+    {
+      to: pushToken,
+      title: "Connection Accepted",
+      body: `${acceptorName} accepted your connection request`,
+      data: { userId: acceptorId, type: "connection_accepted" },
+      sound: "default",
+    },
+  ]);
+}

@@ -11,7 +11,10 @@ import {
   ConnectionWithProfiles,
 } from "@/lib/queries/api/connections";
 import { getUserPushTokens } from "@/lib/queries/api/pushTokens";
-import { sendConnectionRequestNotification } from "@/lib/notifications";
+import {
+  sendConnectionRequestNotification,
+  sendConnectionAcceptedNotification,
+} from "@/lib/notifications";
 import { useAuthStore } from "@/stores/authStore";
 import { Connection, ConnectionStatus } from "@/types";
 
@@ -151,6 +154,7 @@ export function useSendConnection() {
  */
 export function useRespondToConnection() {
   const queryClient = useQueryClient();
+  const { user } = useAuthStore();
 
   return useMutation({
     mutationFn: ({
@@ -203,6 +207,30 @@ export function useRespondToConnection() {
       queryClient.invalidateQueries({
         queryKey: queryKeys.connections.status(requesterId),
       });
+    },
+
+    // Send notification on success if accepted
+    onSuccess: async (_data, { status, requesterId }) => {
+      if (!user || status !== "accepted") return;
+
+      try {
+        const tokens = await getUserPushTokens(requesterId);
+        if (tokens.length > 0) {
+          // Get acceptor's profile for display name
+          const acceptorProfile = queryClient.getQueryData<{ display_name: string }>(
+            queryKeys.profiles.current(),
+          );
+          const acceptorName = acceptorProfile?.display_name || "Someone";
+
+          await sendConnectionAcceptedNotification(
+            tokens[0].token,
+            acceptorName,
+            user.id,
+          );
+        }
+      } catch (error) {
+        console.error("Failed to send connection accepted notification:", error);
+      }
     },
 
     // Refetch on success/error

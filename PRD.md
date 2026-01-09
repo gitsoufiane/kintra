@@ -215,7 +215,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
   - Deep link: `/profile/{requesterId}`
   - Acceptance: User receives notification
 
-- [ ] **PUSH-003**: Add connection accepted notification
+- [x] **PUSH-003**: Add connection accepted notification
   - Send when connection request is accepted
   - Payload: `{ type: "connection_accepted", userId }`
   - Deep link: `/profile/{userId}`

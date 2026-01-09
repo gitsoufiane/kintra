@@ -282,3 +282,32 @@ export async function sendConnectionAcceptedNotification(
     },
   ]);
 }
+
+/**
+ * Send notification when a new message is received
+ */
+export async function sendNewMessageNotification(
+  pushTokens: string[],
+  senderName: string,
+  messagePreview: string,
+  conversationId: string,
+  senderId: string,
+): Promise<void> {
+  if (pushTokens.length === 0) return;
+
+  // Truncate message preview if too long
+  const preview =
+    messagePreview.length > 100
+      ? messagePreview.substring(0, 97) + "..."
+      : messagePreview;
+
+  const messages: PushMessage[] = pushTokens.map((token) => ({
+    to: token,
+    title: senderName,
+    body: preview,
+    data: { conversationId, senderId, type: "new_message" },
+    sound: "default",
+  }));
+
+  await sendPushNotifications(messages);
+}

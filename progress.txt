@@ -147,3 +147,9 @@ Started fresh: 2026-01-08
 - Payload: { type: "connection_accepted", userId }
 - Files: lib/notifications.ts, hooks/queries/useConnections.ts
 
+## PUSH-004: Add new message notification
+- Added sendNewMessageNotification function to lib/notifications.ts
+- Updated useSendMessage to send notification to other participants when a message is sent
+- Payload: { type: "new_message", conversationId, senderId }
+- Files: lib/notifications.ts, hooks/queries/useMessages.ts
+

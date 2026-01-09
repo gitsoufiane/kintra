@@ -16,6 +16,8 @@ import {
   updateLastRead,
   ensureGameConversation,
 } from "@/lib/queries/api/messages";
+import { getUserPushTokens } from "@/lib/queries/api/pushTokens";
+import { sendNewMessageNotification } from "@/lib/notifications";
 import {
   ConversationWithDetails,
   MessageWithSender,
@@ -177,6 +179,52 @@ export function useSendMessage(conversationId: string) {
           queryKeys.conversations.messages(conversationId),
           context.previousMessages,
         );
+      }
+    },
+
+    // Send notification to other participants
+    onSuccess: async (_data, content) => {
+      if (!user) return;
+
+      try {
+        // Get the conversation to find other participants
+        const conversation = queryClient.getQueryData<ConversationWithDetails>(
+          queryKeys.conversations.detail(conversationId),
+        );
+
+        if (!conversation?.participants) return;
+
+        // Get other participant user IDs (exclude sender)
+        const otherParticipantIds = conversation.participants
+          .filter((p) => p.user_id !== user.id)
+          .map((p) => p.user_id);
+
+        if (otherParticipantIds.length === 0) return;
+
+        // Collect push tokens for all other participants
+        const allTokens: string[] = [];
+        for (const participantId of otherParticipantIds) {
+          const tokens = await getUserPushTokens(participantId);
+          allTokens.push(...tokens.map((t) => t.token));
+        }
+
+        if (allTokens.length > 0) {
+          // Get sender's display name
+          const senderProfile = queryClient.getQueryData<{ display_name: string }>(
+            queryKeys.profiles.current(),
+          );
+          const senderName = senderProfile?.display_name || "Someone";
+
+          await sendNewMessageNotification(
+            allTokens,
+            senderName,
+            content,
+            conversationId,
+            user.id,
+          );
+        }
+      } catch (error) {
+        console.error("Failed to send new message notification:", error);
       }
     },
 

@@ -221,7 +221,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
   - Deep link: `/profile/{userId}`
   - Acceptance: Requester receives notification
 
-- [ ] **PUSH-004**: Add new message notification
+- [x] **PUSH-004**: Add new message notification
   - Send when new message received (not for own messages)
   - Payload: `{ type: "new_message", conversationId, senderId }`
   - Deep link: `/messages/{conversationId}`

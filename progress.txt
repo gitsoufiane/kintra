@@ -136,3 +136,15 @@ Focus: PRD 12 - Testing Suite
 - Test: Disables input when disabled prop is true
 - Test: Does not call onSend when disabled even with text
 - Verified: All 100 tests pass
+
+## TEST-016: Create ConversationItem component tests
+- Created: __tests__/components/messages/ConversationItem.test.tsx
+- Test: Renders conversation name for direct conversation
+- Test: Renders game title for game conversation
+- Test: Shows fallback names when data missing (Unknown, Game Chat)
+- Test: Renders last message preview, shows "No messages yet" when none
+- Test: Shows unread indicator when unread_count > 0
+- Test: Calls onPress when pressed
+- Test: Shows initials for direct conversation avatar
+- Test: Shows activity emoji for game conversation (bowling, tennis, default)
+- Verified: All 114 tests pass

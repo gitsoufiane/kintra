@@ -169,7 +169,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
   - Test: Disables input when disabled prop is true
   - Acceptance: All tests pass
 
-- [ ] **TEST-016**: Create ConversationItem component tests
+- [x] **TEST-016**: Create ConversationItem component tests
   - Create: `__tests__/components/messages/ConversationItem.test.tsx`
   - Test: Renders conversation name
   - Test: Renders last message preview

@@ -41,3 +41,15 @@ Focus: PRD 12 - Testing Suite
 - Updated: __tests__/setup.ts to include supabase mock and reset on afterEach
 - Updated: package.json test script with --passWithNoTests flag
 - Verified: Mock compiles and can be imported
+
+## TEST-006: Create test data factories
+- Created: __tests__/mocks/data.ts
+- Factory: createMockProfile(overrides?)
+- Factory: createMockGame(overrides?)
+- Factory: createMockConnection(overrides?)
+- Factory: createMockConversation(overrides?)
+- Factory: createMockMessage(overrides?)
+- Extended factories: createMockProfileSkillLevel, createMockGameParticipant, createMockConversationParticipant, createMockMessageWithSender, createMockConversationWithDetails
+- Export: mockProfiles, mockGames, mockConnections, mockConversations, mockMessages
+- Helper: resetIdCounter() for test isolation
+- Verified: Factories create valid typed data

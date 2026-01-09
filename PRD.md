@@ -79,7 +79,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
   - Mock: storage methods
   - Acceptance: Mock compiles and can be imported
 
-- [ ] **TEST-006**: Create test data factories
+- [x] **TEST-006**: Create test data factories
   - Create: `__tests__/mocks/data.ts`
   - Factory: `createMockProfile(overrides?)`
   - Factory: `createMockGame(overrides?)`

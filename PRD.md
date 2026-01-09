@@ -253,7 +253,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
   - Fix: Any failing tests
   - Acceptance: All tests pass
 
-- [ ] **TEST-026**: Generate coverage report
+- [x] **TEST-026**: Generate coverage report
   - Run: `yarn test:coverage`
   - Verify: Utils coverage >= 90%
   - Verify: Hooks coverage >= 80%

@@ -181,7 +181,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
 
 ### P4: React Query Hook Tests
 
-- [ ] **TEST-017**: Create useGames hook tests
+- [x] **TEST-017**: Create useGames hook tests
   - Create: `__tests__/hooks/useGames.test.ts`
   - Test: `useGames` - fetches games successfully
   - Test: `useGames` - filters by activity type

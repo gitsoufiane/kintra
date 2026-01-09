@@ -148,3 +148,13 @@ Focus: PRD 12 - Testing Suite
 - Test: Shows initials for direct conversation avatar
 - Test: Shows activity emoji for game conversation (bowling, tennis, default)
 - Verified: All 114 tests pass
+
+## TEST-017: Create useGames hook tests
+- Created: __tests__/hooks/useGames.test.ts
+- Test: useGames - fetches games successfully, sorts by distance, filters by maxDistance
+- Test: useGames - respects enabled option, does not fetch when location invalid
+- Test: useGames - filters by activity type, includes activity in query
+- Test: useCreateGame - creates game successfully, includes creator_id and defaults
+- Test: useCreateGame - invalidates queries on success, handles errors
+- Test: useCreateGame - fails when not authenticated
+- Verified: All 127 tests pass

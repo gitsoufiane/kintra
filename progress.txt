@@ -93,3 +93,13 @@ Focus: PRD 12 - Testing Suite
 - Test: Renders correctly, onPress when pressed, no onPress when disabled, loading indicator
 - Test: ButtonText renders and applies variants
 - Verified: All 52 tests pass
+
+## TEST-012: Create GameCard component tests
+- Created: __tests__/components/game/GameCard.test.tsx
+- Added: lucide-react-native mock for Calendar, MapPin, Users icons
+- Test: Renders game title, activity emoji, distance, location name, player count
+- Test: Calls onPress when pressed, no call when game not open
+- Test: Shows skill level badge (beginner/intermediate/advanced)
+- Test: Shows status badges (Full/Cancelled)
+- Test: Renders all activity emojis correctly
+- Verified: All 65 tests pass

@@ -136,7 +136,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
   - Test: Shows loading indicator when loading
   - Acceptance: All tests pass
 
-- [ ] **TEST-012**: Create GameCard component tests
+- [x] **TEST-012**: Create GameCard component tests
   - Create: `__tests__/components/game/GameCard.test.tsx`
   - Test: Renders game title
   - Test: Renders activity emoji

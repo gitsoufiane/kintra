@@ -244,3 +244,22 @@ export async function sendJoinRequestNotification(
     },
   ]);
 }
+
+/**
+ * Send notification when someone sends a connection request
+ */
+export async function sendConnectionRequestNotification(
+  pushToken: string,
+  requesterName: string,
+  requesterId: string,
+): Promise<void> {
+  await sendPushNotifications([
+    {
+      to: pushToken,
+      title: "New Connection Request",
+      body: `${requesterName} wants to connect with you`,
+      data: { requesterId, type: "connection_request" },
+      sound: "default",
+    },
+  ]);
+}

@@ -135,3 +135,9 @@ Started fresh: 2026-01-08
 - Payload: { type: "join_request_received", gameId, requesterId }
 - Files: lib/notifications.ts, hooks/queries/useParticipants.ts
 
+## PUSH-002: Add connection request notification
+- Added sendConnectionRequestNotification function to lib/notifications.ts
+- Updated useSendConnection to send notification to receiver when someone sends a connection request
+- Payload: { type: "connection_request", requesterId }
+- Files: lib/notifications.ts, hooks/queries/useConnections.ts
+

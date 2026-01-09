@@ -10,6 +10,9 @@ import {
   removeConnection,
   ConnectionWithProfiles,
 } from "@/lib/queries/api/connections";
+import { getUserPushTokens } from "@/lib/queries/api/pushTokens";
+import { sendConnectionRequestNotification } from "@/lib/notifications";
+import { useAuthStore } from "@/stores/authStore";
 import { Connection, ConnectionStatus } from "@/types";
 
 export interface UseConnectionsOptions {
@@ -67,6 +70,7 @@ export function useConnectionStatus(options: UseConnectionStatusOptions) {
  */
 export function useSendConnection() {
   const queryClient = useQueryClient();
+  const { user } = useAuthStore();
 
   return useMutation({
     mutationFn: (receiverId: string) => sendConnectionRequest(receiverId),
@@ -99,6 +103,30 @@ export function useSendConnection() {
           queryKeys.connections.status(receiverId),
           context.previousStatus,
         );
+      }
+    },
+
+    // Send notification to receiver on success
+    onSuccess: async (_data, receiverId) => {
+      if (!user) return;
+
+      try {
+        const tokens = await getUserPushTokens(receiverId);
+        if (tokens.length > 0) {
+          // Get requester's profile for display name
+          const requesterProfile = queryClient.getQueryData<{ display_name: string }>(
+            queryKeys.profiles.current(),
+          );
+          const requesterName = requesterProfile?.display_name || "Someone";
+
+          await sendConnectionRequestNotification(
+            tokens[0].token,
+            requesterName,
+            user.id,
+          );
+        }
+      } catch (error) {
+        console.error("Failed to send connection request notification:", error);
       }
     },
 

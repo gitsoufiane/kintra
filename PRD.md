@@ -209,7 +209,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
   - Deep link: `/my-hangouts`
   - Acceptance: Host receives notification
 
-- [ ] **PUSH-002**: Add connection request notification
+- [x] **PUSH-002**: Add connection request notification
   - Send when someone sends connection request
   - Payload: `{ type: "connection_request", requesterId }`
   - Deep link: `/profile/{requesterId}`

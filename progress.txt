@@ -158,3 +158,16 @@ Focus: PRD 12 - Testing Suite
 - Test: useCreateGame - invalidates queries on success, handles errors
 - Test: useCreateGame - fails when not authenticated
 - Verified: All 127 tests pass
+
+## TEST-018: Create useConnections hook tests
+- Created: __tests__/hooks/useConnections.test.ts
+- Added: or() and and() methods to supabase mock query builder
+- Test: useConnections - fetches connections successfully
+- Test: useConnections - filters by status (accepted/pending)
+- Test: useConnections - respects enabled option
+- Test: useConnectionStatus - returns status for user, returns null when none
+- Test: useConnectionStatus - does not fetch when userId empty
+- Test: useSendConnection - sends request successfully, invalidates queries
+- Test: useSendConnection - handles errors, fails when not authenticated
+- Test: useRespondToConnection - accepts/rejects requests, invalidates queries
+- Verified: All 143 tests pass

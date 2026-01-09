@@ -188,7 +188,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
   - Test: `useCreateGame` - creates game successfully
   - Acceptance: All tests pass
 
-- [ ] **TEST-018**: Create useConnections hook tests
+- [x] **TEST-018**: Create useConnections hook tests
   - Create: `__tests__/hooks/useConnections.test.ts`
   - Test: `useConnections` - fetches connections
   - Test: `useConnectionStatus` - returns status for user

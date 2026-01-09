@@ -54,6 +54,8 @@ function createQueryBuilder<T = unknown>(): {
   is: jest.Mock;
   like: jest.Mock;
   ilike: jest.Mock;
+  or: jest.Mock;
+  and: jest.Mock;
   order: jest.Mock;
   limit: jest.Mock;
   range: jest.Mock;
@@ -81,6 +83,8 @@ function createQueryBuilder<T = unknown>(): {
     is: jest.fn().mockReturnThis(),
     like: jest.fn().mockReturnThis(),
     ilike: jest.fn().mockReturnThis(),
+    or: jest.fn().mockReturnThis(),
+    and: jest.fn().mockReturnThis(),
     order: jest.fn().mockReturnThis(),
     limit: jest.fn().mockReturnThis(),
     range: jest.fn().mockReturnThis(),

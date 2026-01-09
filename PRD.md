@@ -3,7 +3,7 @@
 ## Success Criteria (MUST pass before marking any task complete)
 
 ```
-SUCCESS = yarn lint passes AND yarn tsc --noEmit passes AND git commit succeeds
+SUCCESS = yarn lint passes AND yarn tsc --noEmit passes AND yarn test passes AND git commit succeeds
 ```
 
 If ANY of these fail, fix the errors BEFORE moving to the next task.
@@ -13,13 +13,13 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
 1. Read this file and progress.txt
 2. Pick ONE unchecked task (highest priority first)
 3. Implement it completely
-4. **VERIFY**: Run `yarn lint && yarn tsc --noEmit`
+4. **VERIFY**: Run `yarn lint && yarn tsc --noEmit && yarn test`
 5. If errors: FIX THEM before proceeding
 6. Update progress.txt with: task name, files changed, what you did
 7. Git commit with descriptive message
 8. If ALL tasks below are checked `[x]`, output `<promise>COMPLETE</promise>`
 
-**CRITICAL: Each commit MUST pass lint and types. Broken code compounds problems.**
+**CRITICAL: Each commit MUST pass lint, types, and tests. Broken code compounds problems.**
 
 ---
 
@@ -34,281 +34,330 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
 | 05  | `/prd/05-game-discovery.md`      | Implemented     |
 | 06  | `/prd/06-my-hangouts.md`         | Implemented     |
 | 07  | `/prd/07-game-details.md`        | Implemented     |
-| 08  | `/prd/08-push-notifications.md`  | Partial         |
+| 08  | `/prd/08-push-notifications.md`  | Implemented     |
 | 09  | `/prd/09-settings-account.md`    | Implemented     |
 | 10  | `/prd/10-people-discovery.md`    | Implemented     |
-| 11  | `/prd/11-messaging.md`           | **Not Started** |
+| 11  | `/prd/11-messaging.md`           | Implemented     |
+| 12  | `/prd/12-testing.md`             | **Not Started** |
 
 ---
 
 ## Tasks (Priority Order)
 
-### P0: Foundation Verification
+### P0: Test Infrastructure Setup
 
-- [x] **VER-001**: Run `yarn tsc --noEmit` and fix ALL TypeScript errors
-  - Acceptance: Zero TypeScript errors
-- [x] **VER-002**: Run `yarn lint` and fix ALL linting errors
-  - Acceptance: Zero linting errors
+- [x] **TEST-001**: Install testing dependencies
+  - Run: `yarn add -D @testing-library/react-native @testing-library/jest-native jest-expo`
+  - Acceptance: Dependencies installed without errors
 
----
+- [ ] **TEST-002**: Create Jest configuration
+  - Create: `jest.config.js` with Expo preset
+  - Configure: moduleNameMapper for `@/` alias
+  - Configure: transformIgnorePatterns for React Native
+  - Acceptance: `yarn test` command works (even with no tests)
 
-### P1: Messaging - Types & Query Keys
+- [ ] **TEST-003**: Create global test setup
+  - Create: `__tests__/setup.ts`
+  - Setup: afterEach cleanup, console mocking
+  - Mock: expo-router, expo-location
+  - Acceptance: Setup file loads without errors
 
-- [x] **MSG-001**: Add messaging types to `/types/index.ts`
-  - Types: `ConversationType`, `Conversation`, `ConversationParticipant`, `Message`
-  - Types: `ConversationWithDetails`, `MessageWithSender`
-  - Acceptance: Types compile correctly
-
-- [x] **MSG-002**: Add conversations query keys to `/lib/queries/queryKeys.ts`
-  - Pattern: `conversations.all`, `conversations.list()`, `conversations.detail(id)`, `conversations.messages(id)`
-  - Also: `conversations.byGame(gameId)`, `conversations.direct(userId)`
-  - Acceptance: Keys follow existing pattern
-
----
-
-### P2: Messaging - API Functions
-
-- [x] **MSG-003**: Create `/lib/queries/api/messages.ts`
-  - Functions for conversations:
-    - `getConversations()`: Get all user's conversations with last message
-    - `getConversation(id)`: Get single conversation with participants
-    - `createDirectConversation(userId)`: Create 1-on-1 conversation
-    - `getOrCreateDirectConversation(userId)`: Get existing or create new
-    - `getDirectConversation(userId)`: Get existing direct conversation
-  - Acceptance: Functions compile, types correct
-
-- [x] **MSG-004**: Add message functions to `/lib/queries/api/messages.ts`
-  - Functions for messages:
-    - `getMessages(conversationId, limit?, before?)`: Get messages with pagination
-    - `sendMessage(conversationId, content)`: Send a message
-    - `updateLastRead(conversationId)`: Mark conversation as read
-  - Acceptance: Functions compile, types correct
-
-- [x] **MSG-005**: Add game chat functions to `/lib/queries/api/messages.ts`
-  - Functions for game chats:
-    - `getGameConversation(gameId)`: Get conversation for a game
-    - `createGameConversation(gameId)`: Create game group chat
-    - `ensureGameConversation(gameId)`: Get or create game conversation
-    - `addParticipant(conversationId, userId)`: Add user to conversation
-    - `removeParticipant(conversationId, userId)`: Remove user from conversation
-  - Acceptance: Functions compile, types correct
+- [ ] **TEST-004**: Update package.json scripts
+  - Add: `"test": "jest"`
+  - Add: `"test:watch": "jest --watch"`
+  - Add: `"test:coverage": "jest --coverage"`
+  - Acceptance: All scripts work
 
 ---
 
-### P3: Messaging - React Query Hooks
+### P1: Test Mocks
 
-- [x] **MSG-006**: Create `/hooks/queries/useMessages.ts` - Query hooks
-  - Hooks:
-    - `useConversations()`: Fetch all conversations
-    - `useConversation(id)`: Fetch single conversation
-    - `useMessages(conversationId)`: Fetch messages with infinite scroll
-    - `useUnreadCount()`: Get total unread message count
-  - Acceptance: Hooks work with proper caching
+- [ ] **TEST-005**: Create Supabase mock
+  - Create: `__tests__/mocks/supabase.ts`
+  - Mock: auth methods (getUser, signIn, signUp, signOut)
+  - Mock: from() query builder with chainable methods
+  - Mock: storage methods
+  - Acceptance: Mock compiles and can be imported
 
-- [x] **MSG-007**: Add mutation hooks to `/hooks/queries/useMessages.ts`
-  - Hooks:
-    - `useSendMessage()`: Send message with optimistic update
-    - `useCreateDirectConversation()`: Create direct conversation
-    - `useMarkAsRead()`: Mark conversation as read
-  - Acceptance: Mutations work with optimistic updates
+- [ ] **TEST-006**: Create test data factories
+  - Create: `__tests__/mocks/data.ts`
+  - Factory: `createMockProfile(overrides?)`
+  - Factory: `createMockGame(overrides?)`
+  - Factory: `createMockConnection(overrides?)`
+  - Factory: `createMockConversation(overrides?)`
+  - Factory: `createMockMessage(overrides?)`
+  - Export: `mockProfiles`, `mockGames`, `mockConnections`, `mockConversations`, `mockMessages`
+  - Acceptance: Factories create valid typed data
 
-- [x] **MSG-008**: Export hooks from `/hooks/queries/index.ts`
-  - Export all message hooks and types
-  - Acceptance: Clean exports, no TypeScript errors
-
----
-
-### P4: Messaging - UI Components
-
-- [x] **MSG-009**: Create `/components/messages/MessageBubble.tsx`
-  - Props: `message`, `isOwnMessage`, `showAvatar?`
-  - Display: Message content, timestamp, sender avatar (if group)
-  - Styling: Right-aligned blue for own, left-aligned gray for others
-  - Acceptance: Component renders correctly
-
-- [x] **MSG-010**: Create `/components/messages/MessageInput.tsx`
-  - Props: `onSend`, `disabled?`, `placeholder?`
-  - Features: Text input, send button, disabled state
-  - Validation: Cannot send empty messages
-  - Acceptance: Input works correctly
-
-- [x] **MSG-011**: Create `/components/messages/MessageThread.tsx`
-  - Props: `messages`, `currentUserId`, `onLoadMore?`
-  - Features: FlatList with inverted scroll, date separators, infinite scroll
-  - Acceptance: Messages display correctly
-
-- [x] **MSG-012**: Create `/components/messages/ConversationItem.tsx`
-  - Props: `conversation`, `onPress`
-  - Display: Avatar, name, last message preview, time, unread indicator
-  - Acceptance: Component renders correctly
-
-- [x] **MSG-013**: Create `/components/messages/ConversationList.tsx`
-  - Props: `conversations`, `onPress`
-  - Features: FlatList of ConversationItems, sorted by recent
-  - Acceptance: List renders correctly
-
-- [x] **MSG-014**: Create `/components/messages/EmptyConversations.tsx`
-  - Message: "No conversations yet. Connect with people to start chatting!"
-  - Acceptance: Component renders
-
-- [x] **MSG-015**: Create `/components/messages/index.ts`
-  - Export all message components
-  - Acceptance: Clean exports
+- [ ] **TEST-007**: Create test utilities
+  - Create: `__tests__/mocks/testUtils.tsx`
+  - Utility: `createTestQueryClient()` with retry disabled
+  - Utility: `createWrapper()` for QueryClientProvider
+  - Utility: `renderWithProviders()` for rendering with providers
+  - Utility: `waitForLoadingToFinish()`
+  - Acceptance: Utilities work for rendering components
 
 ---
 
-### P5: Messaging - Screens
+### P2: Utility Function Tests
 
-- [x] **MSG-016**: Create `/app/messages/_layout.tsx`
-  - Stack layout for messages screens
-  - Acceptance: Layout renders
+- [ ] **TEST-008**: Create location utility tests
+  - Create: `__tests__/utils/location.test.ts`
+  - Test: `getDistanceKm()` - correct distance calculation
+  - Test: `getDistanceKm()` - same location returns 0
+  - Test: `formatDistance()` - formats correctly
+  - Test: `formatApproximateDistance()` - privacy-friendly ranges
+  - Acceptance: All tests pass
 
-- [x] **MSG-017**: Create `/app/(tabs)/messages.tsx`
-  - Messages tab showing conversation list
-  - Features: Pull-to-refresh, loading state, empty state
-  - Acceptance: Tab shows conversations
+- [ ] **TEST-009**: Create date utility tests
+  - Create: `__tests__/utils/date.test.ts`
+  - Test: `formatGameDate()` - formats date correctly
+  - Test: `formatRelativeTime()` - relative time display
+  - Test: `isGamePast()` - past/future detection
+  - Acceptance: All tests pass
 
-- [x] **MSG-018**: Create `/app/messages/[id].tsx`
-  - Conversation thread screen
-  - Features: Header with name, message thread, input
-  - Mark as read on open
-  - Acceptance: Can view and send messages
-
-- [x] **MSG-019**: Update `/app/(tabs)/_layout.tsx` - Add Messages tab
-  - Add Messages tab between Discover and My Hangouts (or appropriate position)
-  - Icon: MessageSquare from lucide
-  - Badge: Show unread count
-  - Acceptance: Tab appears with badge
-
----
-
-### P6: Messaging - Integration
-
-- [x] **MSG-020**: Add Message button to `/app/profile/[id].tsx`
-  - Show "Message" button only for connected users
-  - Navigate to conversation on press
-  - Acceptance: Can start conversation from profile
-
-- [x] **MSG-021**: Add Game Chat button to `/app/hangout/[id]/index.tsx`
-  - Show "Game Chat" button for accepted participants
-  - Navigate to game conversation on press
-  - Acceptance: Can access game chat from game details
-
-- [x] **MSG-022**: Update `/hooks/queries/useParticipants.ts` - Game chat integration
-  - On accept: Add participant to game conversation
-  - On reject/leave: Remove participant from game conversation
-  - Acceptance: Participants auto-added/removed from chat
+- [ ] **TEST-010**: Create validation schema tests
+  - Create: `__tests__/utils/validation.test.ts`
+  - Test: `gameSchema` - valid game data
+  - Test: `gameSchema` - rejects invalid data
+  - Test: `messageSchema` - valid message
+  - Test: `messageSchema` - rejects empty/long messages
+  - Acceptance: All tests pass
 
 ---
 
-### P7: Push Notifications - New Types
+### P3: UI Component Tests
 
-- [x] **PUSH-001**: Add join request notification
-  - Send to host when someone requests to join their game
-  - Payload: `{ type: "join_request_received", gameId, requesterId }`
-  - Deep link: `/my-hangouts`
-  - Acceptance: Host receives notification
+- [ ] **TEST-011**: Create Button component tests
+  - Create: `__tests__/components/ui/Button.test.tsx`
+  - Test: Renders correctly
+  - Test: Calls onPress when pressed
+  - Test: Does not call onPress when disabled
+  - Test: Shows loading indicator when loading
+  - Acceptance: All tests pass
 
-- [x] **PUSH-002**: Add connection request notification
-  - Send when someone sends connection request
-  - Payload: `{ type: "connection_request", requesterId }`
-  - Deep link: `/profile/{requesterId}`
-  - Acceptance: User receives notification
+- [ ] **TEST-012**: Create GameCard component tests
+  - Create: `__tests__/components/game/GameCard.test.tsx`
+  - Test: Renders game title
+  - Test: Renders activity emoji
+  - Test: Renders distance
+  - Test: Calls onPress when pressed
+  - Test: Shows skill level badge
+  - Acceptance: All tests pass
 
-- [x] **PUSH-003**: Add connection accepted notification
-  - Send when connection request is accepted
-  - Payload: `{ type: "connection_accepted", userId }`
-  - Deep link: `/profile/{userId}`
-  - Acceptance: Requester receives notification
+- [ ] **TEST-013**: Create UserCard component tests
+  - Create: `__tests__/components/people/UserCard.test.tsx`
+  - Test: Renders user name
+  - Test: Renders approximate distance
+  - Test: Calls onPress when pressed
+  - Acceptance: All tests pass
 
-- [x] **PUSH-004**: Add new message notification
-  - Send when new message received (not for own messages)
-  - Payload: `{ type: "new_message", conversationId, senderId }`
-  - Deep link: `/messages/{conversationId}`
-  - Acceptance: Recipient receives notification
+- [ ] **TEST-014**: Create MessageBubble component tests
+  - Create: `__tests__/components/messages/MessageBubble.test.tsx`
+  - Test: Renders message content
+  - Test: Applies correct style for own message
+  - Test: Applies correct style for other message
+  - Test: Shows avatar when showAvatar is true
+  - Acceptance: All tests pass
 
-- [x] **PUSH-005**: Update notification deep linking in `/providers/NotificationProvider.tsx`
-  - Handle all new notification types
-  - Route to correct screens
-  - Acceptance: Tapping notifications opens correct screen
+- [ ] **TEST-015**: Create MessageInput component tests
+  - Create: `__tests__/components/messages/MessageInput.test.tsx`
+  - Test: Renders input field
+  - Test: Calls onSend with message content
+  - Test: Does not call onSend for empty message
+  - Test: Clears input after sending
+  - Test: Disables input when disabled prop is true
+  - Acceptance: All tests pass
+
+- [ ] **TEST-016**: Create ConversationItem component tests
+  - Create: `__tests__/components/messages/ConversationItem.test.tsx`
+  - Test: Renders conversation name
+  - Test: Renders last message preview
+  - Test: Shows unread indicator when unread
+  - Test: Calls onPress when pressed
+  - Acceptance: All tests pass
 
 ---
 
-### P8: Final Verification
+### P4: React Query Hook Tests
 
-- [x] **FIN-001**: Run full verification
-  - `yarn lint` passes
-  - `yarn tsc --noEmit` passes
-  - All messaging features work
-  - Acceptance: Zero errors
+- [ ] **TEST-017**: Create useGames hook tests
+  - Create: `__tests__/hooks/useGames.test.ts`
+  - Test: `useGames` - fetches games successfully
+  - Test: `useGames` - filters by activity type
+  - Test: `useCreateGame` - creates game successfully
+  - Acceptance: All tests pass
 
-- [x] **FIN-002**: Test messaging flows
-  - Can send/receive direct messages
-  - Can access game chat
-  - Unread indicators work
-  - Push notifications work
-  - Acceptance: All flows functional
+- [ ] **TEST-018**: Create useConnections hook tests
+  - Create: `__tests__/hooks/useConnections.test.ts`
+  - Test: `useConnections` - fetches connections
+  - Test: `useConnectionStatus` - returns status for user
+  - Test: `useSendConnection` - sends request
+  - Test: `useRespondToConnection` - accepts/rejects
+  - Acceptance: All tests pass
+
+- [ ] **TEST-019**: Create useMessages hook tests
+  - Create: `__tests__/hooks/useMessages.test.ts`
+  - Test: `useConversations` - fetches conversations
+  - Test: `useMessages` - fetches messages
+  - Test: `useSendMessage` - sends message
+  - Test: `useSendMessage` - rejects empty message
+  - Acceptance: All tests pass
+
+- [ ] **TEST-020**: Create useProfile hook tests
+  - Create: `__tests__/hooks/useProfile.test.ts`
+  - Test: `useCurrentProfile` - fetches current user profile
+  - Test: `useUpdateProfile` - updates profile
+  - Acceptance: All tests pass
+
+---
+
+### P5: Screen Integration Tests
+
+- [ ] **TEST-021**: Create Sign In screen tests
+  - Create: `__tests__/screens/auth/SignIn.test.tsx`
+  - Test: Renders sign in form
+  - Test: Shows validation errors for empty fields
+  - Test: Shows error for invalid email
+  - Test: Submits form with valid data
+  - Acceptance: All tests pass
+
+- [ ] **TEST-022**: Create Discover screen tests
+  - Create: `__tests__/screens/discover/Discover.test.tsx`
+  - Test: Renders segment control
+  - Test: Shows games by default
+  - Test: Switches to people tab
+  - Test: Filters games by activity
+  - Acceptance: All tests pass
+
+- [ ] **TEST-023**: Create Messages screen tests
+  - Create: `__tests__/screens/messages/Messages.test.tsx`
+  - Test: Renders conversation list
+  - Test: Shows empty state when no conversations
+  - Test: Navigates to conversation on press
+  - Acceptance: All tests pass
+
+- [ ] **TEST-024**: Create Conversation thread tests
+  - Create: `__tests__/screens/messages/Conversation.test.tsx`
+  - Test: Renders message thread
+  - Test: Renders message input
+  - Test: Sends message on submit
+  - Acceptance: All tests pass
+
+---
+
+### P6: Test Coverage & Verification
+
+- [ ] **TEST-025**: Run full test suite and fix failures
+  - Run: `yarn test`
+  - Fix: Any failing tests
+  - Acceptance: All tests pass
+
+- [ ] **TEST-026**: Generate coverage report
+  - Run: `yarn test:coverage`
+  - Verify: Utils coverage >= 90%
+  - Verify: Hooks coverage >= 80%
+  - Verify: Components coverage >= 70%
+  - Acceptance: Coverage targets met
+
+- [ ] **TEST-027**: Final verification
+  - Run: `yarn lint && yarn tsc --noEmit && yarn test`
+  - All checks pass
+  - Acceptance: Zero errors, all tests green
 
 ---
 
 ## Task Count Summary
 
-| Phase     | Tasks  | Description             |
-| --------- | ------ | ----------------------- |
-| P0        | 2      | Foundation verification |
-| P1        | 2      | Types & query keys      |
-| P2        | 3      | API functions           |
-| P3        | 3      | React Query hooks       |
-| P4        | 7      | UI components           |
-| P5        | 4      | Screens                 |
-| P6        | 3      | Integration             |
-| P7        | 5      | Push notifications      |
-| P8        | 2      | Final verification      |
-| **Total** | **31** |                         |
+| Phase     | Tasks  | Description              |
+| --------- | ------ | ------------------------ |
+| P0        | 4      | Test infrastructure      |
+| P1        | 3      | Test mocks               |
+| P2        | 3      | Utility tests            |
+| P3        | 6      | Component tests          |
+| P4        | 4      | Hook tests               |
+| P5        | 4      | Screen tests             |
+| P6        | 3      | Coverage & verification  |
+| **Total** | **27** |                          |
 
-**Estimated Ralph loops: 25-35** (some tasks may be combined or split)
+**Estimated Ralph loops: 25-30**
 
 ---
 
 ## Quick Reference
 
-### Database Tables (Already Created)
+### Test Commands
 
-- `conversations` - Direct and game chats
-- `conversation_participants` - Chat membership
-- `messages` - Text messages
+```bash
+# Run all tests
+yarn test
 
-### Key Files to Create
+# Run in watch mode
+yarn test:watch
 
-```
-components/messages/
-├── MessageBubble.tsx
-├── MessageInput.tsx
-├── MessageThread.tsx
-├── ConversationItem.tsx
-├── ConversationList.tsx
-├── EmptyConversations.tsx
-└── index.ts
+# Run with coverage
+yarn test:coverage
 
-app/
-├── (tabs)/messages.tsx
-└── messages/
-    ├── _layout.tsx
-    └── [id].tsx
+# Run specific test file
+yarn test __tests__/utils/location.test.ts
 
-lib/queries/api/messages.ts
-hooks/queries/useMessages.ts
+# Run tests matching pattern
+yarn test --testNamePattern="MessageBubble"
 ```
 
-### Key Files to Modify
+### Files to Create
 
 ```
-types/index.ts
-lib/queries/queryKeys.ts
-hooks/queries/index.ts
-app/(tabs)/_layout.tsx
-app/profile/[id].tsx
-app/hangout/[id]/index.tsx
-hooks/queries/useParticipants.ts
-providers/NotificationProvider.tsx
+jest.config.js
+__tests__/
+├── setup.ts
+├── mocks/
+│   ├── supabase.ts
+│   ├── data.ts
+│   └── testUtils.tsx
+├── utils/
+│   ├── location.test.ts
+│   ├── date.test.ts
+│   └── validation.test.ts
+├── components/
+│   ├── ui/
+│   │   └── Button.test.tsx
+│   ├── game/
+│   │   └── GameCard.test.tsx
+│   ├── people/
+│   │   └── UserCard.test.tsx
+│   └── messages/
+│       ├── MessageBubble.test.tsx
+│       ├── MessageInput.test.tsx
+│       └── ConversationItem.test.tsx
+├── hooks/
+│   ├── useGames.test.ts
+│   ├── useConnections.test.ts
+│   ├── useMessages.test.ts
+│   └── useProfile.test.ts
+└── screens/
+    ├── auth/
+    │   └── SignIn.test.tsx
+    ├── discover/
+    │   └── Discover.test.tsx
+    └── messages/
+        ├── Messages.test.tsx
+        └── Conversation.test.tsx
 ```
+
+### Files to Modify
+
+```
+package.json (add test scripts)
+```
+
+---
+
+## Testing Coverage Targets
+
+| Category | Target | Reason |
+|----------|--------|--------|
+| Utility Functions | 90%+ | Pure functions, easy to test |
+| React Query Hooks | 80%+ | Critical data layer |
+| UI Components | 70%+ | User-facing elements |
+| Screens | 60%+ | Integration complexity |

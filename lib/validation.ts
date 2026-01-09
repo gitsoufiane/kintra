@@ -63,3 +63,15 @@ export const createGameSchema = z.object({
 });
 
 export type CreateGameFormData = z.infer<typeof createGameSchema>;
+
+// Alias for testing convenience
+export const gameSchema = createGameSchema;
+
+export const messageSchema = z.object({
+  content: z
+    .string()
+    .min(1, "Message cannot be empty")
+    .max(1000, "Message too long (max 1000 characters)"),
+});
+
+export type MessageFormData = z.infer<typeof messageSchema>;

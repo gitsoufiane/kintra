@@ -116,7 +116,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
   - Test: `isGamePast()` - past/future detection
   - Acceptance: All tests pass
 
-- [ ] **TEST-010**: Create validation schema tests
+- [x] **TEST-010**: Create validation schema tests
   - Create: `__tests__/utils/validation.test.ts`
   - Test: `gameSchema` - valid game data
   - Test: `gameSchema` - rejects invalid data

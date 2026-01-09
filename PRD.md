@@ -214,7 +214,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
 
 ### P5: Screen Integration Tests
 
-- [ ] **TEST-021**: Create Sign In screen tests
+- [x] **TEST-021**: Create Sign In screen tests
   - Create: `__tests__/screens/auth/SignIn.test.tsx`
   - Test: Renders sign in form
   - Test: Shows validation errors for empty fields

@@ -191,3 +191,16 @@ Focus: PRD 12 - Testing Suite
 - Test: useUpdateProfile - updates profile successfully, updates cache
 - Test: useUpdateProfile - handles errors, fails when not authenticated
 - Verified: All 165 tests pass
+
+## TEST-021: Create Sign In screen tests
+- Created: __tests__/screens/auth/SignIn.test.tsx
+- Mocked: useAuthStore signIn function, Alert.alert
+- Test: Renders sign in form (title, inputs, button, sign up link)
+- Test: Shows validation errors for empty fields
+- Test: Shows error for invalid email
+- Test: Shows error for short password (< 6 chars)
+- Test: Submits form with valid data
+- Test: Shows loading state while signing in
+- Test: Shows alert on sign in error
+- Test: Does not show alert on successful sign in
+- Verified: All 174 tests pass

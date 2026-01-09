@@ -25,3 +25,8 @@ Focus: PRD 12 - Testing Suite
 - Installed: @types/jest for TypeScript support
 - Verified: Setup file loads without errors
 
+## TEST-004: Update package.json scripts
+- Added: "test": "jest"
+- Added: "test:watch": "jest --watch"
+- Added: "test:coverage": "jest --coverage"
+- Verified: All scripts work correctly

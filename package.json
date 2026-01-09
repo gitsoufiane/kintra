@@ -12,7 +12,10 @@
     "db:push": "supabase db push",
     "db:diff": "supabase db diff --linked",
     "db:new": "supabase migration new",
-    "db:types": "supabase gen types --lang=typescript --linked > types/database.ts"
+    "db:types": "supabase gen types --lang=typescript --linked > types/database.ts",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

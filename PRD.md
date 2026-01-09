@@ -62,7 +62,7 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
   - Mock: expo-router, expo-location
   - Acceptance: Setup file loads without errors
 
-- [ ] **TEST-004**: Update package.json scripts
+- [x] **TEST-004**: Update package.json scripts
   - Add: `"test": "jest"`
   - Add: `"test:watch": "jest --watch"`
   - Add: `"test:coverage": "jest --coverage"`

@@ -14,7 +14,7 @@ describe("MessageInput", () => {
     it("renders with custom placeholder", () => {
       const onSend = jest.fn();
       const { getByPlaceholderText } = render(
-        <MessageInput onSend={onSend} placeholder="Write something..." />
+        <MessageInput onSend={onSend} placeholder="Write something..." />,
       );
 
       expect(getByPlaceholderText("Write something...")).toBeTruthy();
@@ -32,7 +32,7 @@ describe("MessageInput", () => {
     it("calls onSend with message content when send button pressed", () => {
       const onSend = jest.fn();
       const { getByPlaceholderText, getByTestId } = render(
-        <MessageInput onSend={onSend} />
+        <MessageInput onSend={onSend} />,
       );
 
       const input = getByPlaceholderText("Type a message...");
@@ -47,7 +47,7 @@ describe("MessageInput", () => {
     it("does not call onSend for empty message", () => {
       const onSend = jest.fn();
       const { getByPlaceholderText, getByTestId } = render(
-        <MessageInput onSend={onSend} />
+        <MessageInput onSend={onSend} />,
       );
 
       const input = getByPlaceholderText("Type a message...");
@@ -62,7 +62,7 @@ describe("MessageInput", () => {
     it("does not call onSend for whitespace-only message", () => {
       const onSend = jest.fn();
       const { getByPlaceholderText, getByTestId } = render(
-        <MessageInput onSend={onSend} />
+        <MessageInput onSend={onSend} />,
       );
 
       const input = getByPlaceholderText("Type a message...");
@@ -77,7 +77,7 @@ describe("MessageInput", () => {
     it("trims message before sending", () => {
       const onSend = jest.fn();
       const { getByPlaceholderText, getByTestId } = render(
-        <MessageInput onSend={onSend} />
+        <MessageInput onSend={onSend} />,
       );
 
       const input = getByPlaceholderText("Type a message...");
@@ -92,7 +92,7 @@ describe("MessageInput", () => {
     it("clears input after sending", async () => {
       const onSend = jest.fn();
       const { getByPlaceholderText, getByTestId } = render(
-        <MessageInput onSend={onSend} />
+        <MessageInput onSend={onSend} />,
       );
 
       const input = getByPlaceholderText("Type a message...");
@@ -111,7 +111,7 @@ describe("MessageInput", () => {
     it("disables input when disabled prop is true", () => {
       const onSend = jest.fn();
       const { getByPlaceholderText } = render(
-        <MessageInput onSend={onSend} disabled={true} />
+        <MessageInput onSend={onSend} disabled={true} />,
       );
 
       const input = getByPlaceholderText("Type a message...");
@@ -121,7 +121,7 @@ describe("MessageInput", () => {
     it("does not call onSend when disabled even with text", () => {
       const onSend = jest.fn();
       const { getByPlaceholderText, getByTestId } = render(
-        <MessageInput onSend={onSend} disabled={true} />
+        <MessageInput onSend={onSend} disabled={true} />,
       );
 
       const input = getByPlaceholderText("Type a message...");

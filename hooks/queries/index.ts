@@ -70,3 +70,6 @@ export {
   useMarkAsRead,
   useEnsureGameConversation,
 } from "./useMessages";
+
+// Reports hooks (Content Moderation)
+export { useCreateReport } from "./useReports";

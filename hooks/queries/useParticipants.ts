@@ -110,9 +110,9 @@ export function useJoinGame(gameId: string) {
           const tokens = await getUserPushTokens(gameDetails.creator_id);
           if (tokens.length > 0) {
             // Get requester's profile for display name
-            const requesterProfile = queryClient.getQueryData<{ display_name: string }>(
-              queryKeys.profiles.current(),
-            );
+            const requesterProfile = queryClient.getQueryData<{
+              display_name: string;
+            }>(queryKeys.profiles.current());
             const requesterName = requesterProfile?.display_name || "Someone";
 
             await sendJoinRequestNotification(

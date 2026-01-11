@@ -51,14 +51,18 @@ describe("SignIn Screen", () => {
 
       // Wait for validation errors
       expect(await findByText("Invalid email address")).toBeTruthy();
-      expect(await findByText("Password must be at least 6 characters")).toBeTruthy();
+      expect(
+        await findByText("Password must be at least 6 characters"),
+      ).toBeTruthy();
 
       // signIn should not be called
       expect(mockSignIn).not.toHaveBeenCalled();
     });
 
     it("shows error for invalid email", async () => {
-      const { getByText, getByPlaceholderText, findByText } = render(<SignIn />);
+      const { getByText, getByPlaceholderText, findByText } = render(
+        <SignIn />,
+      );
 
       const emailInput = getByPlaceholderText("email@example.com");
       const passwordInput = getByPlaceholderText("Enter your password");
@@ -74,7 +78,9 @@ describe("SignIn Screen", () => {
     });
 
     it("shows error for short password", async () => {
-      const { getByText, getByPlaceholderText, findByText } = render(<SignIn />);
+      const { getByText, getByPlaceholderText, findByText } = render(
+        <SignIn />,
+      );
 
       const emailInput = getByPlaceholderText("email@example.com");
       const passwordInput = getByPlaceholderText("Enter your password");
@@ -85,7 +91,9 @@ describe("SignIn Screen", () => {
       const signInButton = getByText("Sign In");
       fireEvent.press(signInButton);
 
-      expect(await findByText("Password must be at least 6 characters")).toBeTruthy();
+      expect(
+        await findByText("Password must be at least 6 characters"),
+      ).toBeTruthy();
       expect(mockSignIn).not.toHaveBeenCalled();
     });
   });
@@ -104,17 +112,25 @@ describe("SignIn Screen", () => {
       fireEvent.press(signInButton);
 
       await waitFor(() => {
-        expect(mockSignIn).toHaveBeenCalledWith("test@example.com", "password123");
+        expect(mockSignIn).toHaveBeenCalledWith(
+          "test@example.com",
+          "password123",
+        );
       });
     });
 
     it("shows loading state while signing in", async () => {
       // Make signIn hang to observe loading state
       mockSignIn.mockImplementation(
-        () => new Promise((resolve) => setTimeout(() => resolve({ error: null }), 100))
+        () =>
+          new Promise((resolve) =>
+            setTimeout(() => resolve({ error: null }), 100),
+          ),
       );
 
-      const { getByText, getByPlaceholderText, queryByText } = render(<SignIn />);
+      const { getByText, getByPlaceholderText, queryByText } = render(
+        <SignIn />,
+      );
 
       const emailInput = getByPlaceholderText("email@example.com");
       const passwordInput = getByPlaceholderText("Enter your password");
@@ -148,7 +164,10 @@ describe("SignIn Screen", () => {
       fireEvent.press(signInButton);
 
       await waitFor(() => {
-        expect(Alert.alert).toHaveBeenCalledWith("Error", "Invalid credentials");
+        expect(Alert.alert).toHaveBeenCalledWith(
+          "Error",
+          "Invalid credentials",
+        );
       });
     });
 

@@ -35,24 +35,24 @@ Comprehensive testing suite for KINTRA to ensure all features work correctly. Us
 
 ### Coverage Goals
 
-| Category | Target |
-|----------|--------|
-| Utility Functions | 90%+ |
-| React Query Hooks | 80%+ |
-| UI Components | 70%+ |
-| Screens | 60%+ |
+| Category          | Target |
+| ----------------- | ------ |
+| Utility Functions | 90%+   |
+| React Query Hooks | 80%+   |
+| UI Components     | 70%+   |
+| Screens           | 60%+   |
 
 ---
 
 ## Tech Stack
 
-| Tool | Purpose |
-|------|---------|
-| Jest | Test runner |
-| @testing-library/react-native | Component testing |
-| @testing-library/react-hooks | Hook testing |
-| jest-expo | Expo preset for Jest |
-| msw | API mocking (optional) |
+| Tool                          | Purpose                |
+| ----------------------------- | ---------------------- |
+| Jest                          | Test runner            |
+| @testing-library/react-native | Component testing      |
+| @testing-library/react-hooks  | Hook testing           |
+| jest-expo                     | Expo preset for Jest   |
+| msw                           | API mocking (optional) |
 
 ---
 
@@ -104,25 +104,25 @@ __tests__/
 
 ```javascript
 module.exports = {
-  preset: 'jest-expo',
+  preset: "jest-expo",
   setupFilesAfterEnv: [
-    '@testing-library/jest-native/extend-expect',
-    '<rootDir>/__tests__/setup.ts',
+    "@testing-library/jest-native/extend-expect",
+    "<rootDir>/__tests__/setup.ts",
   ],
   transformIgnorePatterns: [
-    'node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@unimodules/.*|unimodules|sentry-expo|native-base|react-native-svg)',
+    "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@unimodules/.*|unimodules|sentry-expo|native-base|react-native-svg)",
   ],
   moduleNameMapper: {
-    '^@/(.*)$': '<rootDir>/$1',
+    "^@/(.*)$": "<rootDir>/$1",
   },
-  testPathIgnorePatterns: ['/node_modules/', '/e2e/'],
+  testPathIgnorePatterns: ["/node_modules/", "/e2e/"],
   collectCoverageFrom: [
-    'lib/**/*.{ts,tsx}',
-    'hooks/**/*.{ts,tsx}',
-    'components/**/*.{ts,tsx}',
-    'app/**/*.{ts,tsx}',
-    '!**/*.d.ts',
-    '!**/node_modules/**',
+    "lib/**/*.{ts,tsx}",
+    "hooks/**/*.{ts,tsx}",
+    "components/**/*.{ts,tsx}",
+    "app/**/*.{ts,tsx}",
+    "!**/*.d.ts",
+    "!**/node_modules/**",
   ],
 };
 ```
@@ -132,8 +132,8 @@ module.exports = {
 **File:** `__tests__/setup.ts`
 
 ```typescript
-import '@testing-library/jest-native/extend-expect';
-import { cleanup } from '@testing-library/react-native';
+import "@testing-library/jest-native/extend-expect";
+import { cleanup } from "@testing-library/react-native";
 
 // Cleanup after each test
 afterEach(() => {
@@ -142,7 +142,7 @@ afterEach(() => {
 });
 
 // Mock expo-router
-jest.mock('expo-router', () => ({
+jest.mock("expo-router", () => ({
   useRouter: () => ({
     push: jest.fn(),
     replace: jest.fn(),
@@ -150,21 +150,21 @@ jest.mock('expo-router', () => ({
   }),
   useLocalSearchParams: () => ({}),
   useSegments: () => [],
-  Link: 'Link',
+  Link: "Link",
 }));
 
 // Mock Supabase
-jest.mock('@/lib/supabase', () => require('./__tests__/mocks/supabase'));
+jest.mock("@/lib/supabase", () => require("./__tests__/mocks/supabase"));
 
 // Mock expo-location
-jest.mock('expo-location', () => ({
+jest.mock("expo-location", () => ({
   requestForegroundPermissionsAsync: jest.fn(() =>
-    Promise.resolve({ status: 'granted' })
+    Promise.resolve({ status: "granted" }),
   ),
   getCurrentPositionAsync: jest.fn(() =>
     Promise.resolve({
       coords: { latitude: 37.7749, longitude: -122.4194 },
-    })
+    }),
   ),
 }));
 
@@ -185,7 +185,13 @@ global.console = {
 **File:** `__tests__/mocks/supabase.ts`
 
 ```typescript
-import { mockProfiles, mockGames, mockConnections, mockConversations, mockMessages } from './data';
+import {
+  mockProfiles,
+  mockGames,
+  mockConnections,
+  mockConversations,
+  mockMessages,
+} from "./data";
 
 const createQueryBuilder = (data: any[]) => ({
   select: jest.fn().mockReturnThis(),
@@ -199,44 +205,52 @@ const createQueryBuilder = (data: any[]) => ({
   order: jest.fn().mockReturnThis(),
   limit: jest.fn().mockReturnThis(),
   single: jest.fn().mockResolvedValue({ data: data[0], error: null }),
-  maybeSingle: jest.fn().mockResolvedValue({ data: data[0] || null, error: null }),
+  maybeSingle: jest
+    .fn()
+    .mockResolvedValue({ data: data[0] || null, error: null }),
   then: jest.fn((resolve) => resolve({ data, error: null })),
 });
 
 export const supabase = {
   auth: {
-    getUser: jest.fn(() => Promise.resolve({
-      data: { user: { id: 'test-user-id' } },
-      error: null
-    })),
-    signInWithPassword: jest.fn(() => Promise.resolve({
-      data: { session: { access_token: 'token' } },
-      error: null
-    })),
-    signUp: jest.fn(() => Promise.resolve({
-      data: { user: { id: 'new-user-id' } },
-      error: null
-    })),
+    getUser: jest.fn(() =>
+      Promise.resolve({
+        data: { user: { id: "test-user-id" } },
+        error: null,
+      }),
+    ),
+    signInWithPassword: jest.fn(() =>
+      Promise.resolve({
+        data: { session: { access_token: "token" } },
+        error: null,
+      }),
+    ),
+    signUp: jest.fn(() =>
+      Promise.resolve({
+        data: { user: { id: "new-user-id" } },
+        error: null,
+      }),
+    ),
     signOut: jest.fn(() => Promise.resolve({ error: null })),
     onAuthStateChange: jest.fn(() => ({
-      data: { subscription: { unsubscribe: jest.fn() } }
+      data: { subscription: { unsubscribe: jest.fn() } },
     })),
   },
   from: jest.fn((table: string) => {
     switch (table) {
-      case 'profiles':
+      case "profiles":
         return createQueryBuilder(mockProfiles);
-      case 'games':
+      case "games":
         return createQueryBuilder(mockGames);
-      case 'game_participants':
+      case "game_participants":
         return createQueryBuilder([]);
-      case 'connections':
+      case "connections":
         return createQueryBuilder(mockConnections);
-      case 'conversations':
+      case "conversations":
         return createQueryBuilder(mockConversations);
-      case 'conversation_participants':
+      case "conversation_participants":
         return createQueryBuilder([]);
-      case 'messages':
+      case "messages":
         return createQueryBuilder(mockMessages);
       default:
         return createQueryBuilder([]);
@@ -245,8 +259,12 @@ export const supabase = {
   rpc: jest.fn(() => Promise.resolve({ data: null, error: null })),
   storage: {
     from: jest.fn(() => ({
-      upload: jest.fn(() => Promise.resolve({ data: { path: 'avatar.jpg' }, error: null })),
-      getPublicUrl: jest.fn(() => ({ data: { publicUrl: 'https://example.com/avatar.jpg' } })),
+      upload: jest.fn(() =>
+        Promise.resolve({ data: { path: "avatar.jpg" }, error: null }),
+      ),
+      getPublicUrl: jest.fn(() => ({
+        data: { publicUrl: "https://example.com/avatar.jpg" },
+      })),
     })),
   },
 };
@@ -257,94 +275,102 @@ export const supabase = {
 **File:** `__tests__/mocks/data.ts`
 
 ```typescript
-import { Profile, Game, Connection, Conversation, Message } from '@/types';
+import { Profile, Game, Connection, Conversation, Message } from "@/types";
 
 // Factory functions for creating test data
 export const createMockProfile = (overrides?: Partial<Profile>): Profile => ({
-  id: 'test-user-id',
-  display_name: 'Test User',
+  id: "test-user-id",
+  display_name: "Test User",
   avatar_url: null,
-  bio: 'Test bio',
-  preferred_activities: ['bowling', 'tennis'],
-  city: 'San Francisco',
-  state: 'CA',
+  bio: "Test bio",
+  preferred_activities: ["bowling", "tennis"],
+  city: "San Francisco",
+  state: "CA",
   lat: 37.7749,
   lng: -122.4194,
-  visibility: 'public',
-  created_at: '2024-01-01T00:00:00Z',
-  updated_at: '2024-01-01T00:00:00Z',
+  visibility: "public",
+  created_at: "2024-01-01T00:00:00Z",
+  updated_at: "2024-01-01T00:00:00Z",
   ...overrides,
 });
 
 export const createMockGame = (overrides?: Partial<Game>): Game => ({
-  id: 'test-game-id',
-  creator_id: 'test-user-id',
-  activity_type: 'bowling',
-  title: 'Test Bowling Game',
-  description: 'Join us for bowling!',
-  location_name: 'AMF Bowling',
+  id: "test-game-id",
+  creator_id: "test-user-id",
+  activity_type: "bowling",
+  title: "Test Bowling Game",
+  description: "Join us for bowling!",
+  location_name: "AMF Bowling",
   location_lat: 37.7749,
   location_lng: -122.4194,
   scheduled_at: new Date(Date.now() + 86400000).toISOString(), // Tomorrow
   max_players: 4,
   current_players: 1,
-  skill_level: 'intermediate',
-  status: 'open',
-  created_at: '2024-01-01T00:00:00Z',
-  updated_at: '2024-01-01T00:00:00Z',
+  skill_level: "intermediate",
+  status: "open",
+  created_at: "2024-01-01T00:00:00Z",
+  updated_at: "2024-01-01T00:00:00Z",
   ...overrides,
 });
 
-export const createMockConnection = (overrides?: Partial<Connection>): Connection => ({
-  id: 'test-connection-id',
-  requester_id: 'test-user-id',
-  receiver_id: 'other-user-id',
-  status: 'accepted',
-  created_at: '2024-01-01T00:00:00Z',
-  updated_at: '2024-01-01T00:00:00Z',
+export const createMockConnection = (
+  overrides?: Partial<Connection>,
+): Connection => ({
+  id: "test-connection-id",
+  requester_id: "test-user-id",
+  receiver_id: "other-user-id",
+  status: "accepted",
+  created_at: "2024-01-01T00:00:00Z",
+  updated_at: "2024-01-01T00:00:00Z",
   ...overrides,
 });
 
-export const createMockConversation = (overrides?: Partial<Conversation>): Conversation => ({
-  id: 'test-conversation-id',
-  type: 'direct',
+export const createMockConversation = (
+  overrides?: Partial<Conversation>,
+): Conversation => ({
+  id: "test-conversation-id",
+  type: "direct",
   game_id: null,
-  created_at: '2024-01-01T00:00:00Z',
-  updated_at: '2024-01-01T00:00:00Z',
+  created_at: "2024-01-01T00:00:00Z",
+  updated_at: "2024-01-01T00:00:00Z",
   ...overrides,
 });
 
 export const createMockMessage = (overrides?: Partial<Message>): Message => ({
-  id: 'test-message-id',
-  conversation_id: 'test-conversation-id',
-  sender_id: 'test-user-id',
-  content: 'Hello, world!',
-  created_at: '2024-01-01T00:00:00Z',
+  id: "test-message-id",
+  conversation_id: "test-conversation-id",
+  sender_id: "test-user-id",
+  content: "Hello, world!",
+  created_at: "2024-01-01T00:00:00Z",
   ...overrides,
 });
 
 // Pre-created mock data arrays
 export const mockProfiles: Profile[] = [
   createMockProfile(),
-  createMockProfile({ id: 'other-user-id', display_name: 'Other User' }),
+  createMockProfile({ id: "other-user-id", display_name: "Other User" }),
 ];
 
 export const mockGames: Game[] = [
   createMockGame(),
-  createMockGame({ id: 'game-2', title: 'Tennis Match', activity_type: 'tennis' }),
+  createMockGame({
+    id: "game-2",
+    title: "Tennis Match",
+    activity_type: "tennis",
+  }),
 ];
 
-export const mockConnections: Connection[] = [
-  createMockConnection(),
-];
+export const mockConnections: Connection[] = [createMockConnection()];
 
-export const mockConversations: Conversation[] = [
-  createMockConversation(),
-];
+export const mockConversations: Conversation[] = [createMockConversation()];
 
 export const mockMessages: Message[] = [
   createMockMessage(),
-  createMockMessage({ id: 'msg-2', content: 'How are you?', sender_id: 'other-user-id' }),
+  createMockMessage({
+    id: "msg-2",
+    content: "How are you?",
+    sender_id: "other-user-id",
+  }),
 ];
 ```
 
@@ -407,43 +433,47 @@ export const waitForLoadingToFinish = () =>
 **File:** `__tests__/utils/location.test.ts`
 
 ```typescript
-import { getDistanceKm, formatDistance, formatApproximateDistance } from '@/lib/location';
+import {
+  getDistanceKm,
+  formatDistance,
+  formatApproximateDistance,
+} from "@/lib/location";
 
-describe('Location Utilities', () => {
-  describe('getDistanceKm', () => {
-    it('calculates distance between two points correctly', () => {
+describe("Location Utilities", () => {
+  describe("getDistanceKm", () => {
+    it("calculates distance between two points correctly", () => {
       // SF to LA ~559 km
       const distance = getDistanceKm(37.7749, -122.4194, 34.0522, -118.2437);
       expect(distance).toBeCloseTo(559, -1); // Within 10 km
     });
 
-    it('returns 0 for same location', () => {
+    it("returns 0 for same location", () => {
       const distance = getDistanceKm(37.7749, -122.4194, 37.7749, -122.4194);
       expect(distance).toBe(0);
     });
   });
 
-  describe('formatDistance', () => {
-    it('formats distance in km', () => {
-      expect(formatDistance(5.5)).toBe('5.5 km');
+  describe("formatDistance", () => {
+    it("formats distance in km", () => {
+      expect(formatDistance(5.5)).toBe("5.5 km");
     });
 
-    it('handles single decimal', () => {
-      expect(formatDistance(10.0)).toBe('10 km');
+    it("handles single decimal", () => {
+      expect(formatDistance(10.0)).toBe("10 km");
     });
   });
 
-  describe('formatApproximateDistance', () => {
+  describe("formatApproximateDistance", () => {
     it('returns "< 1 km" for distances under 1', () => {
-      expect(formatApproximateDistance(0.5)).toBe('< 1 km');
+      expect(formatApproximateDistance(0.5)).toBe("< 1 km");
     });
 
-    it('returns approximate for medium distances', () => {
-      expect(formatApproximateDistance(2.3)).toBe('~2 km');
+    it("returns approximate for medium distances", () => {
+      expect(formatApproximateDistance(2.3)).toBe("~2 km");
     });
 
     it('returns "30+ km" for far distances', () => {
-      expect(formatApproximateDistance(50)).toBe('30+ km');
+      expect(formatApproximateDistance(50)).toBe("30+ km");
     });
   });
 });
@@ -454,32 +484,32 @@ describe('Location Utilities', () => {
 **File:** `__tests__/utils/date.test.ts`
 
 ```typescript
-import { formatGameDate, formatRelativeTime, isGamePast } from '@/lib/date';
+import { formatGameDate, formatRelativeTime, isGamePast } from "@/lib/date";
 
-describe('Date Utilities', () => {
-  describe('formatGameDate', () => {
-    it('formats date correctly', () => {
-      const date = new Date('2024-12-25T14:30:00Z');
+describe("Date Utilities", () => {
+  describe("formatGameDate", () => {
+    it("formats date correctly", () => {
+      const date = new Date("2024-12-25T14:30:00Z");
       const formatted = formatGameDate(date.toISOString());
-      expect(formatted).toContain('Dec');
-      expect(formatted).toContain('25');
+      expect(formatted).toContain("Dec");
+      expect(formatted).toContain("25");
     });
   });
 
-  describe('formatRelativeTime', () => {
+  describe("formatRelativeTime", () => {
     it('returns "Just now" for recent times', () => {
       const now = new Date().toISOString();
       expect(formatRelativeTime(now)).toMatch(/just now|less than/i);
     });
   });
 
-  describe('isGamePast', () => {
-    it('returns true for past dates', () => {
+  describe("isGamePast", () => {
+    it("returns true for past dates", () => {
       const pastDate = new Date(Date.now() - 86400000).toISOString();
       expect(isGamePast(pastDate)).toBe(true);
     });
 
-    it('returns false for future dates', () => {
+    it("returns false for future dates", () => {
       const futureDate = new Date(Date.now() + 86400000).toISOString();
       expect(isGamePast(futureDate)).toBe(false);
     });
@@ -492,52 +522,52 @@ describe('Date Utilities', () => {
 **File:** `__tests__/utils/validation.test.ts`
 
 ```typescript
-import { gameSchema, profileSchema, messageSchema } from '@/lib/validation';
+import { gameSchema, profileSchema, messageSchema } from "@/lib/validation";
 
-describe('Validation Schemas', () => {
-  describe('gameSchema', () => {
-    it('validates valid game data', () => {
+describe("Validation Schemas", () => {
+  describe("gameSchema", () => {
+    it("validates valid game data", () => {
       const validGame = {
-        title: 'Bowling Night',
-        activity_type: 'bowling',
-        location_name: 'AMF Bowling',
+        title: "Bowling Night",
+        activity_type: "bowling",
+        location_name: "AMF Bowling",
         scheduled_at: new Date(Date.now() + 86400000),
         max_players: 4,
-        skill_level: 'intermediate',
+        skill_level: "intermediate",
       };
       expect(() => gameSchema.parse(validGame)).not.toThrow();
     });
 
-    it('rejects empty title', () => {
+    it("rejects empty title", () => {
       const invalidGame = {
-        title: '',
-        activity_type: 'bowling',
+        title: "",
+        activity_type: "bowling",
       };
       expect(() => gameSchema.parse(invalidGame)).toThrow();
     });
 
-    it('rejects invalid activity type', () => {
+    it("rejects invalid activity type", () => {
       const invalidGame = {
-        title: 'Game',
-        activity_type: 'invalid',
+        title: "Game",
+        activity_type: "invalid",
       };
       expect(() => gameSchema.parse(invalidGame)).toThrow();
     });
   });
 
-  describe('messageSchema', () => {
-    it('validates valid message', () => {
-      const validMessage = { content: 'Hello!' };
+  describe("messageSchema", () => {
+    it("validates valid message", () => {
+      const validMessage = { content: "Hello!" };
       expect(() => messageSchema.parse(validMessage)).not.toThrow();
     });
 
-    it('rejects empty message', () => {
-      const invalidMessage = { content: '' };
+    it("rejects empty message", () => {
+      const invalidMessage = { content: "" };
       expect(() => messageSchema.parse(invalidMessage)).toThrow();
     });
 
-    it('rejects message over 1000 chars', () => {
-      const invalidMessage = { content: 'a'.repeat(1001) };
+    it("rejects message over 1000 chars", () => {
+      const invalidMessage = { content: "a".repeat(1001) };
       expect(() => messageSchema.parse(invalidMessage)).toThrow();
     });
   });
@@ -808,15 +838,15 @@ describe('MessageInput', () => {
 **File:** `__tests__/hooks/useGames.test.ts`
 
 ```typescript
-import { renderHook, waitFor } from '@testing-library/react-native';
-import { useGames, useCreateGame } from '@/hooks/queries';
-import { createWrapper } from '../mocks/testUtils';
+import { renderHook, waitFor } from "@testing-library/react-native";
+import { useGames, useCreateGame } from "@/hooks/queries";
+import { createWrapper } from "../mocks/testUtils";
 
-describe('useGames', () => {
-  it('fetches games successfully', async () => {
+describe("useGames", () => {
+  it("fetches games successfully", async () => {
     const { result } = renderHook(
       () => useGames({ userLat: 37.7749, userLng: -122.4194, maxDistance: 50 }),
-      { wrapper: createWrapper() }
+      { wrapper: createWrapper() },
     );
 
     await waitFor(() => {
@@ -827,43 +857,43 @@ describe('useGames', () => {
     expect(Array.isArray(result.current.data)).toBe(true);
   });
 
-  it('filters games by activity type', async () => {
+  it("filters games by activity type", async () => {
     const { result } = renderHook(
-      () => useGames({
-        userLat: 37.7749,
-        userLng: -122.4194,
-        maxDistance: 50,
-        activityType: 'bowling'
-      }),
-      { wrapper: createWrapper() }
+      () =>
+        useGames({
+          userLat: 37.7749,
+          userLng: -122.4194,
+          maxDistance: 50,
+          activityType: "bowling",
+        }),
+      { wrapper: createWrapper() },
     );
 
     await waitFor(() => {
       expect(result.current.isSuccess).toBe(true);
     });
 
-    result.current.data?.forEach(game => {
-      expect(game.activity_type).toBe('bowling');
+    result.current.data?.forEach((game) => {
+      expect(game.activity_type).toBe("bowling");
     });
   });
 });
 
-describe('useCreateGame', () => {
-  it('creates a game successfully', async () => {
-    const { result } = renderHook(
-      () => useCreateGame(),
-      { wrapper: createWrapper() }
-    );
+describe("useCreateGame", () => {
+  it("creates a game successfully", async () => {
+    const { result } = renderHook(() => useCreateGame(), {
+      wrapper: createWrapper(),
+    });
 
     const newGame = {
-      title: 'New Game',
-      activity_type: 'tennis',
-      location_name: 'Tennis Court',
+      title: "New Game",
+      activity_type: "tennis",
+      location_name: "Tennis Court",
       location_lat: 37.7749,
       location_lng: -122.4194,
       scheduled_at: new Date(Date.now() + 86400000).toISOString(),
       max_players: 4,
-      skill_level: 'beginner',
+      skill_level: "beginner",
     };
 
     result.current.mutate(newGame);
@@ -880,16 +910,19 @@ describe('useCreateGame', () => {
 **File:** `__tests__/hooks/useConnections.test.ts`
 
 ```typescript
-import { renderHook, waitFor, act } from '@testing-library/react-native';
-import { useConnections, useSendConnection, useConnectionStatus } from '@/hooks/queries';
-import { createWrapper } from '../mocks/testUtils';
+import { renderHook, waitFor, act } from "@testing-library/react-native";
+import {
+  useConnections,
+  useSendConnection,
+  useConnectionStatus,
+} from "@/hooks/queries";
+import { createWrapper } from "../mocks/testUtils";
 
-describe('useConnections', () => {
-  it('fetches connections successfully', async () => {
-    const { result } = renderHook(
-      () => useConnections({}),
-      { wrapper: createWrapper() }
-    );
+describe("useConnections", () => {
+  it("fetches connections successfully", async () => {
+    const { result } = renderHook(() => useConnections({}), {
+      wrapper: createWrapper(),
+    });
 
     await waitFor(() => {
       expect(result.current.isSuccess).toBe(true);
@@ -898,10 +931,10 @@ describe('useConnections', () => {
     expect(result.current.data).toBeDefined();
   });
 
-  it('filters by status', async () => {
+  it("filters by status", async () => {
     const { result } = renderHook(
-      () => useConnections({ status: 'accepted' }),
-      { wrapper: createWrapper() }
+      () => useConnections({ status: "accepted" }),
+      { wrapper: createWrapper() },
     );
 
     await waitFor(() => {
@@ -910,11 +943,11 @@ describe('useConnections', () => {
   });
 });
 
-describe('useConnectionStatus', () => {
-  it('returns connection status for user', async () => {
+describe("useConnectionStatus", () => {
+  it("returns connection status for user", async () => {
     const { result } = renderHook(
-      () => useConnectionStatus({ userId: 'other-user-id' }),
-      { wrapper: createWrapper() }
+      () => useConnectionStatus({ userId: "other-user-id" }),
+      { wrapper: createWrapper() },
     );
 
     await waitFor(() => {
@@ -923,15 +956,14 @@ describe('useConnectionStatus', () => {
   });
 });
 
-describe('useSendConnection', () => {
-  it('sends connection request', async () => {
-    const { result } = renderHook(
-      () => useSendConnection(),
-      { wrapper: createWrapper() }
-    );
+describe("useSendConnection", () => {
+  it("sends connection request", async () => {
+    const { result } = renderHook(() => useSendConnection(), {
+      wrapper: createWrapper(),
+    });
 
     act(() => {
-      result.current.mutate('new-user-id');
+      result.current.mutate("new-user-id");
     });
 
     await waitFor(() => {
@@ -946,16 +978,15 @@ describe('useSendConnection', () => {
 **File:** `__tests__/hooks/useMessages.test.ts`
 
 ```typescript
-import { renderHook, waitFor, act } from '@testing-library/react-native';
-import { useConversations, useMessages, useSendMessage } from '@/hooks/queries';
-import { createWrapper } from '../mocks/testUtils';
+import { renderHook, waitFor, act } from "@testing-library/react-native";
+import { useConversations, useMessages, useSendMessage } from "@/hooks/queries";
+import { createWrapper } from "../mocks/testUtils";
 
-describe('useConversations', () => {
-  it('fetches conversations successfully', async () => {
-    const { result } = renderHook(
-      () => useConversations(),
-      { wrapper: createWrapper() }
-    );
+describe("useConversations", () => {
+  it("fetches conversations successfully", async () => {
+    const { result } = renderHook(() => useConversations(), {
+      wrapper: createWrapper(),
+    });
 
     await waitFor(() => {
       expect(result.current.isSuccess).toBe(true);
@@ -965,12 +996,11 @@ describe('useConversations', () => {
   });
 });
 
-describe('useMessages', () => {
-  it('fetches messages for conversation', async () => {
-    const { result } = renderHook(
-      () => useMessages('test-conversation-id'),
-      { wrapper: createWrapper() }
-    );
+describe("useMessages", () => {
+  it("fetches messages for conversation", async () => {
+    const { result } = renderHook(() => useMessages("test-conversation-id"), {
+      wrapper: createWrapper(),
+    });
 
     await waitFor(() => {
       expect(result.current.isSuccess).toBe(true);
@@ -978,15 +1008,15 @@ describe('useMessages', () => {
   });
 });
 
-describe('useSendMessage', () => {
-  it('sends message successfully', async () => {
+describe("useSendMessage", () => {
+  it("sends message successfully", async () => {
     const { result } = renderHook(
-      () => useSendMessage('test-conversation-id'),
-      { wrapper: createWrapper() }
+      () => useSendMessage("test-conversation-id"),
+      { wrapper: createWrapper() },
     );
 
     act(() => {
-      result.current.mutate('Hello, world!');
+      result.current.mutate("Hello, world!");
     });
 
     await waitFor(() => {
@@ -994,14 +1024,14 @@ describe('useSendMessage', () => {
     });
   });
 
-  it('does not send empty message', async () => {
+  it("does not send empty message", async () => {
     const { result } = renderHook(
-      () => useSendMessage('test-conversation-id'),
-      { wrapper: createWrapper() }
+      () => useSendMessage("test-conversation-id"),
+      { wrapper: createWrapper() },
     );
 
     act(() => {
-      result.current.mutate('');
+      result.current.mutate("");
     });
 
     await waitFor(() => {
@@ -1120,30 +1150,35 @@ describe('Discover Screen', () => {
 ## Acceptance Criteria
 
 ### Unit Tests
+
 - [ ] All utility functions have tests
 - [ ] All validation schemas have tests
 - [ ] Tests cover edge cases
 - [ ] 90%+ coverage for utils
 
 ### Component Tests
+
 - [ ] All UI components have render tests
 - [ ] User interactions are tested
 - [ ] Loading/error states are tested
 - [ ] 70%+ coverage for components
 
 ### Hook Tests
+
 - [ ] All React Query hooks have tests
 - [ ] Mutations test success and error paths
 - [ ] Optimistic updates are verified
 - [ ] 80%+ coverage for hooks
 
 ### Integration Tests
+
 - [ ] Auth flow tested end-to-end
 - [ ] Game creation flow tested
 - [ ] Messaging flow tested
 - [ ] Connection flow tested
 
 ### General
+
 - [ ] All tests pass (`yarn test`)
 - [ ] Coverage meets targets (`yarn test:coverage`)
 - [ ] No flaky tests
@@ -1172,26 +1207,26 @@ Add to `package.json`:
 
 ### Create
 
-| File | Purpose |
-|------|---------|
-| `jest.config.js` | Jest configuration |
-| `__tests__/setup.ts` | Global test setup |
-| `__tests__/mocks/supabase.ts` | Supabase mock |
-| `__tests__/mocks/data.ts` | Test data factories |
-| `__tests__/mocks/testUtils.tsx` | Test utilities |
-| `__tests__/utils/location.test.ts` | Location utils tests |
-| `__tests__/utils/date.test.ts` | Date utils tests |
-| `__tests__/utils/validation.test.ts` | Validation tests |
-| `__tests__/components/ui/Button.test.tsx` | Button tests |
-| `__tests__/components/game/GameCard.test.tsx` | GameCard tests |
-| `__tests__/components/people/UserCard.test.tsx` | UserCard tests |
-| `__tests__/components/messages/MessageBubble.test.tsx` | MessageBubble tests |
-| `__tests__/components/messages/MessageInput.test.tsx` | MessageInput tests |
-| `__tests__/hooks/useGames.test.ts` | Games hook tests |
-| `__tests__/hooks/useConnections.test.ts` | Connections hook tests |
-| `__tests__/hooks/useMessages.test.ts` | Messages hook tests |
-| `__tests__/screens/auth/SignIn.test.tsx` | Sign in screen tests |
-| `__tests__/screens/discover/Discover.test.tsx` | Discover screen tests |
+| File                                                   | Purpose                |
+| ------------------------------------------------------ | ---------------------- |
+| `jest.config.js`                                       | Jest configuration     |
+| `__tests__/setup.ts`                                   | Global test setup      |
+| `__tests__/mocks/supabase.ts`                          | Supabase mock          |
+| `__tests__/mocks/data.ts`                              | Test data factories    |
+| `__tests__/mocks/testUtils.tsx`                        | Test utilities         |
+| `__tests__/utils/location.test.ts`                     | Location utils tests   |
+| `__tests__/utils/date.test.ts`                         | Date utils tests       |
+| `__tests__/utils/validation.test.ts`                   | Validation tests       |
+| `__tests__/components/ui/Button.test.tsx`              | Button tests           |
+| `__tests__/components/game/GameCard.test.tsx`          | GameCard tests         |
+| `__tests__/components/people/UserCard.test.tsx`        | UserCard tests         |
+| `__tests__/components/messages/MessageBubble.test.tsx` | MessageBubble tests    |
+| `__tests__/components/messages/MessageInput.test.tsx`  | MessageInput tests     |
+| `__tests__/hooks/useGames.test.ts`                     | Games hook tests       |
+| `__tests__/hooks/useConnections.test.ts`               | Connections hook tests |
+| `__tests__/hooks/useMessages.test.ts`                  | Messages hook tests    |
+| `__tests__/screens/auth/SignIn.test.tsx`               | Sign in screen tests   |
+| `__tests__/screens/discover/Discover.test.tsx`         | Discover screen tests  |
 
 ---
 

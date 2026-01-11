@@ -8,7 +8,10 @@ import { createMockProfile } from "../mocks/data";
 import { mockSupabase, mockAuth, resetSupabaseMocks } from "../mocks/supabase";
 
 // Mock the auth store
-const mockUser: { id: string; email: string } | null = { id: "test-user-id", email: "test@example.com" };
+const mockUser: { id: string; email: string } | null = {
+  id: "test-user-id",
+  email: "test@example.com",
+};
 const mockUseAuthStore = jest.fn(() => ({
   user: mockUser as { id: string; email: string } | null,
   session: null,
@@ -44,7 +47,10 @@ describe("useCurrentProfile", () => {
     });
 
     const profilesBuilder = mockSupabase.from("profiles");
-    profilesBuilder.single.mockResolvedValue({ data: mockProfile, error: null });
+    profilesBuilder.single.mockResolvedValue({
+      data: mockProfile,
+      error: null,
+    });
 
     const queryClient = createTestQueryClient();
     const { result } = renderHook(() => useCurrentProfile(), {
@@ -130,7 +136,10 @@ describe("useUpdateProfile", () => {
     };
 
     const profilesBuilder = mockSupabase.from("profiles");
-    profilesBuilder.single.mockResolvedValue({ data: updatedProfile, error: null });
+    profilesBuilder.single.mockResolvedValue({
+      data: updatedProfile,
+      error: null,
+    });
 
     const queryClient = createTestQueryClient();
     const { result } = renderHook(() => useUpdateProfile(), {
@@ -154,7 +163,10 @@ describe("useUpdateProfile", () => {
     });
 
     const profilesBuilder = mockSupabase.from("profiles");
-    profilesBuilder.single.mockResolvedValue({ data: updatedProfile, error: null });
+    profilesBuilder.single.mockResolvedValue({
+      data: updatedProfile,
+      error: null,
+    });
 
     const queryClient = createTestQueryClient();
     const setQueryDataSpy = jest.spyOn(queryClient, "setQueryData");

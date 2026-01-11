@@ -80,21 +80,21 @@ yarn web
 
 ## Available Scripts
 
-| Command             | Description                              |
-| ------------------- | ---------------------------------------- |
-| `yarn start`        | Start Expo development server            |
-| `yarn ios`          | Run app on iOS                           |
-| `yarn web`          | Run app in web browser                   |
-| `yarn lint`         | Run ESLint                               |
-| `yarn format`       | Format code with Prettier                |
-| `yarn format:check` | Check code formatting                    |
-| `yarn test`         | Run tests                                |
-| `yarn test:watch`   | Run tests in watch mode                  |
-| `yarn test:coverage`| Run tests with coverage report           |
-| `yarn db:push`      | Push database migrations to Supabase     |
-| `yarn db:diff`      | Show database schema differences         |
-| `yarn db:new`       | Create a new migration file              |
-| `yarn db:types`     | Generate TypeScript types from database  |
+| Command              | Description                             |
+| -------------------- | --------------------------------------- |
+| `yarn start`         | Start Expo development server           |
+| `yarn ios`           | Run app on iOS                          |
+| `yarn web`           | Run app in web browser                  |
+| `yarn lint`          | Run ESLint                              |
+| `yarn format`        | Format code with Prettier               |
+| `yarn format:check`  | Check code formatting                   |
+| `yarn test`          | Run tests                               |
+| `yarn test:watch`    | Run tests in watch mode                 |
+| `yarn test:coverage` | Run tests with coverage report          |
+| `yarn db:push`       | Push database migrations to Supabase    |
+| `yarn db:diff`       | Show database schema differences        |
+| `yarn db:new`        | Create a new migration file             |
+| `yarn db:types`      | Generate TypeScript types from database |
 
 ## Project Structure
 

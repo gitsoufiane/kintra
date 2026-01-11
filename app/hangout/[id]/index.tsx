@@ -2,7 +2,13 @@ import * as React from "react";
 import { View, ScrollView, ActivityIndicator, Alert } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter, useLocalSearchParams } from "expo-router";
-import { MapPin, Users, Calendar, MessageSquare } from "lucide-react-native";
+import {
+  MapPin,
+  Users,
+  Calendar,
+  MessageSquare,
+  Flag,
+} from "lucide-react-native";
 
 import { Text } from "@/components/ui/text";
 import { Card, CardContent } from "@/components/ui/card";
@@ -11,6 +17,7 @@ import { Button, ButtonText } from "@/components/ui/button";
 import { Section } from "@/components/ui/section";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
+import { ReportModal } from "@/components/moderation";
 
 import {
   useGameDetails,
@@ -131,6 +138,9 @@ export default function GameDetailsScreen() {
 
   // Show game chat button for host or accepted participants
   const canAccessGameChat = isHost || isParticipant;
+
+  // Report modal state
+  const [showReportModal, setShowReportModal] = React.useState(false);
 
   // Loading state
   if (isLoading) {
@@ -257,6 +267,20 @@ export default function GameDetailsScreen() {
               />
               <ButtonText variant="secondary">
                 {ensureGameConversation.isPending ? "Opening..." : "Game Chat"}
+              </ButtonText>
+            </Button>
+          )}
+
+          {/* Report Button - Only show for non-hosts */}
+          {!isHost && (
+            <Button
+              variant="ghost"
+              onPress={() => setShowReportModal(true)}
+              className="mt-2"
+            >
+              <Flag size={16} className="mr-2 text-muted-foreground" />
+              <ButtonText variant="ghost" className="text-muted-foreground">
+                Report this hangout
               </ButtonText>
             </Button>
           )}
@@ -415,6 +439,15 @@ export default function GameDetailsScreen() {
       <View className="absolute bottom-0 left-0 right-0 border-t border-border bg-background p-4 pb-8">
         {renderActionButton()}
       </View>
+
+      {/* Report Modal */}
+      <ReportModal
+        visible={showReportModal}
+        onClose={() => setShowReportModal(false)}
+        reportType="game"
+        targetId={id!}
+        targetName={game.title}
+      />
     </SafeAreaView>
   );
 }

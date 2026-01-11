@@ -79,7 +79,10 @@ jest.mock("lucide-react-native", () => {
 
   const mockCreateIconMock = (name: string) => {
     const MockIcon = (props: { size?: number; color?: string }) =>
-      mockReact.createElement(mockRN.View, { testID: `icon-${name.toLowerCase()}`, ...props });
+      mockReact.createElement(mockRN.View, {
+        testID: `icon-${name.toLowerCase()}`,
+        ...props,
+      });
     MockIcon.displayName = name;
     return MockIcon;
   };
@@ -145,7 +148,7 @@ jest.mock("lucide-react-native", () => {
 // Mock expo-location
 jest.mock("expo-location", () => ({
   requestForegroundPermissionsAsync: jest.fn(() =>
-    Promise.resolve({ status: "granted" })
+    Promise.resolve({ status: "granted" }),
   ),
   getCurrentPositionAsync: jest.fn(() =>
     Promise.resolve({
@@ -159,7 +162,7 @@ jest.mock("expo-location", () => ({
         speed: null,
       },
       timestamp: Date.now(),
-    })
+    }),
   ),
   Accuracy: {
     Lowest: 1,
@@ -183,7 +186,7 @@ jest.mock("expo-location", () => ({
         street: "123 Main St",
         postalCode: "94102",
       },
-    ])
+    ]),
   ),
 }));
 
@@ -204,11 +207,22 @@ jest.mock("@rn-primitives/avatar", () => {
   const mockRN = require("react-native");
   return {
     Root: (props: { children: unknown }) =>
-      mockReact.createElement(mockRN.View, { testID: "avatar-root" }, props.children),
+      mockReact.createElement(
+        mockRN.View,
+        { testID: "avatar-root" },
+        props.children,
+      ),
     Image: (props: { source: { uri: string } }) =>
-      mockReact.createElement(mockRN.Image, { source: props.source, testID: "avatar-image" }),
+      mockReact.createElement(mockRN.Image, {
+        source: props.source,
+        testID: "avatar-image",
+      }),
     Fallback: (props: { children: unknown }) =>
-      mockReact.createElement(mockRN.View, { testID: "avatar-fallback" }, props.children),
+      mockReact.createElement(
+        mockRN.View,
+        { testID: "avatar-fallback" },
+        props.children,
+      ),
   };
 });
 
@@ -217,32 +231,84 @@ jest.mock("@rn-primitives/select", () => {
   const mockReact = require("react");
   const mockRN = require("react-native");
   return {
-    Root: (props: { children: unknown; value?: { value: string }; onValueChange?: (val: { value: string }) => void }) =>
-      mockReact.createElement(mockRN.View, { testID: "select-root" }, props.children),
+    Root: (props: {
+      children: unknown;
+      value?: { value: string };
+      onValueChange?: (val: { value: string }) => void;
+    }) =>
+      mockReact.createElement(
+        mockRN.View,
+        { testID: "select-root" },
+        props.children,
+      ),
     Trigger: (props: { children: unknown }) =>
-      mockReact.createElement(mockRN.Pressable, { testID: "select-trigger" }, props.children),
+      mockReact.createElement(
+        mockRN.Pressable,
+        { testID: "select-trigger" },
+        props.children,
+      ),
     Value: (props: { placeholder?: string }) =>
-      mockReact.createElement(mockRN.Text, { testID: "select-value" }, props.placeholder || "Select"),
+      mockReact.createElement(
+        mockRN.Text,
+        { testID: "select-value" },
+        props.placeholder || "Select",
+      ),
     Portal: (props: { children: unknown }) =>
-      mockReact.createElement(mockRN.View, { testID: "select-portal" }, props.children),
+      mockReact.createElement(
+        mockRN.View,
+        { testID: "select-portal" },
+        props.children,
+      ),
     Overlay: (props: { children: unknown }) =>
-      mockReact.createElement(mockRN.View, { testID: "select-overlay" }, props.children),
+      mockReact.createElement(
+        mockRN.View,
+        { testID: "select-overlay" },
+        props.children,
+      ),
     Content: (props: { children: unknown }) =>
-      mockReact.createElement(mockRN.View, { testID: "select-content" }, props.children),
+      mockReact.createElement(
+        mockRN.View,
+        { testID: "select-content" },
+        props.children,
+      ),
     ScrollUpButton: () => null,
     ScrollDownButton: () => null,
     Viewport: (props: { children: unknown }) =>
-      mockReact.createElement(mockRN.View, { testID: "select-viewport" }, props.children),
+      mockReact.createElement(
+        mockRN.View,
+        { testID: "select-viewport" },
+        props.children,
+      ),
     Group: (props: { children: unknown }) =>
-      mockReact.createElement(mockRN.View, { testID: "select-group" }, props.children),
+      mockReact.createElement(
+        mockRN.View,
+        { testID: "select-group" },
+        props.children,
+      ),
     Label: (props: { children: unknown }) =>
-      mockReact.createElement(mockRN.Text, { testID: "select-label" }, props.children),
+      mockReact.createElement(
+        mockRN.Text,
+        { testID: "select-label" },
+        props.children,
+      ),
     Item: (props: { children: unknown; value: string }) =>
-      mockReact.createElement(mockRN.Pressable, { testID: `select-item-${props.value}` }, props.children),
+      mockReact.createElement(
+        mockRN.Pressable,
+        { testID: `select-item-${props.value}` },
+        props.children,
+      ),
     ItemText: (props: { children: unknown }) =>
-      mockReact.createElement(mockRN.Text, { testID: "select-item-text" }, props.children),
+      mockReact.createElement(
+        mockRN.Text,
+        { testID: "select-item-text" },
+        props.children,
+      ),
     ItemIndicator: (props: { children: unknown }) =>
-      mockReact.createElement(mockRN.View, { testID: "select-item-indicator" }, props.children),
+      mockReact.createElement(
+        mockRN.View,
+        { testID: "select-item-indicator" },
+        props.children,
+      ),
     Separator: () => null,
   };
 });

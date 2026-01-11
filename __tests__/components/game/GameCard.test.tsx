@@ -7,7 +7,7 @@ import { Game } from "@/types";
 
 // Helper to create a GameWithDistance
 function createMockGameWithDistance(
-  overrides?: Partial<Game> & { distance?: number }
+  overrides?: Partial<Game> & { distance?: number },
 ): GameWithDistance {
   const { distance = 2.5, ...gameOverrides } = overrides || {};
   return {
@@ -176,7 +176,7 @@ describe("GameCard", () => {
       const onPress = jest.fn();
 
       const { getByText, unmount } = render(
-        <GameCard game={game} onPress={onPress} />
+        <GameCard game={game} onPress={onPress} />,
       );
 
       expect(getByText(emoji)).toBeTruthy();

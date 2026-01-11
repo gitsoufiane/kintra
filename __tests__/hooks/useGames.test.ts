@@ -2,7 +2,12 @@ import { renderHook, waitFor } from "@testing-library/react-native";
 import { useGames, useCreateGame } from "@/hooks/queries/useGames";
 import { createWrapper, createTestQueryClient } from "../mocks/testUtils";
 import { createMockGame, createMockProfile } from "../mocks/data";
-import { mockSupabase, mockAuth, setQueryResult, resetSupabaseMocks } from "../mocks/supabase";
+import {
+  mockSupabase,
+  mockAuth,
+  setQueryResult,
+  resetSupabaseMocks,
+} from "../mocks/supabase";
 import type { ActivityType, CreateGameInput } from "@/types";
 
 // Reset mocks before each test
@@ -119,7 +124,7 @@ describe("useGames", () => {
       const queryClient = createTestQueryClient();
       const { result } = renderHook(
         () => useGames({ ...defaultOptions, maxDistance: 50 }),
-        { wrapper: createWrapper(queryClient) }
+        { wrapper: createWrapper(queryClient) },
       );
 
       await waitFor(() => {
@@ -135,7 +140,7 @@ describe("useGames", () => {
       const queryClient = createTestQueryClient();
       const { result } = renderHook(
         () => useGames({ ...defaultOptions, userLat: 0, userLng: 0 }),
-        { wrapper: createWrapper(queryClient) }
+        { wrapper: createWrapper(queryClient) },
       );
 
       // Query should not be enabled
@@ -147,7 +152,7 @@ describe("useGames", () => {
       const queryClient = createTestQueryClient();
       const { result } = renderHook(
         () => useGames({ ...defaultOptions, enabled: false }),
-        { wrapper: createWrapper(queryClient) }
+        { wrapper: createWrapper(queryClient) },
       );
 
       expect(result.current.isPending).toBe(true);
@@ -173,7 +178,7 @@ describe("useGames", () => {
       const queryClient = createTestQueryClient();
       const { result } = renderHook(
         () => useGames({ ...defaultOptions, activityType: "tennis" }),
-        { wrapper: createWrapper(queryClient) }
+        { wrapper: createWrapper(queryClient) },
       );
 
       await waitFor(() => {
@@ -205,8 +210,12 @@ describe("useGames", () => {
 
       const queryClient = createTestQueryClient();
       const { result } = renderHook(
-        () => useGames({ ...defaultOptions, activityType: "tennis" as ActivityType }),
-        { wrapper: createWrapper(queryClient) }
+        () =>
+          useGames({
+            ...defaultOptions,
+            activityType: "tennis" as ActivityType,
+          }),
+        { wrapper: createWrapper(queryClient) },
       );
 
       await waitFor(() => {
@@ -245,7 +254,7 @@ describe("useGames", () => {
       const queryClient = createTestQueryClient();
       const { result } = renderHook(
         () => useGames({ ...defaultOptions, activityType: null }),
-        { wrapper: createWrapper(queryClient) }
+        { wrapper: createWrapper(queryClient) },
       );
 
       await waitFor(() => {
@@ -350,7 +359,7 @@ describe("useCreateGame", () => {
         creator_id: "test-user-id",
         current_players: 1,
         status: "open",
-      })
+      }),
     );
   });
 

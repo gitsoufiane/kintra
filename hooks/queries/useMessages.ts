@@ -210,9 +210,9 @@ export function useSendMessage(conversationId: string) {
 
         if (allTokens.length > 0) {
           // Get sender's display name
-          const senderProfile = queryClient.getQueryData<{ display_name: string }>(
-            queryKeys.profiles.current(),
-          );
+          const senderProfile = queryClient.getQueryData<{
+            display_name: string;
+          }>(queryKeys.profiles.current());
           const senderName = senderProfile?.display_name || "Someone";
 
           await sendNewMessageNotification(

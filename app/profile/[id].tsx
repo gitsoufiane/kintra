@@ -2,7 +2,7 @@ import React from "react";
 import { View, ScrollView, ActivityIndicator, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter, Stack } from "expo-router";
-import { ChevronLeft, MapPin, MessageSquare } from "lucide-react-native";
+import { ChevronLeft, MapPin, MessageSquare, Flag } from "lucide-react-native";
 import { Image } from "expo-image";
 import { Text } from "@/components/ui/text";
 import { Section } from "@/components/ui/section";
@@ -14,6 +14,7 @@ import {
   useCreateDirectConversation,
 } from "@/hooks/queries";
 import { ActivityBadgeList } from "@/components/profile";
+import { ReportModal } from "@/components/moderation";
 import { formatDistanceToNow } from "date-fns";
 
 function getInitials(name: string): string {
@@ -46,6 +47,9 @@ export default function UserProfileScreen() {
   const createConversation = useCreateDirectConversation();
 
   const isConnected = connectionStatus?.status === "accepted";
+
+  // Report modal state
+  const [showReportModal, setShowReportModal] = React.useState(false);
 
   const handleMessage = async () => {
     if (!id) return;
@@ -170,6 +174,18 @@ export default function UserProfileScreen() {
                 </ButtonText>
               </Button>
             )}
+
+            {/* Report Button */}
+            <Button
+              variant="ghost"
+              onPress={() => setShowReportModal(true)}
+              className="mt-2"
+            >
+              <Flag size={16} className="mr-2 text-muted-foreground" />
+              <ButtonText variant="ghost" className="text-muted-foreground">
+                Report this user
+              </ButtonText>
+            </Button>
           </View>
 
           {/* Member Since */}
@@ -214,6 +230,15 @@ export default function UserProfileScreen() {
               </View>
             )}
         </ScrollView>
+
+        {/* Report Modal */}
+        <ReportModal
+          visible={showReportModal}
+          onClose={() => setShowReportModal(false)}
+          reportType="profile"
+          targetId={id!}
+          targetName={profile.display_name}
+        />
       </SafeAreaView>
     </>
   );

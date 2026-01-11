@@ -12,7 +12,14 @@
       "backgroundColor": "#ffffff"
     },
     "ios": {
-      "supportsTablet": true
+      "bundleIdentifier": "com.kintra.app",
+      "buildNumber": "1",
+      "supportsTablet": false,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSLocationWhenInUseUsageDescription": "KINTRA needs your location to show nearby games and players.",
+        "NSPhotoLibraryUsageDescription": "KINTRA needs access to your photos to set your profile picture."
+      }
     },
     "plugins": [
       "expo-router",

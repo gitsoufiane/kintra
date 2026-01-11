@@ -25,20 +25,22 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
 
 ## PRD Reference
 
-| PRD | Document                         | Status          |
-| --- | -------------------------------- | --------------- |
-| 01  | `/prd/01-database-foundation.md` | Implemented     |
-| 02  | `/prd/02-authentication.md`      | Implemented     |
-| 03  | `/prd/03-user-profiles.md`       | Implemented     |
-| 04  | `/prd/04-game-creation.md`       | Implemented     |
-| 05  | `/prd/05-game-discovery.md`      | Implemented     |
-| 06  | `/prd/06-my-hangouts.md`         | Implemented     |
-| 07  | `/prd/07-game-details.md`        | Implemented     |
-| 08  | `/prd/08-push-notifications.md`  | Implemented     |
-| 09  | `/prd/09-settings-account.md`    | Implemented     |
-| 10  | `/prd/10-people-discovery.md`    | Implemented     |
-| 11  | `/prd/11-messaging.md`           | Implemented     |
-| 12  | `/prd/12-testing.md`             | Implemented     |
+| PRD | Document                          | Status      |
+| --- | --------------------------------- | ----------- |
+| 01  | `/prd/01-database-foundation.md`  | Implemented |
+| 02  | `/prd/02-authentication.md`       | Implemented |
+| 03  | `/prd/03-user-profiles.md`        | Implemented |
+| 04  | `/prd/04-game-creation.md`        | Implemented |
+| 05  | `/prd/05-game-discovery.md`       | Implemented |
+| 06  | `/prd/06-my-hangouts.md`          | Implemented |
+| 07  | `/prd/07-game-details.md`         | Implemented |
+| 08  | `/prd/08-push-notifications.md`   | Implemented |
+| 09  | `/prd/09-settings-account.md`     | Implemented |
+| 10  | `/prd/10-people-discovery.md`     | Implemented |
+| 11  | `/prd/11-messaging.md`            | Implemented |
+| 12  | `/prd/12-testing.md`              | Implemented |
+| 13  | `/prd/13-content-moderation.md`   | Not Started |
+| 14  | `/prd/14-app-store-deployment.md` | Not Started |
 
 ---
 
@@ -269,16 +271,16 @@ If ANY of these fail, fix the errors BEFORE moving to the next task.
 
 ## Task Count Summary
 
-| Phase     | Tasks  | Description              |
-| --------- | ------ | ------------------------ |
-| P0        | 4      | Test infrastructure      |
-| P1        | 3      | Test mocks               |
-| P2        | 3      | Utility tests            |
-| P3        | 6      | Component tests          |
-| P4        | 4      | Hook tests               |
-| P5        | 4      | Screen tests             |
-| P6        | 3      | Coverage & verification  |
-| **Total** | **27** |                          |
+| Phase     | Tasks  | Description             |
+| --------- | ------ | ----------------------- |
+| P0        | 4      | Test infrastructure     |
+| P1        | 3      | Test mocks              |
+| P2        | 3      | Utility tests           |
+| P3        | 6      | Component tests         |
+| P4        | 4      | Hook tests              |
+| P5        | 4      | Screen tests            |
+| P6        | 3      | Coverage & verification |
+| **Total** | **27** |                         |
 
 **Estimated Ralph loops: 25-30**
 
@@ -355,9 +357,164 @@ package.json (add test scripts)
 
 ## Testing Coverage Targets
 
-| Category | Target | Reason |
-|----------|--------|--------|
-| Utility Functions | 90%+ | Pure functions, easy to test |
-| React Query Hooks | 80%+ | Critical data layer |
-| UI Components | 70%+ | User-facing elements |
-| Screens | 60%+ | Integration complexity |
+| Category          | Target | Reason                       |
+| ----------------- | ------ | ---------------------------- |
+| Utility Functions | 90%+   | Pure functions, easy to test |
+| React Query Hooks | 80%+   | Critical data layer          |
+| UI Components     | 70%+   | User-facing elements         |
+| Screens           | 60%+   | Integration complexity       |
+
+---
+
+## PRD 13: Content Moderation (Apple App Store Requirement)
+
+### P7: Content Moderation Setup
+
+- [ ] **MOD-001**: Create reports database table
+  - Create: Migration for `reports` table with RLS policies
+  - Schema: reporter_id, report_type, target_id, reason, description, status
+  - RLS: Users can create reports, view own reports
+  - Acceptance: Migration applied, table accessible
+
+- [ ] **MOD-002**: Create Report types and constants
+  - Update: `types/index.ts` with Report types
+  - Update: `lib/constants.ts` with report reasons
+  - Acceptance: Types compile, constants exported
+
+- [ ] **MOD-003**: Create reports API functions
+  - Create: `lib/queries/api/reports.ts`
+  - Function: `createReport(input: CreateReportInput)`
+  - Update: `lib/queries/queryKeys.ts` with reports key
+  - Acceptance: API function works with Supabase
+
+- [ ] **MOD-004**: Create useReports hook
+  - Create: `hooks/queries/useReports.ts`
+  - Hook: `useCreateReport()` mutation
+  - Export: From `hooks/queries/index.ts`
+  - Acceptance: Hook can be used in components
+
+- [ ] **MOD-005**: Create ReportModal component
+  - Create: `components/moderation/ReportModal.tsx`
+  - Props: visible, onClose, reportType, targetId, targetName
+  - UI: Radio buttons for reasons, optional description
+  - Acceptance: Modal renders, submits report
+
+- [ ] **MOD-006**: Add report button to Game Details
+  - Update: `app/hangout/[id].tsx`
+  - Add: Menu option to report game
+  - Integration: Opens ReportModal with type='game'
+  - Acceptance: Can report games from details screen
+
+- [ ] **MOD-007**: Add report button to User Profile
+  - Update: `app/profile/[id].tsx`
+  - Add: Menu option to report user
+  - Integration: Opens ReportModal with type='profile'
+  - Acceptance: Can report users from profile screen
+
+- [ ] **MOD-008**: Add Support section to Settings
+  - Update: `app/settings/index.tsx`
+  - Add: Support section with Contact Support link
+  - Add: Report a Problem option
+  - Acceptance: Support contact accessible from settings
+
+---
+
+## PRD 14: App Store Deployment
+
+### P8: EAS Build Configuration
+
+- [ ] **DEPLOY-001**: Create eas.json
+  - Create: `eas.json` at project root
+  - Config: development, preview, production profiles
+  - Config: submit profile with appleTeamId
+  - Acceptance: `eas build:configure` runs without errors
+
+- [ ] **DEPLOY-002**: Update app.json iOS configuration
+  - Update: `app.json` with iOS config
+  - Add: `ios.bundleIdentifier: "com.kintra.app"`
+  - Add: `ios.buildNumber: "1"`
+  - Add: `ITSAppUsesNonExemptEncryption: false`
+  - Acceptance: Valid iOS configuration
+
+- [ ] **DEPLOY-003**: Update bundle identifier in Xcode
+  - Update: `ios/KINTRA.xcodeproj/project.pbxproj`
+  - Change: `org.name.KINTRA` → `com.kintra.app`
+  - Run: `pod install` after changes
+  - Acceptance: App builds with new bundle ID
+
+### P9: App Assets (Blocked on Icon)
+
+- [ ] **DEPLOY-004**: Create 1024x1024 app icon
+  - Replace: `assets/icon.png` with 1024x1024 PNG
+  - Requirements: No transparency, square, PNG format
+  - Acceptance: Icon meets App Store requirements
+
+- [ ] **DEPLOY-005**: Verify splash screen
+  - Check: Splash screen displays correctly
+  - Check: Colors match app theme
+  - Acceptance: Splash screen works on device
+
+### P10: App Store Connect Setup
+
+- [ ] **DEPLOY-006**: Create app in App Store Connect
+  - Create: New app with bundle ID `com.kintra.app`
+  - Set: Name, primary language, SKU
+  - Note: Apple ID (10-digit) for eas.json
+  - Acceptance: App created, Apple ID obtained
+
+- [ ] **DEPLOY-007**: Update eas.json with App Store Connect ID
+  - Update: `eas.json` ascAppId with real Apple ID
+  - Acceptance: Submit configuration complete
+
+### P11: Metadata & Screenshots
+
+- [ ] **DEPLOY-008**: Prepare App Store metadata
+  - Prepare: App name, subtitle, description
+  - Prepare: Keywords, category
+  - Required: Support URL, Privacy Policy URL
+  - Acceptance: All metadata ready
+
+- [ ] **DEPLOY-009**: Capture App Store screenshots
+  - Capture: 3+ screenshots per device size
+  - Devices: 6.9", 6.7", 6.5", 5.5" iPhones
+  - Content: Discover, Game Details, Create, People, Messages
+  - Acceptance: Screenshots for all required sizes
+
+### P12: Build & Submit
+
+- [ ] **DEPLOY-010**: Run production build
+  - Run: `eas build --platform ios --profile production`
+  - Verify: Build completes without errors
+  - Acceptance: .ipa generated successfully
+
+- [ ] **DEPLOY-011**: Submit to TestFlight
+  - Run: `eas submit --platform ios --profile production`
+  - Test: App on TestFlight
+  - Acceptance: Build available in TestFlight
+
+- [ ] **DEPLOY-012**: Submit for App Store review
+  - Upload: Screenshots and metadata
+  - Select: TestFlight build
+  - Submit: For App Store review
+  - Acceptance: App approved
+
+---
+
+## Updated Task Count Summary
+
+| Phase     | Tasks  | Description                   |
+| --------- | ------ | ----------------------------- |
+| P0        | 4      | Test infrastructure           |
+| P1        | 3      | Test mocks                    |
+| P2        | 3      | Utility tests                 |
+| P3        | 6      | Component tests               |
+| P4        | 4      | Hook tests                    |
+| P5        | 4      | Screen tests                  |
+| P6        | 3      | Coverage & verification       |
+| P7        | 8      | Content moderation (NEW)      |
+| P8        | 3      | EAS Build configuration (NEW) |
+| P9        | 2      | App assets (NEW)              |
+| P10       | 2      | App Store Connect setup (NEW) |
+| P11       | 2      | Metadata & screenshots (NEW)  |
+| P12       | 3      | Build & submit (NEW)          |
+| **Total** | **47** |                               |

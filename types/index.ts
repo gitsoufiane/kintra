@@ -164,3 +164,35 @@ export interface ConversationWithDetails extends Conversation {
 export interface MessageWithSender extends Message {
   sender: Profile;
 }
+
+// Report types (Content Moderation)
+export type ReportType = "game" | "profile" | "message";
+
+export type ReportReason =
+  | "inappropriate_content"
+  | "spam"
+  | "harassment"
+  | "fake_profile"
+  | "offensive_language"
+  | "other";
+
+export type ReportStatus = "pending" | "reviewed" | "resolved" | "dismissed";
+
+export interface Report {
+  id: string;
+  reporter_id: string;
+  report_type: ReportType;
+  target_id: string;
+  reason: ReportReason;
+  description: string | null;
+  status: ReportStatus;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CreateReportInput {
+  report_type: ReportType;
+  target_id: string;
+  reason: ReportReason;
+  description?: string;
+}

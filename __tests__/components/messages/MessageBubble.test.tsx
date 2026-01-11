@@ -1,7 +1,10 @@
 import React from "react";
 import { render } from "@testing-library/react-native";
 import { MessageBubble } from "@/components/messages/MessageBubble";
-import { createMockMessageWithSender, createMockProfile } from "../../mocks/data";
+import {
+  createMockMessageWithSender,
+  createMockProfile,
+} from "../../mocks/data";
 
 describe("MessageBubble", () => {
   describe("message content", () => {
@@ -11,20 +14,21 @@ describe("MessageBubble", () => {
       });
 
       const { getByText } = render(
-        <MessageBubble message={message} isOwnMessage={false} />
+        <MessageBubble message={message} isOwnMessage={false} />,
       );
 
       expect(getByText("Hello, how are you?")).toBeTruthy();
     });
 
     it("renders long message content", () => {
-      const longContent = "This is a very long message that spans multiple lines and contains a lot of text to display in the bubble.";
+      const longContent =
+        "This is a very long message that spans multiple lines and contains a lot of text to display in the bubble.";
       const message = createMockMessageWithSender({
         content: longContent,
       });
 
       const { getByText } = render(
-        <MessageBubble message={message} isOwnMessage={false} />
+        <MessageBubble message={message} isOwnMessage={false} />,
       );
 
       expect(getByText(longContent)).toBeTruthy();
@@ -38,7 +42,7 @@ describe("MessageBubble", () => {
       });
 
       const { getByText } = render(
-        <MessageBubble message={message} isOwnMessage={true} />
+        <MessageBubble message={message} isOwnMessage={true} />,
       );
 
       // The message should render successfully with own message styling
@@ -51,7 +55,7 @@ describe("MessageBubble", () => {
       });
 
       const { getByText } = render(
-        <MessageBubble message={message} isOwnMessage={false} />
+        <MessageBubble message={message} isOwnMessage={false} />,
       );
 
       // The message should render successfully with other message styling
@@ -72,7 +76,11 @@ describe("MessageBubble", () => {
       });
 
       const { getByText } = render(
-        <MessageBubble message={message} isOwnMessage={false} showAvatar={true} />
+        <MessageBubble
+          message={message}
+          isOwnMessage={false}
+          showAvatar={true}
+        />,
       );
 
       // Should show initials "AJ" in avatar fallback
@@ -90,7 +98,11 @@ describe("MessageBubble", () => {
       });
 
       const { getByText } = render(
-        <MessageBubble message={message} isOwnMessage={false} showAvatar={true} />
+        <MessageBubble
+          message={message}
+          isOwnMessage={false}
+          showAvatar={true}
+        />,
       );
 
       // Should show sender name
@@ -109,7 +121,11 @@ describe("MessageBubble", () => {
       });
 
       const { queryByText, getByText } = render(
-        <MessageBubble message={message} isOwnMessage={true} showAvatar={true} />
+        <MessageBubble
+          message={message}
+          isOwnMessage={true}
+          showAvatar={true}
+        />,
       );
 
       // Message content should be there
@@ -130,7 +146,11 @@ describe("MessageBubble", () => {
       });
 
       const { queryByText, getByText } = render(
-        <MessageBubble message={message} isOwnMessage={false} showAvatar={false} />
+        <MessageBubble
+          message={message}
+          isOwnMessage={false}
+          showAvatar={false}
+        />,
       );
 
       // Message content should be there
@@ -150,7 +170,11 @@ describe("MessageBubble", () => {
       });
 
       const { queryByText, getByText } = render(
-        <MessageBubble message={message} isOwnMessage={false} showAvatar={false} />
+        <MessageBubble
+          message={message}
+          isOwnMessage={false}
+          showAvatar={false}
+        />,
       );
 
       // Message content should be there
@@ -173,7 +197,11 @@ describe("MessageBubble", () => {
       });
 
       const { getByText } = render(
-        <MessageBubble message={message} isOwnMessage={false} showAvatar={true} />
+        <MessageBubble
+          message={message}
+          isOwnMessage={false}
+          showAvatar={true}
+        />,
       );
 
       // Should show "F" for Frank
@@ -192,7 +220,11 @@ describe("MessageBubble", () => {
       });
 
       const { getByText } = render(
-        <MessageBubble message={message} isOwnMessage={false} showAvatar={true} />
+        <MessageBubble
+          message={message}
+          isOwnMessage={false}
+          showAvatar={true}
+        />,
       );
 
       // Should show "MJ" (first two initials)
@@ -209,7 +241,7 @@ describe("MessageBubble", () => {
       });
 
       const { getByText } = render(
-        <MessageBubble message={message} isOwnMessage={false} />
+        <MessageBubble message={message} isOwnMessage={false} />,
       );
 
       // The timestamp should be formatted (e.g., "2:30 PM" depending on timezone)
@@ -231,7 +263,7 @@ describe("MessageBubble", () => {
       });
 
       const { queryByText, getByText } = render(
-        <MessageBubble message={message} isOwnMessage={false} />
+        <MessageBubble message={message} isOwnMessage={false} />,
       );
 
       // Message content should be there

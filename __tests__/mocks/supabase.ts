@@ -112,12 +112,18 @@ function createQueryBuilder<T = unknown>(): {
 // Storage bucket mock
 function createStorageBucket() {
   return {
-    upload: jest.fn().mockResolvedValue({ data: { path: "test/path" }, error: null }),
+    upload: jest
+      .fn()
+      .mockResolvedValue({ data: { path: "test/path" }, error: null }),
     download: jest.fn().mockResolvedValue({ data: new Blob(), error: null }),
     list: jest.fn().mockResolvedValue({ data: [], error: null }),
     remove: jest.fn().mockResolvedValue({ data: [], error: null }),
-    move: jest.fn().mockResolvedValue({ data: { message: "Success" }, error: null }),
-    copy: jest.fn().mockResolvedValue({ data: { path: "copied/path" }, error: null }),
+    move: jest
+      .fn()
+      .mockResolvedValue({ data: { message: "Success" }, error: null }),
+    copy: jest
+      .fn()
+      .mockResolvedValue({ data: { path: "copied/path" }, error: null }),
     createSignedUrl: jest.fn().mockResolvedValue({
       data: { signedUrl: "https://example.com/signed" },
       error: null,
@@ -131,8 +137,12 @@ function createStorageBucket() {
 
 // Auth mock
 export const mockAuth = {
-  getUser: jest.fn().mockResolvedValue({ data: { user: mockUser }, error: null }),
-  getSession: jest.fn().mockResolvedValue({ data: { session: mockSession }, error: null }),
+  getUser: jest
+    .fn()
+    .mockResolvedValue({ data: { user: mockUser }, error: null }),
+  getSession: jest
+    .fn()
+    .mockResolvedValue({ data: { session: mockSession }, error: null }),
   signInWithPassword: jest.fn().mockResolvedValue({
     data: { user: mockUser, session: mockSession },
     error: null,
@@ -142,9 +152,16 @@ export const mockAuth = {
     error: null,
   }),
   signOut: jest.fn().mockResolvedValue({ error: null }),
-  signInWithOAuth: jest.fn().mockResolvedValue({ data: { url: "https://oauth.example.com" }, error: null }),
+  signInWithOAuth: jest
+    .fn()
+    .mockResolvedValue({
+      data: { url: "https://oauth.example.com" },
+      error: null,
+    }),
   resetPasswordForEmail: jest.fn().mockResolvedValue({ data: {}, error: null }),
-  updateUser: jest.fn().mockResolvedValue({ data: { user: mockUser }, error: null }),
+  updateUser: jest
+    .fn()
+    .mockResolvedValue({ data: { user: mockUser }, error: null }),
   onAuthStateChange: jest.fn().mockReturnValue({
     data: { subscription: { unsubscribe: jest.fn() } },
   }),
@@ -154,10 +171,21 @@ export const mockAuth = {
 export const mockStorage = {
   from: jest.fn().mockReturnValue(createStorageBucket()),
   listBuckets: jest.fn().mockResolvedValue({ data: [], error: null }),
-  getBucket: jest.fn().mockResolvedValue({ data: { id: "avatars", name: "avatars" }, error: null }),
-  createBucket: jest.fn().mockResolvedValue({ data: { name: "test" }, error: null }),
-  deleteBucket: jest.fn().mockResolvedValue({ data: { message: "Deleted" }, error: null }),
-  emptyBucket: jest.fn().mockResolvedValue({ data: { message: "Emptied" }, error: null }),
+  getBucket: jest
+    .fn()
+    .mockResolvedValue({
+      data: { id: "avatars", name: "avatars" },
+      error: null,
+    }),
+  createBucket: jest
+    .fn()
+    .mockResolvedValue({ data: { name: "test" }, error: null }),
+  deleteBucket: jest
+    .fn()
+    .mockResolvedValue({ data: { message: "Deleted" }, error: null }),
+  emptyBucket: jest
+    .fn()
+    .mockResolvedValue({ data: { message: "Emptied" }, error: null }),
 };
 
 // Query builders cache (to maintain references for assertions)
@@ -225,12 +253,18 @@ export function setAuthenticatedUser(user: User | null) {
     });
   } else {
     mockAuth.getUser.mockResolvedValue({ data: { user: null }, error: null });
-    mockAuth.getSession.mockResolvedValue({ data: { session: null }, error: null });
+    mockAuth.getSession.mockResolvedValue({
+      data: { session: null },
+      error: null,
+    });
   }
 }
 
 // Helper to set query result for a table
-export function setQueryResult<T>(table: string, result: { data: T; error?: Error | null; count?: number }) {
+export function setQueryResult<T>(
+  table: string,
+  result: { data: T; error?: Error | null; count?: number },
+) {
   const builder = mockSupabase.from(table);
   builder._setResult({
     data: result.data,

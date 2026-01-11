@@ -2,7 +2,16 @@ import { useState } from "react";
 import { View, ScrollView, Linking, Platform } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Stack, useRouter } from "expo-router";
-import { Bell, Info, FileText, Shield, Trash2, Eye } from "lucide-react-native";
+import {
+  Bell,
+  Info,
+  FileText,
+  Shield,
+  Trash2,
+  Eye,
+  HelpCircle,
+  Mail,
+} from "lucide-react-native";
 import Constants from "expo-constants";
 
 import { Section } from "@/components/ui/section";
@@ -22,7 +31,7 @@ import {
   useUpdateProfile,
 } from "@/hooks/queries/useProfile";
 import { useAuthStore } from "@/stores/authStore";
-import { VISIBILITY_OPTIONS } from "@/lib/constants";
+import { VISIBILITY_OPTIONS, SUPPORT_EMAIL } from "@/lib/constants";
 import { ProfileVisibility } from "@/types";
 
 export default function SettingsScreen() {
@@ -59,6 +68,16 @@ export default function SettingsScreen() {
     if (Platform.OS === "ios") {
       Linking.openURL("app-settings:");
     }
+  };
+
+  const handleContactSupport = () => {
+    Linking.openURL(`mailto:${SUPPORT_EMAIL}?subject=KINTRA Support Request`);
+  };
+
+  const handleReportProblem = () => {
+    Linking.openURL(
+      `mailto:${SUPPORT_EMAIL}?subject=KINTRA Problem Report&body=Please describe the problem you encountered:%0A%0A`,
+    );
   };
 
   return (
@@ -124,6 +143,23 @@ export default function SettingsScreen() {
           <Text className="mt-2 text-sm text-muted-foreground">
             {selectedVisibilityOption?.description}
           </Text>
+        </Section>
+
+        {/* Support Section */}
+        <Section title="Support" className="mt-6 px-4">
+          <Card className="overflow-hidden">
+            <SettingsRow
+              icon={<Mail size={20} className="text-foreground" />}
+              label="Contact Support"
+              onPress={handleContactSupport}
+            />
+            <View className="h-px bg-border" />
+            <SettingsRow
+              icon={<HelpCircle size={20} className="text-foreground" />}
+              label="Report a Problem"
+              onPress={handleReportProblem}
+            />
+          </Card>
         </Section>
 
         {/* About Section */}

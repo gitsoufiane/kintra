@@ -117,9 +117,9 @@ export function useSendConnection() {
         const tokens = await getUserPushTokens(receiverId);
         if (tokens.length > 0) {
           // Get requester's profile for display name
-          const requesterProfile = queryClient.getQueryData<{ display_name: string }>(
-            queryKeys.profiles.current(),
-          );
+          const requesterProfile = queryClient.getQueryData<{
+            display_name: string;
+          }>(queryKeys.profiles.current());
           const requesterName = requesterProfile?.display_name || "Someone";
 
           await sendConnectionRequestNotification(
@@ -217,9 +217,9 @@ export function useRespondToConnection() {
         const tokens = await getUserPushTokens(requesterId);
         if (tokens.length > 0) {
           // Get acceptor's profile for display name
-          const acceptorProfile = queryClient.getQueryData<{ display_name: string }>(
-            queryKeys.profiles.current(),
-          );
+          const acceptorProfile = queryClient.getQueryData<{
+            display_name: string;
+          }>(queryKeys.profiles.current());
           const acceptorName = acceptorProfile?.display_name || "Someone";
 
           await sendConnectionAcceptedNotification(
@@ -229,7 +229,10 @@ export function useRespondToConnection() {
           );
         }
       } catch (error) {
-        console.error("Failed to send connection accepted notification:", error);
+        console.error(
+          "Failed to send connection accepted notification:",
+          error,
+        );
       }
     },
 

@@ -11,7 +11,12 @@ import {
   createMockProfile,
   createMockMessage,
 } from "../mocks/data";
-import { mockSupabase, mockAuth, setQueryResult, resetSupabaseMocks } from "../mocks/supabase";
+import {
+  mockSupabase,
+  mockAuth,
+  setQueryResult,
+  resetSupabaseMocks,
+} from "../mocks/supabase";
 
 // Reset mocks before each test
 beforeEach(() => {
@@ -69,10 +74,9 @@ describe("useConversations", () => {
 
   it("should respect enabled option", () => {
     const queryClient = createTestQueryClient();
-    const { result } = renderHook(
-      () => useConversations(false),
-      { wrapper: createWrapper(queryClient) }
-    );
+    const { result } = renderHook(() => useConversations(false), {
+      wrapper: createWrapper(queryClient),
+    });
 
     expect(result.current.isPending).toBe(true);
     expect(result.current.fetchStatus).toBe("idle");
@@ -135,10 +139,9 @@ describe("useMessages", () => {
     setQueryResult("messages", { data: mockMessages });
 
     const queryClient = createTestQueryClient();
-    const { result } = renderHook(
-      () => useMessages("conversation-1"),
-      { wrapper: createWrapper(queryClient) }
-    );
+    const { result } = renderHook(() => useMessages("conversation-1"), {
+      wrapper: createWrapper(queryClient),
+    });
 
     await waitFor(() => {
       expect(result.current.isSuccess).toBe(true);
@@ -151,10 +154,9 @@ describe("useMessages", () => {
 
   it("should respect enabled option", () => {
     const queryClient = createTestQueryClient();
-    const { result } = renderHook(
-      () => useMessages("conversation-1", false),
-      { wrapper: createWrapper(queryClient) }
-    );
+    const { result } = renderHook(() => useMessages("conversation-1", false), {
+      wrapper: createWrapper(queryClient),
+    });
 
     expect(result.current.isPending).toBe(true);
     expect(result.current.fetchStatus).toBe("idle");
@@ -162,10 +164,9 @@ describe("useMessages", () => {
 
   it("should not fetch when conversationId is empty", () => {
     const queryClient = createTestQueryClient();
-    const { result } = renderHook(
-      () => useMessages(""),
-      { wrapper: createWrapper(queryClient) }
-    );
+    const { result } = renderHook(() => useMessages(""), {
+      wrapper: createWrapper(queryClient),
+    });
 
     expect(result.current.isPending).toBe(true);
     expect(result.current.fetchStatus).toBe("idle");
@@ -175,10 +176,9 @@ describe("useMessages", () => {
     setQueryResult("messages", { data: [] });
 
     const queryClient = createTestQueryClient();
-    const { result } = renderHook(
-      () => useMessages("conversation-1"),
-      { wrapper: createWrapper(queryClient) }
-    );
+    const { result } = renderHook(() => useMessages("conversation-1"), {
+      wrapper: createWrapper(queryClient),
+    });
 
     await waitFor(() => {
       expect(result.current.isSuccess).toBe(true);
@@ -205,10 +205,9 @@ describe("useSendMessage", () => {
     conversationsBuilder._setResult({ data: null, error: null });
 
     const queryClient = createTestQueryClient();
-    const { result } = renderHook(
-      () => useSendMessage("conversation-1"),
-      { wrapper: createWrapper(queryClient) }
-    );
+    const { result } = renderHook(() => useSendMessage("conversation-1"), {
+      wrapper: createWrapper(queryClient),
+    });
 
     result.current.mutate("Test message");
 
@@ -227,10 +226,9 @@ describe("useSendMessage", () => {
     // making the database call
 
     const queryClient = createTestQueryClient();
-    const { result } = renderHook(
-      () => useSendMessage("conversation-1"),
-      { wrapper: createWrapper(queryClient) }
-    );
+    const { result } = renderHook(() => useSendMessage("conversation-1"), {
+      wrapper: createWrapper(queryClient),
+    });
 
     result.current.mutate("");
 
@@ -238,15 +236,16 @@ describe("useSendMessage", () => {
       expect(result.current.isError).toBe(true);
     });
 
-    expect(result.current.error?.message).toBe("Message content cannot be empty");
+    expect(result.current.error?.message).toBe(
+      "Message content cannot be empty",
+    );
   });
 
   it("should reject whitespace-only message", async () => {
     const queryClient = createTestQueryClient();
-    const { result } = renderHook(
-      () => useSendMessage("conversation-1"),
-      { wrapper: createWrapper(queryClient) }
-    );
+    const { result } = renderHook(() => useSendMessage("conversation-1"), {
+      wrapper: createWrapper(queryClient),
+    });
 
     result.current.mutate("   ");
 
@@ -254,7 +253,9 @@ describe("useSendMessage", () => {
       expect(result.current.isError).toBe(true);
     });
 
-    expect(result.current.error?.message).toBe("Message content cannot be empty");
+    expect(result.current.error?.message).toBe(
+      "Message content cannot be empty",
+    );
   });
 
   it("should invalidate queries on success", async () => {
@@ -274,10 +275,9 @@ describe("useSendMessage", () => {
     const queryClient = createTestQueryClient();
     const invalidateSpy = jest.spyOn(queryClient, "invalidateQueries");
 
-    const { result } = renderHook(
-      () => useSendMessage("conversation-1"),
-      { wrapper: createWrapper(queryClient) }
-    );
+    const { result } = renderHook(() => useSendMessage("conversation-1"), {
+      wrapper: createWrapper(queryClient),
+    });
 
     result.current.mutate("Test message");
 
@@ -296,10 +296,9 @@ describe("useSendMessage", () => {
     });
 
     const queryClient = createTestQueryClient();
-    const { result } = renderHook(
-      () => useSendMessage("conversation-1"),
-      { wrapper: createWrapper(queryClient) }
-    );
+    const { result } = renderHook(() => useSendMessage("conversation-1"), {
+      wrapper: createWrapper(queryClient),
+    });
 
     result.current.mutate("Test message");
 
@@ -317,10 +316,9 @@ describe("useSendMessage", () => {
     });
 
     const queryClient = createTestQueryClient();
-    const { result } = renderHook(
-      () => useSendMessage("conversation-1"),
-      { wrapper: createWrapper(queryClient) }
-    );
+    const { result } = renderHook(() => useSendMessage("conversation-1"), {
+      wrapper: createWrapper(queryClient),
+    });
 
     result.current.mutate("Test message");
 

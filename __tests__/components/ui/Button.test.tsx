@@ -8,7 +8,7 @@ describe("Button", () => {
     const { getByText } = render(
       <Button>
         <ButtonText>Press me</ButtonText>
-      </Button>
+      </Button>,
     );
 
     expect(getByText("Press me")).toBeTruthy();
@@ -19,7 +19,7 @@ describe("Button", () => {
     const { getByText } = render(
       <Button onPress={onPress}>
         <ButtonText>Press me</ButtonText>
-      </Button>
+      </Button>,
     );
 
     fireEvent.press(getByText("Press me"));
@@ -31,7 +31,7 @@ describe("Button", () => {
     const { getByText } = render(
       <Button onPress={onPress} disabled>
         <ButtonText>Press me</ButtonText>
-      </Button>
+      </Button>,
     );
 
     fireEvent.press(getByText("Press me"));
@@ -42,7 +42,7 @@ describe("Button", () => {
     const { UNSAFE_getByType } = render(
       <Button disabled>
         <ActivityIndicator testID="loading" />
-      </Button>
+      </Button>,
     );
 
     expect(UNSAFE_getByType(ActivityIndicator)).toBeTruthy();
@@ -57,7 +57,7 @@ describe("ButtonText", () => {
 
   it("applies variant styles", () => {
     const { getByText } = render(
-      <ButtonText variant="destructive">Delete</ButtonText>
+      <ButtonText variant="destructive">Delete</ButtonText>,
     );
     expect(getByText("Delete")).toBeTruthy();
   });

@@ -87,6 +87,12 @@ export const queryKeys = {
     direct: (userId: string) =>
       [...queryKeys.conversations.all, "direct", userId] as const,
   },
+
+  // Reports keys (Content Moderation)
+  reports: {
+    all: ["reports"] as const,
+    list: () => [...queryKeys.reports.all, "list"] as const,
+  },
 } as const;
 
 // Type helpers for query keys

@@ -26,11 +26,12 @@ const mockOtherUser = createMockProfile({
   display_name: "Alice Johnson",
 });
 
-const mockConversation: ConversationWithDetails = createMockConversationWithDetails({
-  id: "conversation-1",
-  type: "direct",
-  other_user: mockOtherUser,
-});
+const mockConversation: ConversationWithDetails =
+  createMockConversationWithDetails({
+    id: "conversation-1",
+    type: "direct",
+    other_user: mockOtherUser,
+  });
 
 const mockMessages: MessageWithSender[] = [
   createMockMessageWithSender({
@@ -125,7 +126,9 @@ describe("Conversation Screen", () => {
     });
 
     it("renders message input", async () => {
-      const { getByPlaceholderText } = renderWithProviders(<ConversationScreen />);
+      const { getByPlaceholderText } = renderWithProviders(
+        <ConversationScreen />,
+      );
 
       await waitFor(() => {
         expect(getByPlaceholderText("Type a message...")).toBeTruthy();
@@ -168,7 +171,9 @@ describe("Conversation Screen", () => {
 
       await waitFor(() => {
         expect(
-          getByText("No messages yet. Send a message to start the conversation!")
+          getByText(
+            "No messages yet. Send a message to start the conversation!",
+          ),
         ).toBeTruthy();
       });
     });
@@ -191,7 +196,7 @@ describe("Conversation Screen", () => {
   describe("sending messages", () => {
     it("sends message on submit", async () => {
       const { getByPlaceholderText, getByTestId } = renderWithProviders(
-        <ConversationScreen />
+        <ConversationScreen />,
       );
 
       await waitFor(() => {
@@ -216,7 +221,7 @@ describe("Conversation Screen", () => {
 
     it("does not send empty message", async () => {
       const { getByPlaceholderText, getByTestId } = renderWithProviders(
-        <ConversationScreen />
+        <ConversationScreen />,
       );
 
       await waitFor(() => {

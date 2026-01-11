@@ -50,7 +50,9 @@ describe("formatGameDate", () => {
     const futureDate = createDateString(3 * DAY_MS);
     const result = formatGameDate(futureDate);
     // Should be like "Wed, Jan 15, 3:30 PM"
-    expect(result).toMatch(/^[A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d{2} [AP]M$/);
+    expect(result).toMatch(
+      /^[A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d{2} [AP]M$/,
+    );
   });
 
   it("includes time in the formatted string", () => {

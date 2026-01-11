@@ -54,33 +54,37 @@ const mockPeopleData: ProfileWithDistance[] = [
 ];
 
 // Mock the query hooks
-const mockUseGames = jest.fn((): {
-  data: GameWithDistance[] | undefined;
-  isLoading: boolean;
-  isRefetching: boolean;
-  refetch: jest.Mock;
-  isError: boolean;
-} => ({
-  data: mockGamesData,
-  isLoading: false,
-  isRefetching: false,
-  refetch: jest.fn(),
-  isError: false,
-}));
+const mockUseGames = jest.fn(
+  (): {
+    data: GameWithDistance[] | undefined;
+    isLoading: boolean;
+    isRefetching: boolean;
+    refetch: jest.Mock;
+    isError: boolean;
+  } => ({
+    data: mockGamesData,
+    isLoading: false,
+    isRefetching: false,
+    refetch: jest.fn(),
+    isError: false,
+  }),
+);
 
-const mockUsePeopleNearby = jest.fn((): {
-  data: ProfileWithDistance[] | undefined;
-  isLoading: boolean;
-  isRefetching: boolean;
-  refetch: jest.Mock;
-  isError: boolean;
-} => ({
-  data: mockPeopleData,
-  isLoading: false,
-  isRefetching: false,
-  refetch: jest.fn(),
-  isError: false,
-}));
+const mockUsePeopleNearby = jest.fn(
+  (): {
+    data: ProfileWithDistance[] | undefined;
+    isLoading: boolean;
+    isRefetching: boolean;
+    refetch: jest.Mock;
+    isError: boolean;
+  } => ({
+    data: mockPeopleData,
+    isLoading: false,
+    isRefetching: false,
+    refetch: jest.fn(),
+    isError: false,
+  }),
+);
 
 jest.mock("@/hooks/queries", () => ({
   useGames: () => mockUseGames(),
@@ -107,9 +111,11 @@ describe("Discover Screen", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     // Reset location mock to default granted state
-    (Location.requestForegroundPermissionsAsync as jest.Mock).mockResolvedValue({
-      status: "granted",
-    });
+    (Location.requestForegroundPermissionsAsync as jest.Mock).mockResolvedValue(
+      {
+        status: "granted",
+      },
+    );
     // Reset to default successful state
     mockUseGames.mockReturnValue({
       data: mockGamesData,
@@ -241,7 +247,9 @@ describe("Discover Screen", () => {
 
       await waitFor(() => {
         expect(getByText("Something went wrong")).toBeTruthy();
-        expect(getByText("Failed to load games. Pull down to retry.")).toBeTruthy();
+        expect(
+          getByText("Failed to load games. Pull down to retry."),
+        ).toBeTruthy();
       });
     });
   });
@@ -265,7 +273,9 @@ describe("Discover Screen", () => {
   describe("location permission", () => {
     it("shows location required message when permission denied", async () => {
       // Mock location permission denied
-      (Location.requestForegroundPermissionsAsync as jest.Mock).mockResolvedValueOnce({
+      (
+        Location.requestForegroundPermissionsAsync as jest.Mock
+      ).mockResolvedValueOnce({
         status: "denied",
       });
 
@@ -273,7 +283,9 @@ describe("Discover Screen", () => {
 
       await waitFor(() => {
         expect(getByText("Location Required")).toBeTruthy();
-        expect(getByText("Enable location to see games near you.")).toBeTruthy();
+        expect(
+          getByText("Enable location to see games near you."),
+        ).toBeTruthy();
       });
     });
   });

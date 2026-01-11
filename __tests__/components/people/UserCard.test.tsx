@@ -1,13 +1,16 @@
 import React from "react";
 import { render, fireEvent } from "@testing-library/react-native";
 import { UserCard } from "@/components/people/UserCard";
-import { createMockProfile, createMockProfileSkillLevel } from "../../mocks/data";
+import {
+  createMockProfile,
+  createMockProfileSkillLevel,
+} from "../../mocks/data";
 import { UserWithDistance } from "@/lib/queries/api/people";
 import { Profile } from "@/types";
 
 // Helper to create a UserWithDistance
 function createMockUserWithDistance(
-  overrides?: Partial<Profile> & { distance?: number }
+  overrides?: Partial<Profile> & { distance?: number },
 ): UserWithDistance {
   const { distance = 2.5, ...profileOverrides } = overrides || {};
   return {

@@ -20,7 +20,7 @@ describe("ConversationItem", () => {
       });
 
       const { getByText } = render(
-        <ConversationItem conversation={conversation} onPress={jest.fn()} />
+        <ConversationItem conversation={conversation} onPress={jest.fn()} />,
       );
 
       expect(getByText("Alice Johnson")).toBeTruthy();
@@ -38,7 +38,7 @@ describe("ConversationItem", () => {
       });
 
       const { getByText } = render(
-        <ConversationItem conversation={conversation} onPress={jest.fn()} />
+        <ConversationItem conversation={conversation} onPress={jest.fn()} />,
       );
 
       expect(getByText("Saturday Tennis Match")).toBeTruthy();
@@ -51,7 +51,7 @@ describe("ConversationItem", () => {
       });
 
       const { getByText } = render(
-        <ConversationItem conversation={conversation} onPress={jest.fn()} />
+        <ConversationItem conversation={conversation} onPress={jest.fn()} />,
       );
 
       expect(getByText("Unknown")).toBeTruthy();
@@ -64,7 +64,7 @@ describe("ConversationItem", () => {
       });
 
       const { getByText } = render(
-        <ConversationItem conversation={conversation} onPress={jest.fn()} />
+        <ConversationItem conversation={conversation} onPress={jest.fn()} />,
       );
 
       expect(getByText("Game Chat")).toBeTruthy();
@@ -82,7 +82,7 @@ describe("ConversationItem", () => {
       });
 
       const { getByText } = render(
-        <ConversationItem conversation={conversation} onPress={jest.fn()} />
+        <ConversationItem conversation={conversation} onPress={jest.fn()} />,
       );
 
       expect(getByText("See you tomorrow!")).toBeTruthy();
@@ -96,7 +96,7 @@ describe("ConversationItem", () => {
       });
 
       const { getByText } = render(
-        <ConversationItem conversation={conversation} onPress={jest.fn()} />
+        <ConversationItem conversation={conversation} onPress={jest.fn()} />,
       );
 
       expect(getByText("No messages yet")).toBeTruthy();
@@ -112,7 +112,7 @@ describe("ConversationItem", () => {
       });
 
       const { getByText } = render(
-        <ConversationItem conversation={conversation} onPress={jest.fn()} />
+        <ConversationItem conversation={conversation} onPress={jest.fn()} />,
       );
 
       // The name should have semibold styling when unread
@@ -128,7 +128,7 @@ describe("ConversationItem", () => {
       });
 
       const { getByText } = render(
-        <ConversationItem conversation={conversation} onPress={jest.fn()} />
+        <ConversationItem conversation={conversation} onPress={jest.fn()} />,
       );
 
       expect(getByText("Eve")).toBeTruthy();
@@ -142,7 +142,7 @@ describe("ConversationItem", () => {
       });
 
       const { getByText } = render(
-        <ConversationItem conversation={conversation} onPress={jest.fn()} />
+        <ConversationItem conversation={conversation} onPress={jest.fn()} />,
       );
 
       expect(getByText("Frank")).toBeTruthy();
@@ -158,7 +158,7 @@ describe("ConversationItem", () => {
       });
 
       const { getByText } = render(
-        <ConversationItem conversation={conversation} onPress={onPress} />
+        <ConversationItem conversation={conversation} onPress={onPress} />,
       );
 
       fireEvent.press(getByText("Grace"));
@@ -178,7 +178,7 @@ describe("ConversationItem", () => {
       });
 
       const { getByText } = render(
-        <ConversationItem conversation={conversation} onPress={jest.fn()} />
+        <ConversationItem conversation={conversation} onPress={jest.fn()} />,
       );
 
       expect(getByText("HW")).toBeTruthy();
@@ -196,7 +196,7 @@ describe("ConversationItem", () => {
       });
 
       const { getByText } = render(
-        <ConversationItem conversation={conversation} onPress={jest.fn()} />
+        <ConversationItem conversation={conversation} onPress={jest.fn()} />,
       );
 
       expect(getByText("🎳")).toBeTruthy();
@@ -214,7 +214,7 @@ describe("ConversationItem", () => {
       });
 
       const { getByText } = render(
-        <ConversationItem conversation={conversation} onPress={jest.fn()} />
+        <ConversationItem conversation={conversation} onPress={jest.fn()} />,
       );
 
       expect(getByText("🎾")).toBeTruthy();
@@ -232,7 +232,7 @@ describe("ConversationItem", () => {
       });
 
       const { getByText } = render(
-        <ConversationItem conversation={conversation} onPress={jest.fn()} />
+        <ConversationItem conversation={conversation} onPress={jest.fn()} />,
       );
 
       // Falls back to 🎮

@@ -65,7 +65,7 @@ export function createMockGame(overrides?: Partial<Game>): Game {
 }
 
 export function createMockConnection(
-  overrides?: Partial<Connection>
+  overrides?: Partial<Connection>,
 ): Connection {
   return {
     id: generateId(),
@@ -79,7 +79,7 @@ export function createMockConnection(
 }
 
 export function createMockConversation(
-  overrides?: Partial<Conversation>
+  overrides?: Partial<Conversation>,
 ): Conversation {
   return {
     id: generateId(),
@@ -107,7 +107,7 @@ export function createMockMessage(overrides?: Partial<Message>): Message {
 // ============================================
 
 export function createMockProfileSkillLevel(
-  overrides?: Partial<ProfileSkillLevel>
+  overrides?: Partial<ProfileSkillLevel>,
 ): ProfileSkillLevel {
   return {
     id: generateId(),
@@ -121,7 +121,7 @@ export function createMockProfileSkillLevel(
 }
 
 export function createMockGameParticipant(
-  overrides?: Partial<GameParticipant>
+  overrides?: Partial<GameParticipant>,
 ): GameParticipant {
   return {
     id: generateId(),
@@ -134,7 +134,7 @@ export function createMockGameParticipant(
 }
 
 export function createMockConversationParticipant(
-  overrides?: Partial<ConversationParticipant>
+  overrides?: Partial<ConversationParticipant>,
 ): ConversationParticipant {
   return {
     id: generateId(),
@@ -147,7 +147,7 @@ export function createMockConversationParticipant(
 }
 
 export function createMockMessageWithSender(
-  overrides?: Partial<MessageWithSender>
+  overrides?: Partial<MessageWithSender>,
 ): MessageWithSender {
   const sender = createMockProfile();
   return {
@@ -162,7 +162,7 @@ export function createMockMessageWithSender(
 }
 
 export function createMockConversationWithDetails(
-  overrides?: Partial<ConversationWithDetails>
+  overrides?: Partial<ConversationWithDetails>,
 ): ConversationWithDetails {
   const conversation = createMockConversation();
   const participant = createMockConversationParticipant({

@@ -7,7 +7,12 @@ import {
 } from "@/hooks/queries/useConnections";
 import { createWrapper, createTestQueryClient } from "../mocks/testUtils";
 import { createMockConnection, createMockProfile } from "../mocks/data";
-import { mockSupabase, mockAuth, setQueryResult, resetSupabaseMocks } from "../mocks/supabase";
+import {
+  mockSupabase,
+  mockAuth,
+  setQueryResult,
+  resetSupabaseMocks,
+} from "../mocks/supabase";
 import type { ConnectionStatus } from "@/types";
 
 // Reset mocks before each test
@@ -77,7 +82,7 @@ describe("useConnections", () => {
     const queryClient = createTestQueryClient();
     const { result } = renderHook(
       () => useConnections({ status: "accepted" }),
-      { wrapper: createWrapper(queryClient) }
+      { wrapper: createWrapper(queryClient) },
     );
 
     await waitFor(() => {
@@ -92,10 +97,9 @@ describe("useConnections", () => {
 
   it("should respect enabled option", () => {
     const queryClient = createTestQueryClient();
-    const { result } = renderHook(
-      () => useConnections({ enabled: false }),
-      { wrapper: createWrapper(queryClient) }
-    );
+    const { result } = renderHook(() => useConnections({ enabled: false }), {
+      wrapper: createWrapper(queryClient),
+    });
 
     expect(result.current.isPending).toBe(true);
     expect(result.current.fetchStatus).toBe("idle");
@@ -131,7 +135,7 @@ describe("useConnectionStatus", () => {
     const queryClient = createTestQueryClient();
     const { result } = renderHook(
       () => useConnectionStatus({ userId: "other-user-id" }),
-      { wrapper: createWrapper(queryClient) }
+      { wrapper: createWrapper(queryClient) },
     );
 
     await waitFor(() => {
@@ -148,7 +152,7 @@ describe("useConnectionStatus", () => {
     const queryClient = createTestQueryClient();
     const { result } = renderHook(
       () => useConnectionStatus({ userId: "unknown-user-id" }),
-      { wrapper: createWrapper(queryClient) }
+      { wrapper: createWrapper(queryClient) },
     );
 
     await waitFor(() => {
@@ -160,10 +164,9 @@ describe("useConnectionStatus", () => {
 
   it("should not fetch when userId is empty", () => {
     const queryClient = createTestQueryClient();
-    const { result } = renderHook(
-      () => useConnectionStatus({ userId: "" }),
-      { wrapper: createWrapper(queryClient) }
-    );
+    const { result } = renderHook(() => useConnectionStatus({ userId: "" }), {
+      wrapper: createWrapper(queryClient),
+    });
 
     expect(result.current.isPending).toBe(true);
     expect(result.current.fetchStatus).toBe("idle");
@@ -173,7 +176,7 @@ describe("useConnectionStatus", () => {
     const queryClient = createTestQueryClient();
     const { result } = renderHook(
       () => useConnectionStatus({ userId: "some-user", enabled: false }),
-      { wrapper: createWrapper(queryClient) }
+      { wrapper: createWrapper(queryClient) },
     );
 
     expect(result.current.isPending).toBe(true);
@@ -191,7 +194,10 @@ describe("useSendConnection", () => {
     });
 
     const connectionsBuilder = mockSupabase.from("connections");
-    connectionsBuilder.single.mockResolvedValue({ data: newConnection, error: null });
+    connectionsBuilder.single.mockResolvedValue({
+      data: newConnection,
+      error: null,
+    });
 
     const queryClient = createTestQueryClient();
     const { result } = renderHook(() => useSendConnection(), {
@@ -217,7 +223,10 @@ describe("useSendConnection", () => {
     });
 
     const connectionsBuilder = mockSupabase.from("connections");
-    connectionsBuilder.single.mockResolvedValue({ data: newConnection, error: null });
+    connectionsBuilder.single.mockResolvedValue({
+      data: newConnection,
+      error: null,
+    });
 
     const queryClient = createTestQueryClient();
     const invalidateSpy = jest.spyOn(queryClient, "invalidateQueries");
@@ -287,7 +296,10 @@ describe("useRespondToConnection", () => {
     });
 
     const connectionsBuilder = mockSupabase.from("connections");
-    connectionsBuilder.single.mockResolvedValue({ data: acceptedConnection, error: null });
+    connectionsBuilder.single.mockResolvedValue({
+      data: acceptedConnection,
+      error: null,
+    });
 
     const queryClient = createTestQueryClient();
     const { result } = renderHook(() => useRespondToConnection(), {
@@ -317,7 +329,10 @@ describe("useRespondToConnection", () => {
     });
 
     const connectionsBuilder = mockSupabase.from("connections");
-    connectionsBuilder.single.mockResolvedValue({ data: rejectedConnection, error: null });
+    connectionsBuilder.single.mockResolvedValue({
+      data: rejectedConnection,
+      error: null,
+    });
 
     const queryClient = createTestQueryClient();
     const { result } = renderHook(() => useRespondToConnection(), {
@@ -344,7 +359,10 @@ describe("useRespondToConnection", () => {
     });
 
     const connectionsBuilder = mockSupabase.from("connections");
-    connectionsBuilder.single.mockResolvedValue({ data: acceptedConnection, error: null });
+    connectionsBuilder.single.mockResolvedValue({
+      data: acceptedConnection,
+      error: null,
+    });
 
     const queryClient = createTestQueryClient();
     const invalidateSpy = jest.spyOn(queryClient, "invalidateQueries");

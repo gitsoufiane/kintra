@@ -50,7 +50,7 @@ interface RenderWithProvidersOptions extends Omit<RenderOptions, "wrapper"> {
  */
 export function renderWithProviders(
   ui: ReactElement,
-  { queryClient, ...renderOptions }: RenderWithProvidersOptions = {}
+  { queryClient, ...renderOptions }: RenderWithProvidersOptions = {},
 ) {
   const testQueryClient = queryClient ?? createTestQueryClient();
 
@@ -78,6 +78,6 @@ export async function waitForLoadingToFinish(): Promise<void> {
       // This will resolve when there are no pending queries
       return Promise.resolve();
     },
-    { timeout: 5000 }
+    { timeout: 5000 },
   );
 }

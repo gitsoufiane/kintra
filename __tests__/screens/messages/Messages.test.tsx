@@ -45,17 +45,19 @@ const mockConversationsData: ConversationWithDetails[] = [
 ];
 
 // Mock the useConversations hook
-const mockUseConversations = jest.fn((): {
-  data: ConversationWithDetails[] | undefined;
-  isLoading: boolean;
-  isRefetching: boolean;
-  refetch: jest.Mock;
-} => ({
-  data: mockConversationsData,
-  isLoading: false,
-  isRefetching: false,
-  refetch: jest.fn(),
-}));
+const mockUseConversations = jest.fn(
+  (): {
+    data: ConversationWithDetails[] | undefined;
+    isLoading: boolean;
+    isRefetching: boolean;
+    refetch: jest.Mock;
+  } => ({
+    data: mockConversationsData,
+    isLoading: false,
+    isRefetching: false,
+    refetch: jest.fn(),
+  }),
+);
 
 jest.mock("@/hooks/queries", () => ({
   useConversations: () => mockUseConversations(),
@@ -123,7 +125,9 @@ describe("Messages Screen", () => {
 
       await waitFor(() => {
         expect(getByText("No conversations yet")).toBeTruthy();
-        expect(getByText("Connect with people to start chatting!")).toBeTruthy();
+        expect(
+          getByText("Connect with people to start chatting!"),
+        ).toBeTruthy();
       });
     });
 
@@ -152,7 +156,9 @@ describe("Messages Screen", () => {
         refetch: jest.fn(),
       });
 
-      const { getByTestId, queryByText } = renderWithProviders(<MessagesScreen />);
+      const { getByTestId, queryByText } = renderWithProviders(
+        <MessagesScreen />,
+      );
 
       // Should not show Messages title while loading (only ActivityIndicator shown)
       await waitFor(() => {
